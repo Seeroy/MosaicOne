@@ -4,7 +4,7 @@ import { HubReleases } from "./hub-releases.ts";
 import { ModuleCatalog } from "./module-catalog.ts";
 import { remoteFetch } from "./remote.ts";
 
-const DEFAULT_CATALOG_URL = "https://seeroy.github.io/mosaicone-modules/index.json";
+const DEFAULT_CATALOG_URL = "https://seeroy.github.io/MosaicOne-modules/index.json";
 
 /** shared by api and worker */
 export const updatesEnvShape = {
