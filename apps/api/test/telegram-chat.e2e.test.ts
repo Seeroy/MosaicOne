@@ -842,7 +842,8 @@ describe("a used up spending limit", () => {
     });
     await say(OWNER, "hello again");
     await until(() => keyboards("sendMessage").includes("ol:y:"), "the question");
-    expect(texts("sendMessage")[0]).toContain("Лимит исчерпан");
+    // the limit notice from the scheduler may arrive before the question
+    expect(texts("sendMessage").some((text) => text.includes("Лимит исчерпан"))).toBe(true);
     expect(fake.requests).toHaveLength(0);
 
     const token = /ol:y:([A-Za-z0-9_-]{16})/.exec(keyboards("sendMessage"))?.[1] ?? "";
