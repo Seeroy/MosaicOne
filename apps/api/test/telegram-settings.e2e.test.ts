@@ -249,7 +249,8 @@ describe("the connection of the bot", () => {
   test("strangers are counted without their words", async () => {
     await say("let me in, here is a secret phrase", 555);
     await say("again", 555);
-    expect(api.telegram.calls).toHaveLength(0);
+    // the bot stays silent; the background sweep may still call Telegram, so only messages count
+    expect(api.telegram.messages()).toHaveLength(0);
     const listed = await (await call("GET", "/telegram/strangers")).text();
     expect(listed).toContain('"telegramId":"555"');
     expect(listed).toContain('"attempts":2');

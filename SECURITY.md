@@ -5,7 +5,7 @@
 Report it privately: **Security → Report a vulnerability** on the GitHub page of the repository. Please do not open a
 public issue. Say what an attacker gains, how to reproduce it and which version or commit you looked at.
 
-Until the first release only the `main` branch and the `edge` images get fixes.
+Only the latest release (the `latest` images) and the `main` branch (the `edge` images) get fixes.
 
 ## What the hub protects, and what it does not
 
