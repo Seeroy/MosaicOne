@@ -1,0 +1,20 @@
+// a link between two records of modules; the core keeps no title, only where each record lives (ADR-0070)
+model RecordLink {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  // a type is `<module id>/<entity>`; the lower end is always `a`, so a pair has one row
+  aType     String   @map("a_type")
+  aId       String   @map("a_id")
+  bType     String   @map("b_type")
+  bId       String   @map("b_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  // the end was a record somebody else shared when linked: once it is out of reach it reads unavailable, not deleted
+  aShared   Boolean  @default(false) @map("a_shared")
+  bShared   Boolean  @default(false) @map("b_shared")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, aType, aId, bType, bId])
+  @@index([userId, bType, bId])
+  @@map("record_link")
+}

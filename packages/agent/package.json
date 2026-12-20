@@ -1,0 +1,59 @@
+{
+  "name": "@mosaic/agent",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./asks": "./src/asks/index.ts",
+    "./testing": "./src/testing/memory.ts",
+    "./ai-stores": "./src/prisma/ai-stores.ts",
+    "./tool-calls": "./src/prisma/tool-calls.ts",
+    "./redis": "./src/redis/run-events.ts",
+    "./evals": "./src/evals/index.ts",
+    "./limiter": "./src/redis/provider-limiter.ts",
+    "./reservations": "./src/redis/reservations.ts",
+    "./ai-state": "./src/prisma/ai-state.ts",
+    "./shared-ai": "./src/prisma/shared-ai.ts",
+    "./confirmation": "./src/prisma/confirmation.ts",
+    "./ask": "./src/prisma/ask.ts",
+    "./models": "./src/prisma/models.ts",
+    "./module-ai": "./src/prisma/module-ai.ts",
+    "./brief-line": "./src/prisma/brief-line.ts",
+    "./model-cache": "./src/prisma/model-cache.ts",
+    "./executor": "./src/prisma/executor.ts",
+    "./plans": "./src/prisma/plans.ts",
+    "./parts": "./src/prisma/parts.ts",
+    "./run-watch": "./src/prisma/run-watch.ts",
+    "./run-queue": "./src/prisma/run-queue.ts",
+    "./talk-order": "./src/prisma/talk-order.ts",
+    "./artifacts": "./src/prisma/artifacts.ts",
+    "./chat-attachments": "./src/prisma/chat-attachments.ts",
+    "./voice": "./src/prisma/voice.ts",
+    "./queued-picture": "./src/prisma/queued-picture.ts",
+    "./voice-later": "./src/voice-later.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@mosaic/ai": "workspace:*",
+    "@mosaic/artifacts": "workspace:*",
+    "@mosaic/core": "workspace:*",
+    "@mosaic/db": "workspace:*",
+    "@mosaic/i18n": "workspace:*",
+    "@mosaic/media": "workspace:*",
+    "@mosaic/renderer": "workspace:*",
+    "@mosaic/scheduler": "workspace:*",
+    "@mosaic/sdk": "workspace:*",
+    "@mosaic/web-layer": "workspace:*",
+    "@nestjs/common": "12.6.3",
+    "ioredis": "6.1.1",
+    "openai": "7.69.0",
+    "reflect-metadata": "0.2.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@mosaic/config": "workspace:*"
+  }
+}

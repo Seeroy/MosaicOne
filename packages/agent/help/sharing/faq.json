@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Как поделиться списком задач, календарём или заметкой?",
+        "en": "How do I share a task list, a calendar or a note?"
+      },
+      "a": {
+        "ru": "Откройте нужный список, календарь (не основной) или заметку и нажмите \"Поделиться\". Выберите человека и уровень: читать или читать и менять. Доступ появится, когда человек примет предложение.",
+        "en": "Open the list, the calendar (not the main one) or the note and press Share. Pick a person and a level: read, or read and edit. The access starts when the person accepts the offer."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как закрыть доступ или выйти из чужого?",
+        "en": "How do I close an access or leave someone else's?"
+      },
+      "a": {
+        "ru": "\"Настройки > Общий доступ\": у выданного доступа есть \"Закрыть\", у полученного \"Отказаться\". Предложение, которое ещё не приняли, можно отозвать там же.",
+        "en": "Settings > Sharing: a given access has Close, a received one has Leave. An offer that was not accepted yet can be withdrawn there too."
+      }
+    },
+    {
+      "q": {
+        "ru": "Видит ли ассистент общие данные?",
+        "en": "Does the assistant see shared data?"
+      },
+      "a": {
+        "ru": "Только если у выдачи включён переключатель \"ассистент может читать\". По умолчанию он выключен. Когда он включён, данные уходят к ИИ-провайдеру читающего.",
+        "en": "Only if the switch \"assistant may read\" of the grant is on. It is off by default. When it is on, the data goes to the AI provider of the reader."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как перестать получать предложения доступа от человека?",
+        "en": "How do I stop getting share offers from a person?"
+      },
+      "a": {
+        "ru": "\"Настройки > Общий доступ > Предложения\": у предложения есть \"Не получать предложения от...\". Ждущие предложения этого человека исчезнут, новые не придут, принятое останется. Вернуть можно в разделе \"Заглушённые\" кнопкой \"Вернуть\".",
+        "en": "Settings > Sharing > Offers: an offer has Stop offers from... The waiting offers of that person go away, new ones do not come, what was accepted stays. Undo it in the Muted section."
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Можно сделать свой модуль словами?",
+        "en": "Can I make a module by describing it?"
+      },
+      "a": {
+        "ru": "Да. Опишите в чате, что он должен хранить и делать: агент напишет и соберёт его, а установите вы в «Настройки → Модули», прочитав его права.",
+        "en": "Yes. Describe in the chat what it should keep and do: the agent writes and builds it, and you install it in Settings, Modules after reading its rights."
+      }
+    },
+    {
+      "q": { "ru": "Как изменить такой модуль?", "en": "How do I change such a module?" },
+      "a": {
+        "ru": "Попросите агента в чате. Он соберёт новую версию, она установится с тем же подтверждением; данные останутся.",
+        "en": "Ask the agent in the chat. It builds a new version, which is installed with the same confirmation; the data stays."
+      }
+    },
+    {
+      "q": { "ru": "Это безопасно?", "en": "Is it safe?" },
+      "a": {
+        "ru": "Серверная часть работает изолированно, в отдельном процессе. Свои экраны модуля работают в вашей сессии веба, а изоляция не равна песочнице операционной системы: перед установкой посмотрите права и код.",
+        "en": "The backend runs isolated, in its own process. Its own screens run in your web session, and isolation is not an operating system sandbox: look at the rights and the code before installing."
+      }
+    }
+  ]
+}

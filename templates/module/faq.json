@@ -1,0 +1,42 @@
+{
+  "items": [
+    {
+      "q": { "ru": "Что умеет этот модуль?", "en": "What can this module do?" },
+      "a": {
+        "ru": "Хранит список строк и ставит напоминания про них, если включён модуль \"Напоминания\".",
+        "en": "It keeps a list of lines and sets reminders about them when the Reminders module is on."
+      }
+    },
+    {
+      "q": { "ru": "Можно вернуть удалённую строку?", "en": "Can a deleted line be brought back?" },
+      "a": {
+        "ru": "Да, кнопкой \"Отменить\" сразу после удаления: на экране в сообщении об удалении, в чате в ответе ассистента в течение 10 минут.",
+        "en": "Yes, with \"Undo\" right after deleting: in the notice on the screen, or in the assistant's answer in the chat for 10 minutes."
+      }
+    },
+    {
+      "q": { "ru": "Как найти записанное?", "en": "How do I find what I wrote down?" },
+      "a": {
+        "ru": "Через общий поиск хаба: наберите слова в палитре поиска или попросите ассистента.",
+        "en": "With the search of the hub: type the words in the search palette or ask the assistant."
+      }
+    },
+    {
+      "q": { "ru": "Работает ли он без ИИ?", "en": "Does it work without AI?" },
+      "a": {
+        "ru": "Да. Список и напоминания от модели не зависят, без неё нельзя только попросить первый шаг к делу.",
+        "en": "Yes. The list and the reminders need no model, only asking for a first step does."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно связать дело с записью другого модуля?",
+        "en": "Can a thing be linked to a record of another module?"
+      },
+      "a": {
+        "ru": "Да. Откройте дело и нажмите \"Связать с...\" в блоке \"Связанное\".",
+        "en": "Yes. Open the thing and press \"Link with...\" in the \"Linked\" block."
+      }
+    }
+  ]
+}

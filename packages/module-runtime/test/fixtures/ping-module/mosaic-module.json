@@ -1,0 +1,25 @@
+{
+  "manifestVersion": 1,
+  "id": "mosaic.ping",
+  "slug": "ping",
+  "name": { "ru": "Пинг", "en": "Ping" },
+  "version": "0.1.0",
+  "description": {
+    "ru": "Фикстура тестов рантайма модулей",
+    "en": "A fixture of the module runtime tests"
+  },
+  "author": { "name": "MosaicOne" },
+  "license": "MIT",
+  "tile": { "color": "core", "icon": "pulse" },
+  "engines": { "mosaic": ">=0.0.0" },
+  "backend": { "entry": "backend/index.js" },
+  "frontend": {
+    "entry": "frontend/index.js",
+    "contributes": {
+      "screens": [
+        { "path": "/", "component": "PingScreen", "nav": { "group": "modules", "order": 90 } }
+      ],
+      "slots": [{ "slot": "today.sidebar", "component": "PingBadge", "order": 90 }]
+    }
+  }
+}

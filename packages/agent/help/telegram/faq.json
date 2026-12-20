@@ -1,0 +1,64 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Что умеет бот?",
+        "en": "What can the bot do?"
+      },
+      "a": {
+        "ru": "Отвечать в главном разговоре на текст, голосовые, фото и файлы до 20 МБ. Команды: /cal - расписание на период, /new - новый чат, /main - вернуться в главный разговор, /stop - остановить ответ, /help.",
+        "en": "Answers in the main conversation to text, voice, photos and files up to 20 MB. Commands: /cal shows the schedule of a period, /new starts a chat, /main returns, /stop stops the answer, /help."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как получать ответы голосом?",
+        "en": "How do I get voice answers?"
+      },
+      "a": {
+        "ru": "\"Настройки > ИИ\": назначьте модель роли \"Озвучка\" (OpenAI-совместимый провайдер или Yandex SpeechKit) и в \"Голосовые ответы\" выберите, когда отвечать голосом.",
+        "en": "Settings > AI: assign a model to the voice-over role (an OpenAI-compatible provider or Yandex SpeechKit) and choose when to answer by voice."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как подключить бота?",
+        "en": "How do I connect the bot?"
+      },
+      "a": {
+        "ru": "Создайте бота у @BotFather и в \"Настройки > Telegram\" добавьте токен: нужен код второго фактора. Там же выбирается webhook или polling и проверяется связь.",
+        "en": "Create a bot with @BotFather and add its token in Settings > Telegram; the second factor is asked. Webhook or polling and the connection check are on the same screen."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как выключить Mini App или сменить его адрес?",
+        "en": "How do I switch the Mini App off or change its address?"
+      },
+      "a": {
+        "ru": "\"Настройки > Telegram\", блок Mini App. Выключенный Mini App не получает кнопок, а вход из него отклоняется. Свой адрес должен быть https.",
+        "en": "Settings > Telegram, the Mini App block. Switched off, it gets no buttons and sign-in from it is refused. A custom address must be https."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как быстро записать без ИИ?",
+        "en": "How do I capture something without a model?"
+      },
+      "a": {
+        "ru": "Команды /note, /task и /remind с текстом. Если для напоминания не хватает времени, бот предложит кнопки.",
+        "en": "Send /note, /task or /remind with a text. When a reminder lacks a time, the bot offers buttons."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно ли сохранить черновик модуля из Telegram?",
+        "en": "Can I save a draft of a module from Telegram?"
+      },
+      "a": {
+        "ru": "Да: бот присылает карточку с кнопками \"Сохранить\" и \"Отклонить\", несколько черновиков приходят одним сообщением с кнопками \"Сохранить всё\" и \"По одному\". Можно и попросить словами: \"сохрани всё\". Удаление подтверждается двумя нажатиями подряд. Реплай на карточку черновика с просьбой изменить правит черновик, но не сохраняет. В Mini App черновики лежат на \"Главной\" (вкладка \"Ещё\").",
+        "en": "Yes: the bot sends a card with Save and Decline, several drafts come in one message with Save all and One by one. Asking in words works too: \"save everything\". A deletion takes two presses in a row. A reply to the card asking for a change edits the draft without saving it. In the Mini App the drafts are on Home, under the More tab."
+      }
+    }
+  ]
+}

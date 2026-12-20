@@ -1,0 +1,9 @@
+{
+  "extends": "../../packages/config/tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "paths": { "@mosaic/ui/*": ["../../packages/ui/src/*"] }
+  },
+  "include": ["src"]
+}

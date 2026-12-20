@@ -1,0 +1,216 @@
+// how hard the model thinks: a switch (off, on) or an effort; `on` is the model default
+enum ThinkingLevel {
+  off
+  on
+  low
+  medium
+  high
+
+  @@map("thinking_level")
+}
+
+enum AiRoleKey {
+  chat
+  fast
+  search
+  vision
+  voice
+  image
+  tts
+
+  @@map("ai_role_key")
+}
+
+model AiProvider {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  // `openai`, `deepseek`, ... or a kind from a module (ADR-0022); the row stays if the module is gone
+  kind      String
+  name      String
+  baseUrl   String   @map("base_url")
+  // AES-256-GCM with the id of the key (AGENTS.md rule 4); never leaves the server
+  apiKeyEnc String   @map("api_key_enc")
+  options   Json     @default("{}")
+  // the strings a kind asks for besides the key, such as a Yandex folder
+  params    Json     @default("{}")
+  // the address the owner let reach a local or private network (ADR-0058); void once it differs from base_url
+  privateUrl String? @map("private_url")
+  // the owner's own limits for this connection; null: those of the provider kind
+  requestsPerMinute Int? @map("requests_per_minute")
+  maxConcurrent     Int? @map("max_concurrent")
+  // the provider's model list as last received; a failed refresh only records its code and keeps the list
+  models          Json?
+  modelsFetchedAt DateTime? @map("models_fetched_at") @db.Timestamptz(3)
+  modelsCheckedAt DateTime? @map("models_checked_at") @db.Timestamptz(3)
+  modelsErrorCode String?   @map("models_error_code")
+  // when the key was saved with nothing to prove it: an open model list and no balance; a later call proves it
+  keyUnverifiedAt DateTime? @map("key_unverified_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user        User           @relation(fields: [userId], references: [id])
+  assignments AiAssignment[]
+  fallbacks   AiFallback[]
+
+  @@index([userId])
+  @@map("ai_provider")
+}
+
+// Which provider and model answers for a role, and what that model can do
+model AiAssignment {
+  id              String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  role            AiRoleKey
+  providerId      String    @map("provider_id") @db.Uuid
+  model           String
+  // what provider data or a guess by name said: { vision, search, pdf, audio }
+  detected        Json      @default("{}")
+  // what the owner switched by hand; an unset flag follows `detected`, a set one always wins
+  overrides       Json      @default("{}")
+  // null: the provider default
+  thinking        ThinkingLevel?
+  // used when the adapter has no catalogue entry and does not report cost; per 1M tokens, in price_currency
+  priceInputPerM  Decimal?  @map("price_input_per_m") @db.Decimal(14, 6)
+  priceCachedPerM Decimal?  @map("price_cached_per_m") @db.Decimal(14, 6)
+  priceOutputPerM Decimal?  @map("price_output_per_m") @db.Decimal(14, 6)
+  // recognition priced by the length of the recording
+  pricePerMinute  Decimal?  @map("price_per_minute") @db.Decimal(14, 6)
+  // `USD` or `RUB`
+  priceCurrency   String    @default("USD") @map("price_currency")
+  // generations per day for the `image` role; null: the default of the hub
+  dailyLimit      Int?      @map("daily_limit")
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User       @relation(fields: [userId], references: [id])
+  provider AiProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, role])
+  @@map("ai_assignment")
+}
+
+// The spare models of a role, asked in order when the one before them fails (spec 6.12)
+model AiFallback {
+  id         String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  role       AiRoleKey
+  // 1, 2: the order in the chain after the assignment of the role
+  position   Int
+  providerId String    @map("provider_id") @db.Uuid
+  model      String
+  detected   Json      @default("{}")
+
+  user     User       @relation(fields: [userId], references: [id])
+  provider AiProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, role, position])
+  @@map("ai_fallback")
+}
+
+// Every model call: tokens, the price in the provider's unit, in USD and in RUB at the rate of that moment
+model AiUsage {
+  id               String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  providerId       String?   @map("provider_id") @db.Uuid
+  role             AiRoleKey
+  model            String
+  promptTokens     Int       @map("prompt_tokens")
+  cachedTokens     Int       @map("cached_tokens")
+  completionTokens Int       @map("completion_tokens")
+  reasoningTokens  Int       @map("reasoning_tokens")
+  // null is "unknown", never zero (ADR-0005)
+  costUsd          Decimal?  @map("cost_usd") @db.Decimal(18, 8)
+  billed           Decimal?  @db.Decimal(18, 8)
+  billedUnit       String?   @map("billed_unit")
+  costRub          Decimal?  @map("cost_rub") @db.Decimal(18, 8)
+  // what the call was for: "run:<id>", "job:<id>", "search:<id>", "module:<slug>" or "module:<slug>:<automation>"
+  source           String
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([source])
+  @@map("ai_usage")
+}
+
+// What calls on the keys of the administrator cost an account; the monthly cap counts these rows (ADR-0077)
+// deleting one's own data never removes them, or the cap could be started over
+model AiSharedCharge {
+  id         String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  // the connection of the administrator that was asked
+  providerId String   @map("provider_id") @db.Uuid
+  rub        Decimal  @db.Decimal(18, 8)
+  // what the call counted against the monthly tokens, assumed while it runs
+  tokens     Int      @default(0)
+  // an assumed amount held for a call until its row of usage replaces it; one that never gets a row stays
+  open       Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("ai_shared_charge")
+}
+
+// Roubles per dollar; the latest row is the current rate
+model ExchangeRate {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  currency  String
+  perUsd    Decimal  @map("per_usd") @db.Decimal(14, 6)
+  fetchedAt DateTime @default(now()) @map("fetched_at") @db.Timestamptz(3)
+
+  @@index([currency, fetchedAt(sort: Desc)])
+  @@map("exchange_rate")
+}
+
+// A limit of one module or one automation, on top of the limits of the hub (spec 11.5)
+model SpendingLimit {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  // module or automation
+  scope     String
+  // a module slug; for an automation `<slug>:<key>`, or `core:brief`
+  key       String
+  dailyRub  Decimal? @map("daily_rub") @db.Decimal(14, 2)
+  periodRub Decimal? @map("period_rub") @db.Decimal(14, 2)
+  // the same as in budget_limit: thresholds already announced
+  warned    Json     @default("{}")
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, scope, key])
+  @@map("spending_limit")
+}
+
+// The owner's spending limits in roubles (spec 11.5); a null limit is "none"
+model BudgetLimit {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  // month: the calendar month, resets on the 1st; rolling30: the last 30 days
+  period    String   @default("month")
+  dailyRub  Decimal? @map("daily_rub") @db.Decimal(14, 2)
+  periodRub Decimal? @map("period_rub") @db.Decimal(14, 2)
+  // the most one answer in a chat may cost; null: no limit of its own
+  runRub    Decimal? @map("run_rub") @db.Decimal(14, 2)
+  // announced thresholds, so a warning goes once: { "day:2026-12-02": 80, "period:2026-12": 100 }
+  warned    Json     @default("{}")
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("budget_limit")
+}
+
+// The sections a question to the search never shows the model: a core source or `module:<slug>` (ADR-0050)
+model SearchSetting {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  hidden    String[] @default([])
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("search_setting")
+}

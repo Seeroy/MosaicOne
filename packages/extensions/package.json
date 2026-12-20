@@ -1,0 +1,25 @@
+{
+  "name": "@mosaic/extensions",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@mosaic/agent": "workspace:*",
+    "@mosaic/core": "workspace:*",
+    "@mosaic/db": "workspace:*",
+    "@nestjs/common": "12.6.3",
+    "bullmq": "6.7.12",
+    "fflate": "0.8.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@mosaic/config": "workspace:*"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.aiiso",
+  "slug": "aiiso",
+  "name": {
+    "ru": "Модель Acme изолированная",
+    "en": "Acme Model isolated"
+  },
+  "version": "0.1.0",
+  "description": {
+    "ru": "Тестовый модуль вызовов модели",
+    "en": "A test module that asks a model"
+  },
+  "author": {
+    "name": "Acme"
+  },
+  "license": "MIT",
+  "tile": {
+    "color": "core",
+    "icon": "star"
+  },
+  "engines": {
+    "mosaic": ">=0.0.0"
+  },
+  "permissions": {
+    "ai": {
+      "roles": ["fast", "voice"],
+      "dailyTokens": 500
+    }
+  },
+  "backend": {
+    "entry": "backend/index.js"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Откуда ассистент берёт новости и материалы?",
+        "en": "Where does the assistant search?"
+      },
+      "a": {
+        "ru": "Из метапоиска SearXNG, если он подключён, из открытых источников без ключей (Hacker News, Википедия, arXiv, GitHub, Reddit, Хабр) и ваших лент; платный поиск провайдера модели запасной.",
+        "en": "From SearXNG when connected, from open sources without keys (Hacker News, Wikipedia, arXiv, GitHub, Reddit, Habr) and your feeds; the paid search of the model provider is the fallback."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как добавить свою ленту?",
+        "en": "How do I add my own feed?"
+      },
+      "a": {
+        "ru": "\"Настройки > Расширения > Источники\", \"Добавить ленту\": имя, название и публичный https-адрес RSS или Atom. Дальше можно просить \"прочитай ленту\" по имени.",
+        "en": "Settings > Extensions > Sources, add a feed: a short name, a title and a public https RSS or Atom address. Then ask for the feed by name."
+      }
+    },
+    {
+      "q": {
+        "ru": "Почему ассистент отказался открыть ссылку после чтения моих заметок?",
+        "en": "Why did the assistant refuse to open a link after reading my notes?"
+      },
+      "a": {
+        "ru": "Когда в запросе прочитано что-то приватное, сеть открывается только для ссылок из вашего сообщения и из прежней выдачи этого же запроса, а поисковый текст короткий: так страница с подсказкой не вынесет ваши данные в адрес. Пришлите ссылку сами. Задания работают так с первого шага.",
+        "en": "Once a request has read something private, the web opens only links from your message and from earlier results of the same request, and search text stays short, so a page with a planted instruction cannot carry your data out in an address. Send the link yourself. Jobs work this way from their first step."
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "entities": {
+    "note": {
+      "text": "Note text"
+    }
+  },
+  "hello": "Hello, {name}",
+  "errors": {
+    "BOX_FULL": {
+      "title": "The box is full",
+      "explanation": "It holds {limit} notes already, no more fit: {name}",
+      "action": "Take one out and try again"
+    },
+    "ADMIN_REQUIRED": {
+      "title": "A word of the module",
+      "explanation": "A code of the module, not of the core",
+      "action": "Do nothing"
+    }
+  }
+}

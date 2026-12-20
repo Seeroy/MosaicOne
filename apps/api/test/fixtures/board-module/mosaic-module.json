@@ -1,0 +1,21 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.board",
+  "slug": "board",
+  "name": { "ru": "Доска Acme", "en": "Acme Board" },
+  "version": "0.1.0",
+  "description": { "ru": "Тестовый модуль видов", "en": "A test module with views and buttons" },
+  "author": { "name": "Acme" },
+  "license": "MIT",
+  "tile": { "color": "core", "icon": "list" },
+  "engines": { "mosaic": ">=0.0.0" },
+  "backend": { "entry": "backend/index.js" },
+  "frontend": {
+    "contributes": {
+      "screens": [
+        { "path": "/", "view": "board.list", "nav": { "group": "modules", "order": 50 } }
+      ],
+      "slots": [{ "slot": "today.sidebar", "view": "board.summary", "order": 50 }]
+    }
+  }
+}

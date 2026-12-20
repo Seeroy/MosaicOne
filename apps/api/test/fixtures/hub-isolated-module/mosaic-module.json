@@ -1,0 +1,23 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.hubiso",
+  "slug": "hubiso",
+  "name": { "ru": "Хаб Acme изолированный", "en": "Acme Hub isolated" },
+  "version": "0.1.0",
+  "description": {
+    "ru": "Тот же код с правами планировщика",
+    "en": "The same code, with the scheduler"
+  },
+  "author": { "name": "Acme" },
+  "license": "MIT",
+  "tile": { "color": "core", "icon": "star" },
+  "engines": { "mosaic": ">=0.0.0" },
+  "permissions": {
+    "notify": true,
+    "scheduler": true,
+    "calendar": { "read": true },
+    "events": { "subscribe": ["acme.hub/hub.added"] }
+  },
+  "events": { "publishes": ["hub.added"] },
+  "backend": { "entry": "backend/index.js" }
+}

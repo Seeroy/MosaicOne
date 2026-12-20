@@ -1,0 +1,25 @@
+{
+  "name": "@mosaic/module-pack",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./catalog": "./src/catalog.ts",
+    "./signature": "./src/signature.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@mosaic/sdk": "workspace:*",
+    "@mosaic/ui": "workspace:*",
+    "@tailwindcss/node": "4.3.5",
+    "@tailwindcss/oxide": "4.3.5",
+    "fflate": "0.8.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@mosaic/config": "workspace:*"
+  }
+}

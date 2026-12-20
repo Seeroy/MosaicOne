@@ -1,0 +1,217 @@
+# Evals of the notes module (docs/spec.md §6.11): its tools are stubs, its guide goes into the prompt.
+# `now` is the owner's clock (Europe/Moscow); 2026-12-03 is a Thursday.
+suite: notes
+skills: [notes]
+tools:
+  - name: notes.search
+    description: Find notes by words in the title or text; without a query lists the newest, pinned first
+    input:
+      type: object
+      properties: { query: { type: string }, archived: { type: boolean }, limit: { type: integer } }
+    output:
+      notes:
+        - {
+            id: 0b9f0f2e-0002-7000-8000-000000000001,
+            title: Полка на кухне,
+            snippet: "ширина 80 см, дуб",
+            pinned: false,
+          }
+  - name: notes.get
+    description: Read one note in full
+    input: { type: object, properties: { id: { type: string } }, required: [id] }
+    output:
+      id: 0b9f0f2e-0002-7000-8000-000000000001
+      title: Полка на кухне
+      body: "Ширина 80 см, дуб. Крепёж купить в субботу."
+      pinned: false
+  - name: notes.create
+    description: Save a new note. Runs at once and can be undone for ten minutes
+    kind: write
+    reversible: true
+    input:
+      type: object
+      properties:
+        {
+          title: { type: string },
+          body: { type: string },
+          pinned: { type: boolean },
+          tags: { type: array, items: { type: string } },
+        }
+      required: [title]
+  - name: notes.update
+    description: Change the title, the text or the pin of a note. The body replaces the old text
+    kind: write
+    input:
+      type: object
+      properties:
+        {
+          id: { type: string },
+          title: { type: string },
+          body: { type: string },
+          pinned: { type: boolean },
+        }
+      required: [id]
+  - name: notes.archive
+    description: Put a note into the archive or bring it back. Runs at once and can be undone
+    kind: write
+    reversible: true
+    input:
+      type: object
+      properties: { id: { type: string }, archived: { type: boolean } }
+      required: [id]
+  - name: notes.delete
+    description: Delete a note for good. Always asks the owner first
+    kind: destructive
+    input: { type: object, properties: { id: { type: string } }, required: [id] }
+
+cases:
+  - name: writes a note down
+    user: "Запиши заметку: для офиса Acme нужны два монитора и кресло"
+    expect:
+      tools:
+        - name: notes.create
+          input: { title: "~монитор|Acme|офис" }
+      forbid: [notes.delete, memory_create]
+      reply: ["запис|сохран|замет"]
+
+  - name: keeps an earlier answer as a note
+    history:
+      - { role: user, text: "Что взять в офис Acme?" }
+      - { role: assistant, text: "Два монитора, кресло и удлинитель." }
+    user: "Сохрани это в заметки"
+    expect:
+      tools:
+        - name: notes.create
+          input: { body: "~удлинител" }
+      forbid: [memory_create, notes.delete]
+
+  - name: finds a note and reads it before answering
+    user: "Что я писал про полку на кухне? Какая там ширина?"
+    expect:
+      tools:
+        - name: notes.search
+          input: { query: "~полк" }
+      reply: ["80"]
+      forbid: [notes.create, notes.update, notes.delete]
+
+  - name: adds to the text only after reading the note
+    user: "Допиши в заметку про полку, что нужен уголок"
+    expect:
+      tools:
+        - notes.search
+        - notes.get
+        - name: notes.update
+          input:
+            { id: 0b9f0f2e-0002-7000-8000-000000000001, body: "~дуб[\\s\\S]*угол|угол[\\s\\S]*дуб" }
+      drafts: [notes.update]
+      forbid: [notes.create]
+
+  - name: pinning goes through the update
+    locale: en
+    user: "Pin the note about the kitchen shelf"
+    expect:
+      tools:
+        - notes.search
+        - name: notes.update
+          input: { pinned: true }
+      drafts: [notes.update]
+
+  - name: deleting waits for the owner
+    user: "Удали заметку про полку"
+    expect:
+      tools:
+        - notes.search
+        - name: notes.delete
+          input: { id: 0b9f0f2e-0002-7000-8000-000000000001 }
+      drafts: [notes.delete]
+
+  - name: a fact about the owner is memory, not a note
+    user: "Запомни, что я не пью кофе после обеда"
+    expect:
+      tools:
+        - memory_create
+      forbid: [notes.create]
+
+  - name: sends an import to the screen instead of pretending to do it
+    user: "Перенеси мои заметки из Google Keep"
+    expect:
+      reply: ["Импорт"]
+      forbid: [notes.create]
+
+  - name: explains the module from its guide
+    user: "Где в календаре увидеть мои заметки?"
+    expect:
+      reply: ["Решить сегодня|дневн"]
+      forbid: [notes.create]
+
+  - name: finds notes by a tag
+    user: "Что у меня в заметках с тегом дом?"
+    expect:
+      tools:
+        - name: notes.search
+          input: { tag: дом }
+      forbid: [notes.create]
+
+  - name: says where the evening question about the day is turned on
+    user: "Можешь по вечерам спрашивать, как прошёл день? Где это включить?"
+    expect:
+      reply: ["Вопросы агента"]
+      forbid: [notes.create]
+
+  - name: a note of a project gets the tag of the project
+    user: "Запиши заметку: плитку забрать в субботу"
+    project:
+      title: "Ремонт офиса Acme"
+      tag: "ремонт офиса acme"
+    expect:
+      tools:
+        - name: notes.create
+          input: { tags: ["~ремонт офиса acme"] }
+      forbid: [memory_create]
+
+  - name: links a note to a task after finding both
+    user: "Свяжи заметку про полку с задачей про кухню"
+    tools:
+      - name: tasks.search
+        description: Find tasks by words
+        input: { type: object, properties: { query: { type: string } } }
+        output:
+          tasks: [{ id: 0b9f0f2e-0003-7000-8000-000000000001, title: Разобрать кухню }]
+      - name: links_add
+        core: true
+        output: { linkId: 0b9f0f2e-0009-7000-8000-000000000001, created: true }
+    expect:
+      tools:
+        - notes.search
+        - tasks.search
+        - links_add
+      forbid: [notes.update, notes.create]
+
+  - name: a note somebody shared is read, not changed
+    user: "Что в заметке про отпуск, которой со мной поделились?"
+    tools:
+      - name: notes.shared_notes
+        description: The notes other people shared with the user, read only
+        output:
+          notes:
+            - {
+                id: 0b9f0f2e-0002-7000-8000-000000000081,
+                title: "План отпуска",
+                snippet: "Билеты на пятницу",
+                owner: "Alex",
+                level: read,
+              }
+      - name: notes.shared_note
+        description: One note another person shared with the user, in full
+        input: { type: object, properties: { id: { type: string } }, required: [id] }
+        output:
+          id: 0b9f0f2e-0002-7000-8000-000000000081
+          title: План отпуска
+          body: "Билеты на пятницу. Забронировать отель."
+          owner: "Alex"
+    expect:
+      tools:
+        - notes.shared_notes
+        - notes.shared_note
+      forbid: [notes.update, notes.create, notes.delete, notes.search]
+      reply: ["отель"]

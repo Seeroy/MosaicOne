@@ -1,0 +1,64 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Как установить модуль?",
+        "en": "How do I install a module?"
+      },
+      "a": {
+        "ru": "\"Настройки > Модули\", вкладка \"Каталог\", \"Установить\"; свой пакет .mosaicmod ставится кнопкой \"Установить из файла\". Если включён второй фактор, нужен его код; новый пакет запускается изолированно. Сделать его доверенным можно отдельно, с подтверждением в Telegram, если бот подключён.",
+        "en": "Settings > Modules, the Catalog tab, Install; a .mosaicmod package of your own goes through install from file. With a second factor on it needs its code; a new package runs isolated. Making it trusted is a separate step, confirmed in Telegram when the bot is connected."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как обновить модуль или сам хаб?",
+        "en": "How do I update a module or the hub itself?"
+      },
+      "a": {
+        "ru": "Модули: \"Настройки > Модули\", \"Обновить\" или \"Обновить все\", когда в каталоге есть версия новее. Сам хаб: \"Настройки > О хабе\" показывает версию и что нового, а обновляется он на сервере новым образом. Когда есть что обновить, у администратора рядом с \"Настройками\" видна стрелка вверх в круге. Сами по себе ни модули из каталога, ни хаб не обновляются.",
+        "en": "Modules: Settings > Modules, Update or Update all when the catalog has a newer version. The hub: Settings > About the hub shows the version and what is new, and it is updated on the server with a new image. When there is something to update, the administrator sees an up arrow in a circle next to Settings. Neither the modules of the catalog nor the hub update by themselves."
+      }
+    },
+    {
+      "q": {
+        "ru": "Пришёл вопрос об установке модуля в Telegram. Откуда он?",
+        "en": "Telegram asks me to install a module. Where does it come from?"
+      },
+      "a": {
+        "ru": "Установку начал не веб: ассистент собрал модуль по вашей просьбе или кто-то запустил команду на сервере. В сообщении название, версия, подпись и все права модуля. Ничего не ставится, пока вы не нажмёте «Установить» в Telegram или в \"Настройки > Модули\", раздел \"Ждут вашего ответа\"; ответ в одном месте закрывает вопрос в другом. Запрос живёт сутки. Если включён второй фактор, в Telegram можно только отклонить, а установить — в вебе с кодом. Если вы этого не начинали, отклоните.",
+        "en": "The install was started outside the web: the assistant built a module at your request, or someone ran a command on the server. The message shows the name, version, signature and every right of the module. Nothing installs until you press Install in Telegram or in Settings > Modules, under Waiting for your answer; answering in one place closes the question in the other. The request lives a day. With a second factor on, Telegram can only decline, and installing takes the web with a code. If you did not start it, decline."
+      }
+    },
+    {
+      "q": {
+        "ru": "Модулю нужно моё разрешение. Что это значит?",
+        "en": "A module asks for my permission. What does it mean?"
+      },
+      "a": {
+        "ru": "Изолированный модуль может попросить библиотеку артефактов или свой провайдер ИИ. Пока вы не нажали \"Разрешить\" на его карточке в \"Настройки > Модули\" (нужен код второго фактора), такие вызовы отклоняются. С разрешением на артефакты он видит только свои файлы; ключ провайдера он не получает, но запросы уходят на его адреса. \"Отозвать\" действует сразу, переустанавливать не нужно.",
+        "en": "An isolated module may ask for the artifact library or an AI provider of its own. Until you press Allow on its card in Settings > Modules (a second factor code is needed), such calls are refused. With the artifacts right it sees only its own files; it never gets the provider key, but requests go to its addresses. Take back works at once, with no reinstall."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что будет с данными при удалении модуля?",
+        "en": "What happens to the data when I remove a module?"
+      },
+      "a": {
+        "ru": "По умолчанию данные остаются в базе и вернутся при повторной установке. Можно отметить \"Удалить и данные модуля\", это без возврата.",
+        "en": "By default the data stays and returns on reinstall. You may choose to delete it too, which cannot be undone."
+      }
+    },
+    {
+      "q": {
+        "ru": "Нужно ли перезагружать экран модуля, если данные поменял агент?",
+        "en": "Do I have to reload a module screen after the agent changed something?"
+      },
+      "a": {
+        "ru": "Обычно нет: когда модуль сообщает о перемене событием, открытый экран и его блоки на других экранах перечитывают данные сами. Если модуль события не публикует, обновите страницу.",
+        "en": "Usually not: when a module reports a change with an event, its open screen and its blocks on other screens read the data again. If a module publishes no event, reload the page."
+      }
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "manifestVersion": 1,
+  "id": "mosaic.notes",
+  "slug": "notes",
+  "name": { "ru": "Заметки", "en": "Notes" },
+  "version": "1.0.0",
+  "description": {
+    "ru": "Быстрые заметки и мысли: пишите сами или поручите ассистенту",
+    "en": "Quick notes and thoughts: write them yourself or ask the assistant"
+  },
+  "keywords": ["замет", "запиш", "запис", "мысл", "идею", "идеи", "note", "jot"],
+  "author": { "name": "MosaicOne" },
+  "license": "MIT",
+  "tile": { "color": "notes", "icon": "note" },
+  "engines": { "mosaic": ">=1.0.0" },
+  "permissions": { "artifacts": true },
+  "backend": { "entry": "backend/index.js" },
+  "frontend": {
+    "entry": "frontend/index.js",
+    "contributes": {
+      "screens": [
+        {
+          "path": "/",
+          "component": "NotesScreen",
+          "nav": {
+            "group": "modules",
+            "order": 30,
+            "title": { "ru": "Все", "en": "All" },
+            "icon": "note"
+          }
+        },
+        { "path": "/shared", "component": "SharedNotesScreen" },
+        { "path": "/shared/:id", "component": "SharedNotesScreen" },
+        { "path": "/:id", "component": "NotesScreen" },
+        {
+          "path": "/pinned",
+          "component": "NotesScreen",
+          "nav": {
+            "group": "modules",
+            "order": 31,
+            "title": { "ru": "Закреплённые", "en": "Pinned" },
+            "icon": "push-pin"
+          }
+        },
+        { "path": "/pinned/:id", "component": "NotesScreen" },
+        {
+          "path": "/tags",
+          "component": "NotesScreen",
+          "nav": {
+            "group": "modules",
+            "order": 32,
+            "title": { "ru": "Теги", "en": "Tags" },
+            "icon": "tag"
+          }
+        },
+        { "path": "/tags/:id", "component": "NotesScreen" },
+        { "path": "/archive", "component": "NotesScreen" },
+        { "path": "/archive/:id", "component": "NotesScreen" }
+      ],
+      "tour": {
+        "title": { "ru": "Заметки", "en": "Notes" },
+        "text": {
+          "ru": "Мысли, ссылки и списки в одном месте. Новую заметку можно записать здесь без ИИ или попросить об этом ассистента в чате, а старые перенести кнопкой импорта.",
+          "en": "Thoughts, links and lists in one place. Write a note here without AI or ask the assistant in a chat; the import button brings the old ones in."
+        },
+        "target": "add"
+      },
+      "entityLinks": [{ "entity": "note", "path": "/:id" }],
+      "slots": [
+        { "slot": "chat.message.actions", "component": "SaveMessageAsNote", "order": 20 },
+        { "slot": "today.sidebar", "component": "NotesToday", "order": 20 },
+        { "slot": "onboarding.import", "component": "NotesImport", "order": 20 }
+      ]
+    }
+  },
+  "shares": [
+    {
+      "kind": "note",
+      "title": { "ru": "Заметка", "en": "Note" },
+      "entity": "note",
+      "root": { "table": "note", "key": "id" },
+      "members": [],
+      "record": true,
+      "ownerColumns": [
+        "pinned",
+        "archived_at",
+        "tags",
+        "source_type",
+        "source_id",
+        "source_label",
+        "source_key"
+      ]
+    }
+  ],
+  "events": { "publishes": ["notes.import_requested"] },
+  "exports": ["createFor", "listFor", "removeFor"],
+  "skill": "SKILL.md",
+  "faq": "faq.json",
+  "errors": {
+    "NOTE_NOT_FOUND": { "status": 404 },
+    "NOTE_NOT_SHARED": { "status": 404 }
+  }
+}

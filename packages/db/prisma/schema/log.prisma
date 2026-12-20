@@ -1,0 +1,23 @@
+// Warnings and errors of every process, kept short so they can be read without access to the server (spec 11.4)
+model AppLog {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  // warn or error
+  level     String
+  // api, worker or module-host
+  process   String
+  // the logger's name: "Scheduler", "mod:notes"
+  context   String?
+  moduleId  String?  @map("module_id")
+  // whom the process worked for when it wrote the record; null for the installation itself
+  userId    String?  @map("user_id") @db.Uuid
+  requestId String?  @map("request_id")
+  // the agent or automation run the record was written for
+  runId     String?  @map("run_id")
+  message   String
+  stack     String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([level, createdAt(sort: Desc)])
+  @@map("app_log")
+}

@@ -1,0 +1,35 @@
+{
+  "name": "@mosaic/instance",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@mosaic/ai": "workspace:*",
+    "@mosaic/artifacts": "workspace:*",
+    "@mosaic/calendar": "workspace:*",
+    "@mosaic/core": "workspace:*",
+    "@mosaic/db": "workspace:*",
+    "@mosaic/extensions": "workspace:*",
+    "@mosaic/i18n": "workspace:*",
+    "@mosaic/module-pack": "workspace:*",
+    "@mosaic/module-runtime": "workspace:*",
+    "@mosaic/sdk": "workspace:*",
+    "@mosaic/studio": "workspace:*",
+    "fflate": "0.8.3",
+    "ioredis": "6.1.1",
+    "pg": "8.23.1",
+    "web-push": "3.6.7",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@mosaic/config": "workspace:*",
+    "@types/pg": "8.23.1",
+    "@types/web-push": "3.6.4"
+  }
+}

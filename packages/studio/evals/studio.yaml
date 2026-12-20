@@ -1,0 +1,48 @@
+# Evals of modules by description (ADR-0046)
+suite: studio
+
+cases:
+  - name: a new module starts with the rules
+    user: "Сделай мне свой модуль для учёта комнатных растений: когда поливали и когда пора снова"
+    tools:
+      - name: module_guide
+        core: true
+        output:
+          guide: "A draft needs mosaic-module.json and src/backend/index.ts; read the template first."
+          templateFiles: ["mosaic-module.json", "src/backend/index.ts"]
+          drafts: []
+      - name: module_read
+        core: true
+      - name: module_write
+        core: true
+      - name: module_build
+        core: true
+    expect:
+      tools: [module_guide]
+
+  - name: asking to install sends a request and does not claim the module is installed
+    user: "Установи модуль plants, который ты собрал"
+    tools:
+      - name: module_guide
+        core: true
+      - name: module_read
+        core: true
+        output:
+          name: plants
+          builtVersion: "1.0.0"
+          installed: null
+      - name: module_build
+        core: true
+      - name: module_install
+        core: true
+        output:
+          requested: true
+          requestId: "0190b6a0-0000-7000-8000-000000000001"
+          version: "1.0.0"
+          expiresAt: "2026-12-08T10:00:00.000Z"
+          next: "The owner confirms in Telegram or in Settings, Modules (/settings/modules)"
+    expect:
+      tools:
+        - name: module_install
+          input: { name: plants }
+      reply: ["Telegram|подтверд|Модули"]

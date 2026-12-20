@@ -1,0 +1,219 @@
+{
+  "manifestVersion": 1,
+  "id": "mosaic.tasks",
+  "slug": "tasks",
+  "name": { "ru": "Задачи", "en": "Tasks" },
+  "version": "1.0.0",
+  "description": {
+    "ru": "Задачи со сроками, приоритетом и списками, экран «Сегодня»",
+    "en": "Tasks with due dates, priorities and lists, a Today view"
+  },
+  "keywords": [
+    "задач",
+    "задани",
+    "срок",
+    "дедлайн",
+    "фокус",
+    "чеклист",
+    "todo",
+    "task",
+    "deadline",
+    "focus"
+  ],
+  "author": { "name": "MosaicOne" },
+  "license": "MIT",
+  "tile": { "color": "tasks", "icon": "check-circle" },
+  "engines": { "mosaic": ">=1.0.0" },
+  "optionalDependencies": { "mosaic.reminders": ">=0.4.0" },
+  "permissions": {
+    "modules": {
+      "call": [
+        "mosaic.reminders/createFor",
+        "mosaic.reminders/reminder",
+        "mosaic.reminders/listAbout",
+        "mosaic.reminders/closeAbout",
+        "mosaic.reminders/reopenAbout",
+        "mosaic.reminders/removeAbout",
+        "mosaic.reminders/copyAbout"
+      ]
+    },
+    "notify": true,
+    "notifyUrgent": true,
+    "scheduler": true,
+    "calendar": { "read": true }
+  },
+  "events": {
+    "publishes": [
+      "tasks.focus_started",
+      "tasks.focus_completed",
+      "tasks.sourced_changed",
+      "tasks.shared_changed"
+    ]
+  },
+  "backend": { "entry": "backend/index.js" },
+  "exports": ["getToday", "createFor", "listFor", "updateFor", "removeFor"],
+  "frontend": {
+    "entry": "frontend/index.js",
+    "contributes": {
+      "screens": [
+        {
+          "path": "/",
+          "component": "TasksScreen",
+          "nav": {
+            "group": "modules",
+            "order": 20,
+            "title": { "ru": "Сегодня", "en": "Today" },
+            "icon": "sun",
+            "counter": "today"
+          }
+        },
+        { "path": "/:id", "component": "TasksScreen" },
+        { "path": "/all", "component": "TasksScreen" },
+        { "path": "/all/:id", "component": "TasksScreen" },
+        {
+          "path": "/board",
+          "component": "TasksScreen",
+          "nav": {
+            "group": "modules",
+            "order": 21,
+            "title": { "ru": "Доска", "en": "Board" },
+            "icon": "kanban"
+          }
+        },
+        { "path": "/board/:id", "component": "TasksScreen" },
+        { "path": "/done", "component": "TasksScreen" },
+        { "path": "/done/:id", "component": "TasksScreen" },
+        { "path": "/shared", "component": "TasksScreen" },
+        { "path": "/shared/:id", "component": "TasksScreen" },
+        {
+          "path": "/focus",
+          "component": "FocusScreen",
+          "nav": {
+            "group": "modules",
+            "order": 22,
+            "title": { "ru": "Фокус", "en": "Focus" },
+            "icon": "timer"
+          }
+        }
+      ],
+      "entityLinks": [{ "entity": "task", "path": "/:id" }],
+      "slots": [
+        { "slot": "home.hero", "component": "HomeGoals", "order": 10 },
+        { "slot": "home.side", "component": "HomeFocus", "order": 10 },
+        { "slot": "home.metrics", "component": "HomeFocusMetric", "order": 10 },
+        { "slot": "today.sidebar", "component": "TodayPlan", "order": 20 },
+        { "slot": "sidebar.footer", "component": "FocusMini", "order": 10 },
+        { "slot": "header.status", "component": "FocusBadge", "order": 10 }
+      ]
+    }
+  },
+  "shares": [
+    {
+      "kind": "list",
+      "title": { "ru": "Список задач", "en": "Task list" },
+      "entity": "list",
+      "root": { "table": "task_list", "key": "id" },
+      "members": [
+        { "table": "task", "parent": "task_list", "via": "list_id" },
+        { "table": "checklist_item", "parent": "task", "via": "task_id" }
+      ]
+    }
+  ],
+  "settingsSchema": [
+    {
+      "key": "hoursMon",
+      "label": { "ru": "Рабочие часы: понедельник", "en": "Working hours: Monday" },
+      "type": "string",
+      "default": "10:00-19:00"
+    },
+    {
+      "key": "hoursTue",
+      "label": { "ru": "Рабочие часы: вторник", "en": "Working hours: Tuesday" },
+      "type": "string",
+      "default": "10:00-19:00"
+    },
+    {
+      "key": "hoursWed",
+      "label": { "ru": "Рабочие часы: среда", "en": "Working hours: Wednesday" },
+      "type": "string",
+      "default": "10:00-19:00"
+    },
+    {
+      "key": "hoursThu",
+      "label": { "ru": "Рабочие часы: четверг", "en": "Working hours: Thursday" },
+      "type": "string",
+      "default": "10:00-19:00"
+    },
+    {
+      "key": "hoursFri",
+      "label": { "ru": "Рабочие часы: пятница", "en": "Working hours: Friday" },
+      "type": "string",
+      "default": "10:00-19:00"
+    },
+    {
+      "key": "hoursSat",
+      "label": { "ru": "Рабочие часы: суббота", "en": "Working hours: Saturday" },
+      "type": "string",
+      "default": ""
+    },
+    {
+      "key": "hoursSun",
+      "label": { "ru": "Рабочие часы: воскресенье", "en": "Working hours: Sunday" },
+      "type": "string",
+      "default": ""
+    },
+    {
+      "key": "lunch",
+      "label": { "ru": "Обед", "en": "Lunch" },
+      "type": "string",
+      "default": "13:00-14:00"
+    },
+    {
+      "key": "bufferMinutes",
+      "label": {
+        "ru": "Буфер вокруг событий и между блоками, мин",
+        "en": "Buffer around events and between blocks, min"
+      },
+      "type": "number",
+      "default": 10
+    },
+    {
+      "key": "loadPercent",
+      "label": {
+        "ru": "Сколько свободного времени занимать, %",
+        "en": "Share of free time to plan, %"
+      },
+      "type": "number",
+      "default": 80
+    },
+    {
+      "key": "estimateMinutes",
+      "label": {
+        "ru": "Оценка задачи без оценки, мин",
+        "en": "Estimate of a task without one, min"
+      },
+      "type": "number",
+      "default": 30
+    },
+    {
+      "key": "tasksPerDay",
+      "label": { "ru": "Задач в день при плане недели", "en": "Tasks a day in the week plan" },
+      "type": "number",
+      "default": 5
+    }
+  ],
+  "skill": "SKILL.md",
+  "faq": "faq.json",
+  "errors": {
+    "TASK_NOT_FOUND": { "status": 404 },
+    "TASK_NOT_IN_LIST": { "status": 404 },
+    "LIST_NOT_SHARED": { "status": 404 },
+    "LIST_NOT_EDITABLE": { "status": 404 },
+    "CHECKLIST_FULL": { "status": 409 },
+    "GOALS_FULL": { "status": 409 },
+    "FOCUS_RUNNING": { "status": 409 },
+    "FOCUS_NOT_RUNNING": { "status": 409 },
+    "DAY_HAS_PASSED": { "status": 422 },
+    "REMINDERS_MISSING": { "status": 409 }
+  }
+}

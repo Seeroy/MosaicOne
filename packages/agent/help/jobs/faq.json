@@ -1,0 +1,64 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Как поставить задание по расписанию?",
+        "en": "How do I schedule a job?"
+      },
+      "a": {
+        "ru": "Скажите в чате, например \"каждый день в 9 присылай подборку с Хабра про ИИ\", и подтвердите карточку, или создайте задание в \"Настройки > Расписание > Задания агента\".",
+        "en": "Say it in the chat, for example \"every day at 9 send a digest of Habr articles about AI\", and confirm the card, or create it in Settings > Schedule > Agent jobs."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как выключить, изменить или проверить задание?",
+        "en": "How do I pause, change or check a job?"
+      },
+      "a": {
+        "ru": "\"Настройки > Расписание > Задания агента\": переключатель в таблице включает и выключает. На странице задания - изменить, дублировать, удалить, \"Запустить сейчас\" и журнал запусков: стоимость, причина пропуска, вызовы инструментов с ответами и разговор запуска целиком. \"Не то\" и \"Ещё такое\" попадают в уточнения задания.",
+        "en": "Settings > Schedule > Agent jobs: the switch in the table pauses and resumes. The page of a job has edit, duplicate, delete, run now and the journal of runs: cost, the reason of a skip, the tool calls with their answers and the whole conversation of the run. \"Not this\" and \"more like this\" go into the job's notes."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно изменить или запустить задание словами в чате?",
+        "en": "Can I change or run a job by saying so in the chat?"
+      },
+      "a": {
+        "ru": "Да: \"перенеси подборку на 8:30\", \"поставь на паузу до понедельника\", \"запусти сейчас\". Ассистент покажет карточку с тем, что изменится, и сделает это после подтверждения. Пауза с датой кончается в этот день сама, без даты - пока задание не включат; то же есть на странице задания. Удалить задание можно только на экране \"Задания\".",
+        "en": "Yes: \"move the digest to 8:30\", \"pause it until Monday\", \"run it now\". The assistant shows a card with what will change and does it after you confirm. A pause with a date ends on that day by itself, without one it lasts until the job is switched on; the page of a job has the same. Deleting is done on the Jobs screen only."
+      }
+    },
+    {
+      "q": {
+        "ru": "Куда и в каком виде задание присылает результат?",
+        "en": "Where and in what shape does a job deliver?"
+      },
+      "a": {
+        "ru": "В форме задания: источники (где смотреть в первую очередь), доставка - в главный разговор или в отдельный чат задания, формат - на усмотрение модели, подборка со ссылками и кнопками, текст или файл Markdown в \"Артефактах\". Уведомление приходит в любом случае.",
+        "en": "In the form of the job: sources (where to look first), delivery - the main conversation or a chat of the job, format - the model's choice, a digest with links and buttons, text, or a Markdown file in Artifacts. A notification comes either way."
+      }
+    },
+    {
+      "q": {
+        "ru": "Может ли задание что-то изменить в моих данных?",
+        "en": "Can a job change my data?"
+      },
+      "a": {
+        "ru": "Само нет: задания только читают и присылают, а изменение приходит черновиком на ваше решение.",
+        "en": "Not by itself: jobs only read and report, and a change comes to you as a draft."
+      }
+    },
+    {
+      "q": {
+        "ru": "Есть ли еженедельный обзор?",
+        "en": "Is there a weekly review?"
+      },
+      "a": {
+        "ru": "Да, готовое задание: по воскресеньям в 18:00 - что закрыто, что висит, что отложено и план на неделю. Включается в мастере первого запуска (\"Настройки > О хабе > Мастер первого запуска\", шаг \"Задания\") или фразой в чате \"заведи еженедельный обзор\".",
+        "en": "Yes, a ready job: on Sundays at 18:00, what got done, what hangs, what is put off and a plan for the week. Tick it in the first-run wizard (Settings > About the hub > First-run wizard, the Jobs step) or say \"set up a weekly review\" in the chat."
+      }
+    }
+  ]
+}

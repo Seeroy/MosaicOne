@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Как настроить тихие часы или фокус?",
+        "en": "How do I set quiet hours or focus?"
+      },
+      "a": {
+        "ru": "\"Настройки > Уведомления\": тихие часы с и до, режим фокуса на выбранное число минут. Telegram на это время молчит, сообщения дожидаются конца; критичные приходят сразу.",
+        "en": "Settings > Notifications: quiet hours from and to, a focus period of some minutes. Telegram stays silent and the messages wait; critical ones come at once."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно отложить напоминание?",
+        "en": "Can I snooze a notification?"
+      },
+      "a": {
+        "ru": "Да, кнопками под сообщением в Telegram: на 15 минут, на час или до завтра.",
+        "en": "Yes, with the buttons under the Telegram message: 15 minutes, an hour or tomorrow."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что будет, если Telegram недоступен?",
+        "en": "What happens when Telegram is unavailable?"
+      },
+      "a": {
+        "ru": "Всё остаётся в приложении. Критичные уведомления дополнительно приходят push в браузер, если включить это в \"Настройки > Уведомления\".",
+        "en": "Everything stays in the app. Critical notifications also come as a browser push if you switch it on in Settings > Notifications."
+      }
+    }
+  ]
+}

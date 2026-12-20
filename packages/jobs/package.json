@@ -1,0 +1,27 @@
+{
+  "name": "@mosaic/jobs",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@mosaic/agent": "workspace:*",
+    "@mosaic/artifacts": "workspace:*",
+    "@mosaic/core": "workspace:*",
+    "@mosaic/db": "workspace:*",
+    "@mosaic/i18n": "workspace:*",
+    "@mosaic/media": "workspace:*",
+    "@mosaic/renderer": "workspace:*",
+    "@mosaic/scheduler": "workspace:*",
+    "@nestjs/common": "12.6.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@mosaic/config": "workspace:*"
+  }
+}

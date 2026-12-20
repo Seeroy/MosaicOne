@@ -1,0 +1,73 @@
+enum BackgroundTaskStatus {
+  active
+  paused
+  // the done criterion is met
+  done
+  // ended by the owner or by one of its limits
+  stopped
+
+  @@map("background_task_status")
+}
+
+/// A long task the agent works on alone in a chain of short runs (ADR-0051); this table is also its queue
+model BackgroundTask {
+  id                 String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId             String               @map("user_id") @db.Uuid
+  // where it was started and where its reports go
+  conversationId     String               @map("conversation_id") @db.Uuid
+  // the hidden conversation its runs live in; the plan of the task is the plan of that conversation
+  workConversationId String               @unique @map("work_conversation_id") @db.Uuid
+  title              String
+  goal               String
+  doneWhen           String               @map("done_when")
+  // what the last run left for the next one
+  notes              String               @default("")
+  // the last words of the agent for the owner
+  summary            String               @default("")
+  status             BackgroundTaskStatus @default(active)
+  // why it is paused or stopped: owner, decision, no_progress, failures, ai_unavailable, budget, time, runs
+  reason             String?
+  // changed by the owner alone, never by a tool or the text of a message
+  confirmationLevel  ConfirmationLevel    @default(ask) @map("confirmation_level")
+  // content somebody else wrote is behind the task, so "auto" keeps its cards (ADR-0047)
+  broughtIn          Boolean              @default(false) @map("brought_in")
+  budgetRub          Decimal              @map("budget_rub") @db.Decimal(14, 2)
+  timeLimitMinutes   Int                  @map("time_limit_minutes")
+  maxRuns            Int                  @map("max_runs")
+  reportEveryMinutes Int                  @map("report_every_minutes")
+  // moves forward by the time spent on pause
+  deadlineAt         DateTime             @map("deadline_at") @db.Timestamptz(3)
+  pausedAt           DateTime?            @map("paused_at") @db.Timestamptz(3)
+  runs               Int                  @default(0)
+  stalledRuns        Int                  @default(0) @map("stalled_runs")
+  failedRuns         Int                  @default(0) @map("failed_runs")
+  stepsDone          Int                  @default(0) @map("steps_done")
+  stepsTotal         Int                  @default(0) @map("steps_total")
+  stepsReported      Int                  @default(0) @map("steps_reported")
+  reportedAt         DateTime?            @map("reported_at") @db.Timestamptz(3)
+  // the agent run of the step in progress and the heartbeat of the worker that holds it
+  runId              String?              @map("run_id") @db.Uuid
+  leasedAt           DateTime?            @map("leased_at") @db.Timestamptz(3)
+  nextRunAt          DateTime             @default(now()) @map("next_run_at") @db.Timestamptz(3)
+  // words and decisions of the owner up to this moment have reached a run
+  inputSeenAt        DateTime             @default(now()) @map("input_seen_at") @db.Timestamptz(3)
+  // cards the next run depends on: the task waits for them
+  waitingCalls       String[]             @default([]) @map("waiting_calls") @db.Uuid
+  // the agent said the done criterion is met
+  claimedDone        Boolean              @default(false) @map("claimed_done")
+  // the one Telegram message that shows the task, and what it says now
+  telegramMessageId  Int?                 @map("telegram_message_id")
+  telegramShown      String?              @map("telegram_shown")
+  finishedAt         DateTime?            @map("finished_at") @db.Timestamptz(3)
+  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user             User         @relation(fields: [userId], references: [id])
+  conversation     Conversation @relation("taskReports", fields: [conversationId], references: [id], onDelete: Cascade)
+  workConversation Conversation @relation("taskWork", fields: [workConversationId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([conversationId])
+  @@index([status, nextRunAt])
+  @@map("background_task")
+}

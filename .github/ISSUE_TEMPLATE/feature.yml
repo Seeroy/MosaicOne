@@ -1,0 +1,15 @@
+name: Idea
+description: Something the hub could do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you were trying to do, rather than how it should be built
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea

@@ -1,0 +1,23 @@
+// Room a write holds while it runs, so writes side by side cannot all fit into the last of it (ADR-0078)
+model StorageHold {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  bytes     BigInt
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("storage_hold")
+}
+
+// What the tables of modules hold for an account, as the worker last measured it
+model AccountStorage {
+  userId      String   @id @map("user_id") @db.Uuid
+  moduleBytes BigInt   @map("module_bytes")
+  measuredAt  DateTime @map("measured_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("account_storage")
+}

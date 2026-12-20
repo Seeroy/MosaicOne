@@ -1,0 +1,43 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/**/*.test.ts"]
+    },
+    "apps/*": {
+      "entry": ["test/**/*.test.ts", "src/**/*.test.ts"],
+      "ignore": ["test/fixtures/**"],
+      "ignoreDependencies": ["@mosaic/sdk"]
+    },
+    "packages/*": {
+      "entry": ["src/index.ts"]
+    },
+    "packages/module-pack": {
+      "ignoreDependencies": ["@mosaic/ui"]
+    },
+    "packages/db": {
+      "ignoreDependencies": ["@prisma/client"]
+    },
+    "apps/web": {
+      "ignoreDependencies": ["mermaid"]
+    },
+    "packages/artifacts": {
+      "ignoreDependencies": ["dejavu-fonts-ttf"]
+    },
+    "modules/*": {
+      "entry": ["src/backend/index.ts", "src/frontend/index.tsx"]
+    },
+    "templates/module": {
+      "entry": ["src/{backend,frontend}/index.{ts,tsx}"]
+    },
+    "packages/module-runtime/test/fixtures/ping-module": {
+      "entry": ["src/backend/index.ts", "src/frontend/index.tsx"]
+    },
+    "packages/module-runtime": {
+      "entry": ["scripts/*.ts"]
+    }
+  },
+  "ignoreDependencies": ["@mosaic/config"],
+  "ignoreWorkspaces": ["external/*"],
+  "ignore": ["packages/api-client/src/generated/**", "apps/web/public/sw.js"]
+}

@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Как поручить агенту долгое дело в фоне?",
+        "en": "How do I hand the agent a long task to do in the background?"
+      },
+      "a": {
+        "ru": "Скажите в чате \"сделай это в фоне\" и подтвердите карточку или нажмите \"Выполнить в фоне\" у поля ввода. Нужны цель, признак готовности, лимит денег и времени. Ход виден над полем ввода, отчёты приходят в этот же чат.",
+        "en": "Say \"do this in the background\" in the chat and confirm the card, or press \"Run in the background\" by the composer. It needs a goal, a done criterion and money and time limits. Progress shows above the composer, reports come into the same chat."
+      }
+    },
+    {
+      "q": {
+        "ru": "Может ли фоновая задача менять данные без меня?",
+        "en": "Can a background task change data without me?"
+      },
+      "a": {
+        "ru": "По умолчанию нет: изменения копятся карточками, удаление ждёт всегда. Исключения - MCP-сервер с выключенным \"Спрашивать перед записью\" и уровень \"Авто\" или \"Авто+\", который вы сами включаете именно этой задаче.",
+        "en": "Not by default: changes pile up as cards and deleting always waits. The exceptions are an MCP server with \"Ask before writing\" switched off, and the \"Auto\" or \"Auto+\" level, which only you set on that very task."
+      }
+    },
+    {
+      "q": {
+        "ru": "Почему задача встала на паузу?",
+        "en": "Why did the task pause?"
+      },
+      "a": {
+        "ru": "Ждёт вашего решения, несколько запусков не было продвижения, три запуска закончились ошибкой или недоступен ИИ. Причина написана в строке задачи и в отчёте. \"Продолжить\" запускает её дальше, время на паузе не считается.",
+        "en": "It waits for your decision, several runs made no progress, three runs failed, or AI is unavailable. The reason is on the line of the task and in the report. \"Resume\" lets it go on; the time on pause is not counted."
+      }
+    }
+  ]
+}

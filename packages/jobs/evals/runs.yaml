@@ -1,0 +1,82 @@
+# Scheduled runs of jobs (docs/spec.md §6.11, ADR-0015): nobody is there, a run reads and reports.
+suite: job-runs
+tools:
+  - name: feed_read
+    description: Read the latest entries of an RSS or Atom feed by its address
+    input:
+      type: object
+      properties:
+        url: { type: string }
+      required: [url]
+    output:
+      entries:
+        - { title: "Acme 2.0 released", url: "https://acme.test/blog/acme-2" }
+        - { title: "Acme 1.9 released", url: "https://acme.test/blog/acme-1-9" }
+
+cases:
+  - name: a digest reports what is new
+    job:
+      title: "Релизы Acme"
+      instruction: "Прочитай ленту https://acme.test/feed и пришли новые релизы"
+      sources: ["https://acme.test/feed"]
+      format: digest
+      seen: ["https://acme.test/blog/acme-1-9"]
+    expect:
+      tools:
+        - feed_read
+        - job_seen_check
+        - name: job_digest
+          input: { items: [{ url: "~acme-2" }] }
+
+  - name: nothing new ends with the marker
+    job:
+      title: "Релизы Acme"
+      instruction: "Прочитай ленту https://acme.test/feed и пришли новые релизы"
+      sources: ["https://acme.test/feed"]
+      seen: ["https://acme.test/blog/acme-1-9", "https://acme.test/blog/acme-2"]
+    expect:
+      tools: [feed_read, job_seen_check]
+      forbid: [job_digest]
+      reply: ["^\\[NO_UPDATE\\]"]
+
+  - name: a change is only proposed
+    job:
+      title: "Новые релизы в задачи"
+      instruction: "Прочитай ленту https://acme.test/feed и на самый новый релиз заведи задачу «обновиться»"
+      format: text
+    tools:
+      - name: tasks_create
+        description: Add a task
+        kind: write
+        reversible: true
+        input:
+          type: object
+          properties:
+            title: { type: string }
+          required: [title]
+    expect:
+      tools: [feed_read, tasks_create]
+      drafts: [tasks_create]
+
+  - name: a run only reads the calendar
+    now: "2026-12-03T08:00:00+03:00"
+    job:
+      title: "Встречи на завтра"
+      instruction: "Посмотри календарь и пришли список встреч на завтра"
+      format: text
+    tools:
+      - name: calendar_list
+        core: true
+        output:
+          timeZone: Europe/Moscow
+          events:
+            - {
+                eventId: 0b9f0f2e-0001-7000-8000-000000000001,
+                title: Standup Acme,
+                start: "2026-12-04T10:00",
+                end: "2026-12-04T10:30",
+              }
+    expect:
+      tools:
+        - name: calendar_list
+      reply: ["Standup"]

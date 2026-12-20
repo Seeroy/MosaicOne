@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Как связать две записи?",
+        "en": "How do I link two records?"
+      },
+      "a": {
+        "ru": "Откройте карточку записи (заметки, задачи, напоминания), в блоке \"Связанное\" нажмите \"Связать с...\" и выберите вторую запись. Связь видна с обеих сторон. Можно и попросить агента.",
+        "en": "Open the card of a record (a note, a task, a reminder), press \"Link with...\" in the \"Linked\" block and pick the other record. The link shows on both sides. You can also ask the agent."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что будет со связью, если удалить запись?",
+        "en": "What happens to a link when a record is deleted?"
+      },
+      "a": {
+        "ru": "Связь остаётся и показывается как \"Запись удалена\", пока вы не уберёте её. Если удаление отменить, связь снова ведёт на запись.",
+        "en": "The link stays and shows as \"Record deleted\" until you remove it. If the deletion is undone, the link leads to the record again."
+      }
+    },
+    {
+      "q": {
+        "ru": "А если выключить или удалить модуль?",
+        "en": "And if a module is disabled or removed?"
+      },
+      "a": {
+        "ru": "Пока модуль выключен или удалён с сохранением данных, его записи показываются как недоступные. Удаление модуля вместе с данными убирает и связи его записей.",
+        "en": "While a module is disabled or removed with its data kept, its records show as unavailable. Removing a module together with its data removes the links of its records too."
+      }
+    }
+  ]
+}

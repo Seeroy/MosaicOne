@@ -1,0 +1,13 @@
+{
+  "manifestVersion": 1,
+  "id": "mosaic.notes",
+  "slug": "notes",
+  "name": { "ru": "Заметки", "en": "Notes" },
+  "version": "0.1.0",
+  "description": { "ru": "Как установлена у владельца", "en": "As the owner has it installed" },
+  "author": { "name": "MosaicOne" },
+  "license": "MIT",
+  "tile": { "color": "core", "icon": "note" },
+  "engines": { "mosaic": ">=0.0.0" },
+  "backend": { "entry": "backend/index.js" }
+}

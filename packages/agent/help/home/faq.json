@@ -1,0 +1,144 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Что на главной?",
+        "en": "What is on the home screen?"
+      },
+      "a": {
+        "ru": "Доска виджетов. По умолчанию: заголовок о дне, бюджет ИИ, черновики, ждущие подтверждения, лента событий с 8 до 20 часов, показатели, расход ИИ за 30 дней, куда уходит расход, \"Сегодня\" и активность агента. Всё это можно переставить, растянуть и убрать.",
+        "en": "A board of widgets. By default: a headline about the day, the AI budget, drafts that wait for you, a ribbon of events from 8 to 20, numbers, AI spending for 30 days, where it goes, today and what the agent did. All of it can be moved, resized and removed."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как настроить главную?",
+        "en": "How do I arrange the home screen?"
+      },
+      "a": {
+        "ru": "Нажмите \"Настроить\": тяните виджеты за ручку, меняйте размер за уголок или в меню, убирайте крестиком, добавляйте из каталога кнопкой \"Добавить\". У телефона и широкого экрана раскладки свои. Любую правку отменяет тост \"Отменить\", \"Сбросить\" возвращает стандартную раскладку.",
+        "en": "Press Edit: drag widgets by the handle, resize them by the corner or in the menu, remove them with the cross, add from the catalog with Add. A phone and a wide screen have their own layouts. The Undo toast takes any change back, Reset returns the default layout."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как закрепить вид из чата на главной?",
+        "en": "How do I keep a view from a chat on the home screen?"
+      },
+      "a": {
+        "ru": "Нажмите \"Закрепить на главной\" под видом (в вебе и в Telegram) или напишите \"закрепи это на главной\". Виджет появится на обеих раскладках и будет обновляться без модели. Убранный с экрана свой виджет остаётся в каталоге, там же его можно удалить навсегда.",
+        "en": "Press Pin to the home screen under the view, in the web app or in Telegram, or write pin this to the home screen. The widget appears on both layouts and refreshes without a model. A widget of your own removed from the screen stays in the catalog, where it can also be deleted for good."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как переименовать свой виджет или изменить его параметры?",
+        "en": "How do I rename my widget or change its parameters?"
+      },
+      "a": {
+        "ru": "Нажмите \"Настроить\", откройте меню своего виджета и выберите \"Изменить\": там название, у закреплённого вида его параметры, у собранного частота обновления. Тост \"Отменить\" возвращает прежнее.",
+        "en": "Press Edit, open the menu of your widget and choose Change: the name, the parameters of a pinned view, the refresh interval of an assembled one. The Undo toast brings the earlier values back."
+      }
+    },
+    {
+      "q": {
+        "ru": "Может ли ассистент переставить или убрать виджеты?",
+        "en": "Can the assistant move or remove widgets?"
+      },
+      "a": {
+        "ru": "Да: \"подними задачи наверх\", \"убери расходы с телефона\". Перестановка и уборка с экрана делаются сразу и отменяются. Удалить свой виджет совсем ассистент может только после вашего подтверждения.",
+        "en": "Yes: move the tasks to the top, take the spending off the phone. Moving and taking off a screen happen at once and can be undone. Deleting a widget of yours for good waits for your confirmation."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно сделать свой виджет, которого нет в каталоге?",
+        "en": "Can I have a widget that is not in the catalog?"
+      },
+      "a": {
+        "ru": "Да, опишите его ассистенту: например, \"сделай на главной виджет: сколько задач просрочено и список ближайших\". Он соберёт число, прогресс, список или график из ваших данных, умеет считать между числами и соединять два списка по ключу, покажет превью в чате и поставит на главную. Дальше виджет считается без модели. Правьте фразой, \"Отменить\" возвращает прежний вид.",
+        "en": "Yes, describe it to the assistant, for example make a widget with the number of overdue tasks and a list of the next ones. It assembles a number, progress, list or chart from your data, can count between numbers and join two lists by a key, shows a preview in the chat and puts it on the home screen. After that it is computed without a model. Change it by a phrase, Undo brings the earlier one back."
+      }
+    },
+    {
+      "q": {
+        "ru": "Почему в моём виджете ошибка?",
+        "en": "Why does my widget show an error?"
+      },
+      "a": {
+        "ru": "Источник виджета не отдал данные: модуль выключен или изменился, инструмент не успел ответить, ему нужна модель (виджет на модель не тратит) или данных стало слишком много. Под ошибкой остаётся последний удачный рисунок. Включите модуль или попросите ассистента поправить виджет. Обновляется он при открытии, по расписанию и после изменений, не чаще раза в 15 секунд.",
+        "en": "A source of the widget gave no data: a module is off or has changed, a tool was too slow, it needs a model (a widget never spends on one) or there is too much data. The last drawing that worked stays under the error. Switch the module on or ask the assistant to fix the widget. It refreshes on open, on its schedule and after changes, at most once in 15 seconds."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как быстро перейти на другой экран?",
+        "en": "How do I jump to another screen?"
+      },
+      "a": {
+        "ru": "Нажмите Cmd+K (Ctrl+K) и начните печатать: экран, период календаря или слова, которые ищете. Поиск без модели находит записи модулей, сообщения чатов, артефакты, события, файлы памяти и задания и открывает найденное. Без палитры: G, затем H (главная), C (чат), L (календарь) или T (день).",
+        "en": "Press Cmd+K (Ctrl+K) and type: a screen, a calendar period or the words you are looking for. Without any model the search finds records of modules, chat messages, artifacts, events, memory files and jobs, and opens what it found. Without the palette: G, then H (home), C (chat), L (calendar) or T (day)."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как отменить только что сделанное?",
+        "en": "How do I take back what I just did?"
+      },
+      "a": {
+        "ru": "После обратимого действия внизу экрана несколько секунд висит тост \"Отменить\": артефакты в корзину и возврат версии, сохранение, возврат и удаление файла памяти, архив чата, новое событие и перенос в календаре, убранный виджет, выключенный модуль. Удаление без возврата спрашивает подтверждение заранее.",
+        "en": "After a reversible act a toast with Undo stays at the bottom for a few seconds: artifacts moved to the trash and a restored version, saving, restoring and removing a memory file, archiving a chat, a new event and a move on the calendar, a removed widget, a switched off module. What cannot be taken back asks for confirmation first."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как свернуть меню и выбрать модуль в панели телефона?",
+        "en": "How do I fold the menu or choose the module in the phone bar?"
+      },
+      "a": {
+        "ru": "Меню сворачивается кнопкой слева в шапке, клавишей [ или из палитры Cmd+K. На телефоне: \"Ещё > Закрепить\" и нажмите на модуль. Внизу меню виден расход бюджета ИИ, если задан лимит.",
+        "en": "The menu folds with the button on the left of the header, the [ key or the Cmd+K palette. On a phone: More > Pin, then tap a module. The foot of the menu shows the AI budget when a limit is set."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно вынести страницу или игру на главную?",
+        "en": "Can I put a page or a game on the home screen?"
+      },
+      "a": {
+        "ru": "Да: откройте HTML-артефакт и нажмите \"Закрепить на главной\" или попросите ассистента. Страница работает прямо в виджете, в песочнице без сети и доступа к вашей сессии. \"Запустить заново\" перезапускает её, убрать виджет можно в настройке главной.",
+        "en": "Yes: open the HTML artifact and press Pin to the home screen, or ask the assistant. The page runs right in the widget, in a sandbox with no network and no access to your session. Start over restarts it, the widget is removed in the editing of the home screen."
+      }
+    },
+    {
+      "q": {
+        "ru": "Видит ли страница мои данные?",
+        "en": "Does a page see my data?"
+      },
+      "a": {
+        "ru": "Только то, что вы разрешили. Если странице нужны данные, над ней появится карточка со списком вызовов чтения и аргументами: нажмите \"Разрешить чтение\" или не нажимайте. Писать страница не может. После любой правки страницы разрешение спрашивается заново, \"Отозвать\" снимает его сразу. Сеть странице закрыта, но обещать, что злонамеренная страница не вынесет прочитанное, нельзя.",
+        "en": "Only what you allowed. A page that needs data shows a card with the reading calls and their arguments: press Allow reading or do not. A page cannot write. After any edit of the page it asks again, Take back ends it at once. It has no network, but nobody can promise that a malicious page will not carry out what it read."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как пройти экскурсию по хабу ещё раз?",
+        "en": "How do I take the tour of the hub again?"
+      },
+      "a": {
+        "ru": "\"Настройки > Аккаунт\", блок \"Экскурсия по хабу\", кнопка \"Пройти заново\", или пункт \"Пройти экскурсию по хабу\" в Cmd+K. Любой шаг и всю экскурсию можно пропустить.",
+        "en": "Settings > Account, tour of the hub, Take it again; or Take the tour of the hub in Cmd+K. Any step and the whole tour can be skipped."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как выполнить команду модуля в вебе?",
+        "en": "How do I run a command of a module in the web?"
+      },
+      "a": {
+        "ru": "Наберите / в палитре Cmd+K или в поле ввода чата и выберите команду, после имени можно дописать текст. Обратимое делается сразу с \"Отменить\", остальное спрашивается окном. Модель не нужна; видны команды только ваших модулей.",
+        "en": "Type / in the Cmd+K palette or in the message field of the chat and pick a command; text may follow its name. A reversible write is done at once with Undo, anything else asks first. No model is needed; only the commands of your modules are listed."
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+// A theme of the owner: the tokens of the built-in Amber with other values, checked by the api (ADR-0041)
+model Theme {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String
+  tokens    Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user    User           @relation(fields: [userId], references: [id])
+  setting ThemeSetting[]
+
+  @@index([userId])
+  @@map("theme")
+}
+
+// Which theme the hub wears; no row or no theme means the built-in Amber
+model ThemeSetting {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  themeId   String?  @map("theme_id") @db.Uuid
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user  User   @relation(fields: [userId], references: [id])
+  theme Theme? @relation(fields: [themeId], references: [id], onDelete: SetNull)
+
+  @@map("theme_setting")
+}

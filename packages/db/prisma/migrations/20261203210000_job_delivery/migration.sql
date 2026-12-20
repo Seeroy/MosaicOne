@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "job" ADD COLUMN "sources" TEXT[] DEFAULT ARRAY[]::TEXT[],
+ADD COLUMN "delivery" TEXT NOT NULL DEFAULT 'main',
+ADD COLUMN "format" TEXT NOT NULL DEFAULT 'auto',
+ADD COLUMN "chat_id" UUID;

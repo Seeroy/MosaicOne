@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Как изменить время утренней сводки или выключить её?",
+        "en": "How do I move or switch off the morning brief?"
+      },
+      "a": {
+        "ru": "\"Настройки > Расписание > Автоматизации\": у \"Утренней сводки\" меняется время и есть кнопка \"Выключить\". По умолчанию она приходит в 08:30; пустой день ничего не присылает.",
+        "en": "Settings > Schedule > Automations: the morning brief has its time and a pause button. By default it comes at 08:30; an empty day sends nothing."
+      }
+    },
+    {
+      "q": {
+        "ru": "Где посмотреть, что запускалось само?",
+        "en": "Where do I see what ran by itself?"
+      },
+      "a": {
+        "ru": "\"Настройки > Журнал > Запуски\", \"Расписание\": выполнено, ошибка или пропуск с причиной.",
+        "en": "Settings > Journal > Runs, Schedule: done, failed or skipped with the reason."
+      }
+    }
+  ]
+}

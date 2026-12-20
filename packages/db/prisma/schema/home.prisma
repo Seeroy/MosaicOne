@@ -1,0 +1,11 @@
+// What the owner put on the main screen and in what order (GUIDELINES 7); one row, the shape is checked by the api
+model HomeSetting {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  data      Json
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("home_setting")
+}

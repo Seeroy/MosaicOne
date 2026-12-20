@@ -1,0 +1,74 @@
+// What the hub asks the owner by itself, and how often it may (spec 9.5, ADR-0052)
+
+enum AgentAskKind {
+  follow_up
+  missing
+  evening
+  hint
+
+  @@map("agent_ask_kind")
+}
+
+enum AgentAskStatus {
+  // waits for the owner
+  open
+  // a free answer is being taken apart by a model
+  working
+  // the card of what will be written waits for a yes
+  ready
+  done
+  declined
+  // "never offer this again"
+  muted
+  expired
+
+  @@map("agent_ask_status")
+}
+
+model AgentAsk {
+  id         String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId     String         @map("user_id") @db.Uuid
+  kind       AgentAskKind
+  // what is asked, the same every time: refusals are counted and muted by it
+  key        String
+  moduleSlug String?        @map("module_slug")
+  title      String
+  body       String         @default("")
+  // by kind: the offered record, the field to fill, the gaps of the day and the card
+  payload    Json
+  status     AgentAskStatus @default(open)
+  // the code of the last answer that could not be taken apart or written
+  error      String?
+  // where the free answer came from, so the card goes back there
+  answeredIn String?        @map("answered_in")
+  // messages of the bot a reply to which answers this
+  messageIds BigInt[]       @default([]) @map("message_ids")
+  expiresAt  DateTime       @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  decidedAt  DateTime?      @map("decided_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, status, createdAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("agent_ask")
+}
+
+model AskSetting {
+  userId       String   @id @map("user_id") @db.Uuid
+  enabled      Boolean  @default(true)
+  followUps    Boolean  @default(true) @map("follow_ups")
+  missing      Boolean  @default(true)
+  hints        Boolean  @default(true)
+  // the evening talk is a message at a set time, so the owner turns it on
+  evening      Boolean  @default(false)
+  eveningTime  String   @default("21:00") @map("evening_time")
+  dailyLimit   Int      @default(3) @map("daily_limit")
+  mutedModules String[] @default([]) @map("muted_modules")
+  mutedKeys    String[] @default([]) @map("muted_keys")
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("ask_setting")
+}

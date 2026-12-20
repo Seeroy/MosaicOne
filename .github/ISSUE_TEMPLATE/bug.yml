@@ -1,0 +1,36 @@
+name: Bug
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: And what you expected instead
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce it
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The tag of the images (MOSAIC_VERSION) or the commit
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      multiple: true
+      options: [Web, Mini App, Telegram bot, Installation, A module]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: From Settings → Log, or `docker compose logs api worker`. Remove tokens and personal data
+      render: text

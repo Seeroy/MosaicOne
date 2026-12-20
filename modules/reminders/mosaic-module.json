@@ -1,0 +1,43 @@
+{
+  "manifestVersion": 1,
+  "id": "mosaic.reminders",
+  "slug": "reminders",
+  "name": { "ru": "Напоминания", "en": "Reminders" },
+  "version": "1.0.0",
+  "description": {
+    "ru": "Напоминания по времени и повторению, придут в Telegram и в приложение",
+    "en": "Reminders by time and repeat, delivered to Telegram and the app"
+  },
+  "keywords": ["напомн", "напомин", "будильник", "remind", "alarm"],
+  "author": { "name": "MosaicOne" },
+  "license": "MIT",
+  "tile": { "color": "reminders", "icon": "bell" },
+  "engines": { "mosaic": ">=1.0.0" },
+  "permissions": { "scheduler": true, "notifyUrgent": true },
+  "backend": { "entry": "backend/index.js" },
+  "frontend": {
+    "entry": "frontend/index.js",
+    "contributes": {
+      "screens": [
+        { "path": "/", "component": "RemindersScreen", "nav": { "group": "modules", "order": 40 } },
+        { "path": "/:id", "component": "RemindersScreen" }
+      ],
+      "entityLinks": [{ "entity": "reminder", "path": "/:id" }]
+    }
+  },
+  "exports": [
+    "createFor",
+    "listAbout",
+    "closeAbout",
+    "reopenAbout",
+    "removeAbout",
+    "copyAbout",
+    "reminder"
+  ],
+  "skill": "SKILL.md",
+  "faq": "faq.json",
+  "errors": {
+    "REMINDER_NOT_FOUND": { "status": 404 },
+    "REMINDER_REPEATS": { "status": 409 }
+  }
+}

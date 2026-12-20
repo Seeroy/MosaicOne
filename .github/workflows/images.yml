@@ -1,0 +1,129 @@
+name: images
+
+# ghcr.io/seeroy/mosaicone-{api,worker,web}
+#   push to main             -> edge, sha-<short>
+#   release from release-please (called by release-please.yml) or a pushed v* tag -> <version>, <major>.<minor>, latest
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  workflow_call:
+    inputs:
+      version:
+        description: "semver of the release, without the leading v"
+        type: string
+        required: true
+  workflow_dispatch:
+
+concurrency:
+  group: images-${{ inputs.version || github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io/seeroy
+
+jobs:
+  # each platform on its own native runner: bun and next build are slow and fragile under QEMU
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [api, worker, web]
+        platform: [linux/amd64, linux/arm64]
+    runs-on: ${{ matrix.platform == 'linux/arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    steps:
+      - name: platform pair
+        run: echo "PAIR=${PLATFORM//\//-}" >> "$GITHUB_ENV"
+        env:
+          PLATFORM: ${{ matrix.platform }}
+      - uses: actions/checkout@v7
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/mosaicone-${{ matrix.app }}
+          tags: |
+            type=semver,pattern={{version}},value=${{ inputs.version }}
+            type=edge,branch=main
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/setup-buildx-action@v4
+      - id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: ${{ matrix.app }}
+          platforms: ${{ matrix.platform }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VERSION=${{ steps.meta.outputs.version }}
+          outputs: type=image,name=${{ env.REGISTRY }}/mosaicone-${{ matrix.app }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=${{ matrix.app }}-${{ env.PAIR }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}-${{ env.PAIR }}
+      - name: export digest
+        run: |
+          mkdir -p "$RUNNER_TEMP/digests"
+          touch "$RUNNER_TEMP/digests/${DIGEST#sha256:}"
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: digests-${{ matrix.app }}-${{ env.PAIR }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  # one multi-arch manifest per app, tagged
+  merge:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [api, worker, web]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: digests-${{ matrix.app }}-*
+          merge-multiple: true
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/setup-buildx-action@v4
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/mosaicone-${{ matrix.app }}
+          flavor: latest=false
+          tags: |
+            type=semver,pattern={{version}},value=${{ inputs.version }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ inputs.version }}
+            type=raw,value=latest,enable=${{ inputs.version != '' || startsWith(github.ref, 'refs/tags/v') }}
+            type=edge,branch=main,enable=${{ inputs.version == '' }}
+            type=sha,prefix=sha-,format=short,enable=${{ inputs.version == '' && github.ref == 'refs/heads/main' }}
+      - name: create manifest
+        working-directory: ${{ runner.temp }}/digests
+        run: |
+          # shellcheck disable=SC2046 # split on purpose: one -t per tag, one reference per digest
+          docker buildx imagetools create \
+            $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
+            $(printf "$IMAGE@sha256:%s " *)
+        env:
+          IMAGE: ${{ env.REGISTRY }}/mosaicone-${{ matrix.app }}
+      - name: inspect
+        run: docker buildx imagetools inspect "$IMAGE:$VERSION"
+        env:
+          IMAGE: ${{ env.REGISTRY }}/mosaicone-${{ matrix.app }}
+          VERSION: ${{ steps.meta.outputs.version }}

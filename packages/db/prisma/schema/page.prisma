@@ -1,0 +1,40 @@
+// An HTML artifact as a widget of the main screen (ADR-0055)
+
+// the owner's consent that one version of a page may read exactly the declared data
+model PageGrant {
+  id         String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  artifactId String   @unique @map("artifact_id") @db.Uuid
+  // the version the owner looked at, a newer one needs a new consent
+  versionId  String   @map("version_id") @db.Uuid
+  // sha256 of the declared sources
+  digest     String
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user     User     @relation(fields: [userId], references: [id])
+  artifact Artifact @relation(fields: [artifactId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("page_grant")
+}
+
+// what a page keeps for itself; a page that sees data writes into a scope of its own
+model PageState {
+  id         String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  artifactId String   @map("artifact_id") @db.Uuid
+  // empty without access to data, else the digest of the granted sources
+  scope      String   @default("")
+  key        String
+  // JSON as text, jsonb refuses some strings a page may keep
+  value      String
+  bytes      Int
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User     @relation(fields: [userId], references: [id])
+  artifact Artifact @relation(fields: [artifactId], references: [id], onDelete: Cascade)
+
+  @@unique([artifactId, scope, key])
+  @@index([userId])
+  @@map("page_state")
+}

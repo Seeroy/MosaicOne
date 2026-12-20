@@ -1,0 +1,17 @@
+// The only thing left of an account that was deleted: that it was, when and by whom, never what it held (ADR-0081)
+model DeletedAccount {
+  id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  // a plain id without a relation: the account is gone, and nothing may keep it or block its deletion
+  accountId   String   @unique @map("account_id") @db.Uuid
+  role        UserRole
+  // the account itself, or the administrator who removed it
+  by          String
+  byId        String?  @map("by_id") @db.Uuid
+  accountSince DateTime @map("account_since") @db.Timestamptz(3)
+  // rows and objects removed per place: numbers only
+  counts      Json     @default("{}")
+  deletedAt   DateTime @default(now()) @map("deleted_at") @db.Timestamptz(3)
+
+  @@index([deletedAt(sort: Desc)])
+  @@map("deleted_account")
+}

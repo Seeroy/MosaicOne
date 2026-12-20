@@ -1,0 +1,85 @@
+{
+  "items": [
+    {
+      "q": { "ru": "Что такое проект?", "en": "What is a project?" },
+      "a": {
+        "ru": "Набор чатов про одно дело со своей инструкцией, режимом, моделью, файлами и файлом памяти. Проекты находятся в колонке чатов над чатами. Главный разговор в проект не входит.",
+        "en": "A group of chats about one thing with its own instruction, mode, model, files and memory file. Projects sit above the chats in the chat column. The main conversation is never in a project."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно ли перенести чат в проект?",
+        "en": "Can I move a chat into a project?"
+      },
+      "a": {
+        "ru": "Да: в меню чата выберите \"Переместить в проект\". Чат возьмёт режим проекта. Там же его можно убрать из проекта, и сразу после переноса есть \"Отменить\".",
+        "en": "Yes: pick \"Move to a project\" in the menu of the chat. It takes the mode of the project. The same menu takes it out, and Undo is offered right after."
+      }
+    },
+    {
+      "q": { "ru": "Как добавить файлы в проект?", "en": "How do I add files to a project?" },
+      "a": {
+        "ru": "На странице проекта в блоке \"База знаний\" нажмите \"Добавить\": выберите артефакты из библиотеки или загрузите файл. Открепить файл можно там же, из библиотеки он не пропадёт.",
+        "en": "On the project page press Add in the knowledge base block: pick artifacts from the library or upload a file. Detach it in the same place; it stays in the library."
+      }
+    },
+    {
+      "q": {
+        "ru": "Попадают ли файлы из чата проекта в базу знаний?",
+        "en": "Do files from a chat of a project join its knowledge base?"
+      },
+      "a": {
+        "ru": "Да: и отправленные вами в чате, и созданные ассистентом или фоновой задачей оттуда. Лишний файл открепите на странице проекта.",
+        "en": "Yes: both the files you send in the chat and the ones the assistant or a background task started there makes. Detach what you do not need on the project page."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно ли добавить в проект заметки?",
+        "en": "Can I add notes to a project?"
+      },
+      "a": {
+        "ru": "Да: поставьте заметке тег проекта. Тег виден и меняется на странице проекта в блоке \"Записи по тегу\"; там же список таких заметок. Читаются они только в режиме \"Хаб\".",
+        "en": "Yes: give the note the tag of the project. The project page shows and changes the tag in \"Records by tag\" and lists such notes. They are read only in the Hub mode."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как ассистент пользуется файлами проекта?",
+        "en": "How does the assistant use the project files?"
+      },
+      "a": {
+        "ru": "В чате проекта он видит список файлов, получает фрагменты, похожие на ваш вопрос, и может искать по этим файлам и читать их. В чате с режимом \"Чистый\" уходит только инструкция.",
+        "en": "In a chat of the project it sees the list of files, gets passages related to your question, and can search and read the files. A clean chat sends only the instruction."
+      }
+    },
+    {
+      "q": { "ru": "Как быстро открыть проект?", "en": "How do I open a project quickly?" },
+      "a": {
+        "ru": "Нажмите Cmd+K и наберите название проекта или слова из его инструкции.",
+        "en": "Press Cmd+K and type the name of the project or words of its instruction."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно ли писать в проект из Telegram?",
+        "en": "Can I write to a project from Telegram?"
+      },
+      "a": {
+        "ru": "Да: на странице проекта в блоке \"Тема в Telegram\" создайте тему. Написанное в ней идёт в чат проекта, /new там начинает новый чат проекта. Темы в личных чатах нужно включить боту в @BotFather.",
+        "en": "Yes: create a topic in the \"Telegram topic\" block of the project page. What you write there goes to a chat of the project, and /new starts another one. Topics in private chats must be turned on for the bot in @BotFather."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что будет, если удалить проект?",
+        "en": "What happens when I delete a project?"
+      },
+      "a": {
+        "ru": "Чаты станут обычными чатами, артефакты и файл памяти останутся. Сразу после удаления есть \"Отменить\".",
+        "en": "Its chats become ordinary chats, the artifacts and the memory file stay. Right after deleting there is Undo."
+      }
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+enum ConversationKind {
+  main
+  chat
+  job
+
+  @@map("conversation_kind")
+}
+
+enum ConversationMode {
+  hub
+  memory
+  clean
+
+  @@map("conversation_mode")
+}
+
+enum MessageRole {
+  user
+  assistant
+
+  @@map("message_role")
+}
+
+enum AgentRunStatus {
+  queued
+  running
+  awaiting_confirmation
+  completed
+  failed
+  stopped
+  // the worker that ran it stopped or died; it does not go on by itself (spec 4.2)
+  interrupted
+
+  @@map("agent_run_status")
+}
+
+enum ToolCallStatus {
+  // a write waits for the owner's yes; nothing has happened yet
+  pending
+  ok
+  error
+  declined
+  expired
+  undone
+
+  @@map("tool_call_status")
+}
+
+// The main conversation (one per owner), chats and the conversations of agent jobs (ADR-0012)
+/// how much a conversation asks before the agent writes (ADR-0047)
+enum ConfirmationLevel {
+  ask
+  auto
+  auto_plus
+
+  @@map("confirmation_level")
+}
+
+model Conversation {
+  id         String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId     String           @map("user_id") @db.Uuid
+  kind       ConversationKind
+  mode       ConversationMode @default(hub)
+  title      String?
+  // the plan of the task in progress: steps with statuses; null when there is none (spec 6.5)
+  plan       Json?
+  // the chat's own model and reasoning mode; null follows the `chat` role (spec 6.2)
+  providerId    String? @map("provider_id") @db.Uuid
+  model         String?
+  // what the chosen model can do, detected when it was chosen
+  modelDetected Json?   @map("model_detected")
+  thinking      ThinkingLevel?
+  // web search in a clean chat, the other modes always have it
+  webSearch     Boolean @default(false) @map("web_search")
+  // changed by the owner alone, never by a tool or the text of a message
+  confirmationLevel ConfirmationLevel @default(ask) @map("confirmation_level")
+  // the title was made by the hub, not typed by the owner, so the `fast` role may rewrite it
+  titleAuto     Boolean @default(false) @map("title_auto")
+  // when the owner last saw it: an answer newer than this is unread in the list
+  readAt        DateTime? @map("read_at") @db.Timestamptz(3)
+  // a compressed account of the messages up to and including `summaryUpTo`, once the history no longer fits
+  summary       String?
+  summaryUpTo   String? @map("summary_up_to") @db.Uuid
+  // the tool groups loaded in the first part of the conversation, in the order they were loaded (ADR-0069)
+  toolGroups    String[] @default([]) @map("tool_groups")
+  // the part of the main conversation being talked in; null is the first one, chats never have another (ADR-0048)
+  partId        String?   @map("part_id") @db.Uuid
+  // when the owner moved to it: the silence that ends a part is not counted from before this
+  partSince     DateTime? @map("part_since") @db.Timestamptz(3)
+  // set for a chat inside a project; the main conversation and job conversations never have one
+  projectId  String?          @map("project_id") @db.Uuid
+  // set while the owner keeps a chat at the top of the list; the main conversation is always there
+  pinnedAt   DateTime?        @map("pinned_at") @db.Timestamptz(3)
+  archivedAt DateTime?        @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User       @relation(fields: [userId], references: [id])
+  messages Message[]
+  runs     AgentRun[]
+  parts    ConversationPart[]
+  project  Project?   @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  reportingTasks BackgroundTask[] @relation("taskReports")
+  workingTask    BackgroundTask?  @relation("taskWork")
+
+  @@index([userId, kind, updatedAt(sort: Desc)])
+  @@index([projectId])
+  @@map("conversation")
+}
+
+model Message {
+  id             String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId         String      @map("user_id") @db.Uuid
+  conversationId String      @map("conversation_id") @db.Uuid
+  role           MessageRole
+  // web, miniapp, telegram, voice: where it came from
+  channel        String
+  text           String
+  // sources, views and other structured parts of an answer
+  parts          Json        @default("[]")
+  runId          String?     @map("run_id") @db.Uuid
+  // the part of the main conversation the message belongs to; null is the first one
+  partId         String?     @map("part_id") @db.Uuid
+  // an answer made again points at the first answer of its group; the owner pages through the variants
+  variantOf      String?     @map("variant_of") @db.Uuid
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user         User         @relation(fields: [userId], references: [id])
+  conversation Conversation      @relation(fields: [conversationId], references: [id])
+  part         ConversationPart? @relation(fields: [partId], references: [id], onDelete: SetNull)
+
+  @@index([conversationId, id])
+  @@index([conversationId, partId, id])
+  @@index([text(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@map("message")
+}
+
+// One pass of the agent loop from the owner's message to the final answer
+model AgentRun {
+  id               String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId           String         @map("user_id") @db.Uuid
+  conversationId   String         @map("conversation_id") @db.Uuid
+  triggerMessageId String         @map("trigger_message_id") @db.Uuid
+  // set when the run answers again for an owner's message: the first answer of the group it joins
+  variantOf        String?        @map("variant_of") @db.Uuid
+  // another model for this run alone: "answer again with a different model"
+  providerId       String?        @map("provider_id") @db.Uuid
+  model            String?
+  // how full the context was and what the next message would send (spec 6.3)
+  context          Json?
+  // the primary model failed and a spare one answered: { from, to, code }
+  fallback         Json?
+  status          AgentRunStatus @default(queued)
+  // model calls made since the owner's last input
+  steps            Int            @default(0)
+  errorCode        String?        @map("error_code")
+  errorParams      Json?          @map("error_params")
+  // already redacted
+  errorDetail      String?        @map("error_detail")
+  usage            Json?
+  startedAt        DateTime?      @map("started_at") @db.Timestamptz(3)
+  finishedAt       DateTime?      @map("finished_at") @db.Timestamptz(3)
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  // renewed by the worker that holds the run, on the clock of the database
+  heartbeatAt      DateTime?      @map("heartbeat_at") @db.Timestamptz(3)
+  // it waits for its provider to be asked again and holds no slot of the worker meanwhile
+  waiting           Boolean        @default(false)
+  // Telegram is showing this run and has not said how it ended
+  telegramWaits    Boolean        @default(false) @map("telegram_waits")
+  // the bot has told this run, so what finishes after it still belongs in that chat
+  telegramShown    Boolean        @default(false) @map("telegram_shown")
+  // the message the answer is being edited into, taken over after a restart of the api
+  telegramMessageId Int?          @map("telegram_message_id")
+  // the run that answers anew because the owner edited the question while this one was going
+  supersededBy     String?        @map("superseded_by") @db.Uuid
+
+  user         User         @relation(fields: [userId], references: [id])
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+  toolCalls    ToolCall[]
+  telegramMessages TelegramRunMessage[]
+
+  @@index([conversationId, createdAt(sort: Desc)])
+  @@index([userId, status])
+  @@map("agent_run")
+}
+
+enum ConversationPartReason {
+  silence
+  manual
+
+  @@map("conversation_part_reason")
+}
+
+/// A later part of the main conversation: the prompt of a run holds only the messages of its own part (ADR-0048)
+model ConversationPart {
+  id             String                 @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId         String                 @map("user_id") @db.Uuid
+  conversationId String                 @map("conversation_id") @db.Uuid
+  // the part that was current when this one began; null is the first one
+  previousId     String?                @map("previous_id") @db.Uuid
+  reason         ConversationPartReason
+  summary        String?
+  summaryUpTo    String?                @map("summary_up_to") @db.Uuid
+  toolGroups     String[]               @default([]) @map("tool_groups")
+  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user         User         @relation(fields: [userId], references: [id])
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  messages     Message[]
+
+  @@index([conversationId, id])
+  @@map("conversation_part")
+}
+
+/// A Telegram message of a run, the owner's or the answer's, so that a reply to it continues its part
+model TelegramRunMessage {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  chatId    BigInt   @map("chat_id")
+  messageId Int      @map("message_id")
+  runId     String   @map("run_id") @db.Uuid
+  // set when the message is the card of this call: a reply to it asks for a change
+  toolCallId String?  @map("tool_call_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User     @relation(fields: [userId], references: [id])
+  run  AgentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([chatId, messageId])
+  @@index([runId])
+  @@map("telegram_run_message")
+}
+
+/// A Telegram message that shows a view as an HTML widget, so that fresh data can be pushed into it
+model WidgetInstance {
+  id         String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  // the call that holds the view
+  toolCallId String   @map("tool_call_id") @db.Uuid
+  chatId     BigInt   @map("chat_id")
+  messageId  Int      @map("message_id")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user     User     @relation(fields: [userId], references: [id])
+  toolCall ToolCall @relation(fields: [toolCallId], references: [id], onDelete: Cascade)
+
+  @@unique([chatId, messageId])
+  @@index([userId, toolCallId])
+  @@map("widget_instance")
+}
+
+model ToolCall {
+  id         String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId     String         @map("user_id") @db.Uuid
+  runId      String         @map("run_id") @db.Uuid
+  // the id the model gave the call, needed to answer it
+  callId     String         @map("call_id")
+  name       String
+  // the line the owner reads about the call, worded when it was made
+  title      String         @default("")
+  // read, write or destructive: what the core decided by, not what the model claimed
+  kind       String
+  // the model call of the run that made it: cards of one step are offered together
+  step       Int            @default(0)
+  input      Json
+  output     Json?
+  status     ToolCallStatus
+  // the confirmation card
+  preview    Json?
+  // the view the call showed (ADR-0004): id, params and the UI schema, drawn again from the history
+  view       Json?
+  error      String?
+  reversible Boolean        @default(false)
+  // the end of the "Undo" window of a reversible write
+  undoUntil  DateTime?      @map("undo_until") @db.Timestamptz(3)
+  // ran at once only because of the confirmation level, so the thread keeps it in sight
+  withoutCard Boolean       @default(false) @map("without_card")
+  // the call could read what somebody else shared, which later writes of the talk must keep in mind (ADR-0079)
+  broughtContent Boolean        @default(false) @map("brought_content")
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  decidedAt  DateTime?      @map("decided_at") @db.Timestamptz(3)
+
+  user    User             @relation(fields: [userId], references: [id])
+  run     AgentRun         @relation(fields: [runId], references: [id])
+  widgets WidgetInstance[]
+
+  @@index([runId, createdAt])
+  @@index([userId, status])
+  @@map("tool_call")
+}

@@ -1,0 +1,144 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Как сменить язык или часовой пояс?",
+        "en": "How do I change the language or the time zone?"
+      },
+      "a": {
+        "ru": "\"Настройки > Аккаунт\", блок \"Профиль\". Язык меняется сразу, часовой пояс выберите из списка и нажмите \"Сохранить\".",
+        "en": "Settings > Account, profile. The language changes at once; pick the time zone from the list and press Save."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как включить светлую тему?",
+        "en": "How do I switch to the light theme?"
+      },
+      "a": {
+        "ru": "\"Настройки > Аккаунт\", \"Тема\": \"Системная\", \"Тёмная\" или \"Светлая\". Выбор хранится в этом браузере. В Mini App тема берётся из Telegram.",
+        "en": "Settings > Account, theme: system, dark or light. The choice is kept in this browser. The Mini App follows Telegram."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как войти в веб-версию?",
+        "en": "How do I sign in on the web?"
+      },
+      "a": {
+        "ru": "Нажмите кнопку входа, откройте бота по ссылке или QR со страницы и отправьте ему 6 цифр с этой же страницы обычным сообщением. Не отправляйте боту код, который прислал другой человек. Внутри Telegram Mini App входит сам.",
+        "en": "Press the sign-in button, open the bot by the link or QR code of the page and send it the 6 digits of that same page as an ordinary message. Never send the bot a code somebody else gave you. Inside Telegram the Mini App signs in by itself."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как пригласить другого человека в хаб?",
+        "en": "How do I invite somebody to the hub?"
+      },
+      "a": {
+        "ru": "Это делает администратор: \"Настройки > Пользователи\", включить регистрацию по приглашениям и нажать \"Пригласить\". Ссылка показывается один раз, у неё есть срок и число использований, её можно отозвать. Человек открывает её в Telegram и соглашается с условиями. Открытой регистрации нет.",
+        "en": "The administrator does it: Settings > People, turn registration by invitation on and press Invite. The link is shown once, has a lifetime and a number of uses and can be revoked. The person opens it in Telegram and accepts the terms. There is no open registration."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что получает приглашённый и что видит о нём администратор?",
+        "en": "What does an invited person get, and what does the administrator see?"
+      },
+      "a": {
+        "ru": "Свои отдельные данные и то, что выдал администратор: по умолчанию только встроенные модули, без общих моделей ИИ и дополнительных возможностей. Администратор в интерфейсе видит имя в Telegram, расходы на ИИ, объёмы и коды ошибок, но не содержимое. Тот, у кого есть сервер с базой и ключом, технически может прочитать всё.",
+        "en": "Data of their own and what the administrator gave: by default only the built-in modules, with no shared AI models and no extra features. In the interface the administrator sees the Telegram name, AI spending, amounts and error codes, never content. Whoever has the server with its database and key can technically read everything."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как выдать человеку модули, общие ключи ИИ или другие права?",
+        "en": "How do I give somebody modules, shared AI keys or other rights?"
+      },
+      "a": {
+        "ru": "Администратор: \"Настройки > Пользователи\", кнопка \"Права\" на карточке. Там модули, возможности, общие модели по ролям с месячными потолками в рублях и токенах и лимиты аккаунта. Профили прав на том же экране можно выбирать при создании приглашения.",
+        "en": "The administrator: Settings > People, Rights on the card. It holds the modules, features, shared models by role with monthly caps in roubles and tokens, and the limits of the account. Rights profiles on the same screen can be picked when an invitation is made."
+      }
+    },
+    {
+      "q": {
+        "ru": "Почему мне что-то не разрешено или не виден модуль?",
+        "en": "Why is something not allowed to me or a module missing?"
+      },
+      "a": {
+        "ru": "Это решает администратор хаба. Что вам доступно, видно в \"Настройки > Аккаунт\", блок \"Что вам доступно\"; выданные модули можно выключать и включать в \"Настройки > Модули\".",
+        "en": "The administrator of the hub decides it. Settings > Account lists what you may use; modules given to you can be switched off and on in Settings > Modules."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как закрыть кому-то доступ или удалить аккаунт?",
+        "en": "How do I close somebody's access or remove an account?"
+      },
+      "a": {
+        "ru": "Администратор: \"Настройки > Пользователи > Заблокировать\". Сразу закрываются сеансы, API-ключи, пуш и бот, ожидающие запуски останавливаются, данные остаются; разблокировать можно в любой момент. Удаления аккаунта вместе с данными пока нет.",
+        "en": "The administrator: Settings > People > Block. Sessions, API keys, push and the bot close at once, waiting runs stop, the data stays; unblocking is possible at any time. Removing an account with its data is not here yet."
+      }
+    },
+    {
+      "q": {
+        "ru": "Какие у меня лимиты и сколько уже израсходовано?",
+        "en": "What are my limits and how much have I used?"
+      },
+      "a": {
+        "ru": "\"Настройки > Аккаунт\", блок \"Лимиты и расход\": место, задания, фоновые задачи, токены на общих ключах и ограничения на частоту. Поднять их может администратор в правах аккаунта.",
+        "en": "Settings > Account, limits and usage: storage, jobs, background tasks, tokens on the shared keys and how often things may be done. The administrator can raise them in the rights of the account."
+      }
+    },
+    {
+      "q": {
+        "ru": "Место заполнено или запрос отклонён по лимиту, что делать?",
+        "en": "My storage is full or a request was refused by a limit, what now?"
+      },
+      "a": {
+        "ru": "Для места удалите ненужные артефакты и очистите корзину: корзина тоже занимает место. Лимиты на частоту проходят сами, в ошибке сказано, сколько ждать. Экраны и напоминания при этом работают.",
+        "en": "For storage delete artifacts you do not need and empty the trash, which takes room too. Limits on how often pass by themselves and the error says how long to wait. Screens and reminders keep working."
+      }
+    },
+    {
+      "q": {
+        "ru": "Видит ли администратор, сколько у меня данных и что я пишу?",
+        "en": "Does the administrator see how much I store and what I write?"
+      },
+      "a": {
+        "ru": "Администратор видит число аккаунтов точно, а про ваш - расходы, объёмы и коды ошибок, но не тексты. Строка журнала хаба без аккаунта не несёт чужих слов. В анонимную статистику число аккаунтов уходит только корзиной.",
+        "en": "The administrator sees the exact number of accounts and, for yours, spending, amounts and error codes, never texts. A line of the hub log with no account carries no one's words. Anonymous statistics get the number of accounts only as a basket."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как удалить свой аккаунт со всеми данными?",
+        "en": "How do I delete my account with all my data?"
+      },
+      "a": {
+        "ru": "\"Настройки > Аккаунт > Мои данные\", блок \"Удалить аккаунт\": введите \"удалить\" (и код второго фактора, если он включён). Всё исчезает сразу и насовсем: данные, файлы, расписания, API-ключи, сеансы, выданный и полученный доступ. Сделанное в чужих списках остаётся у их владельцев с именем \"Удалённый аккаунт\". Сначала можно скачать экспорт в том же разделе. Последний администратор удалить аккаунт не может.",
+        "en": "Settings > Account > My data, Delete the account: type \"delete\" (and the second-factor code if it is on). Everything goes at once and for good: data, files, schedules, API keys, sessions, access given and received. What you did in other people's lists stays theirs under the name \"Deleted account\". Download the export in the same place first if you need it. The last administrator cannot delete the account."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как выгрузить все свои данные?",
+        "en": "How do I export all my data?"
+      },
+      "a": {
+        "ru": "\"Настройки > Аккаунт > Мои данные\", \"Собрать экспорт\". Архив собирается в фоне, придёт уведомление, скачать можно 24 часа. Ключи и секреты в него не входят, в лимит хранилища он не считается.",
+        "en": "Settings > Account > My data, build the export. The zip is built in the background, you get a notice and can download it for 24 hours. Keys and secrets are not in it, and it does not count in the storage limit."
+      }
+    },
+    {
+      "q": {
+        "ru": "Откуда берутся моё имя и фото?",
+        "en": "Where do my name and photo come from?"
+      },
+      "a": {
+        "ru": "Из Telegram: имя, фамилия, @имя пользователя и маленькое фото обновляются при входе и раз в сутки, когда вы пишете боту. \"Настройки > Аккаунт\", блок \"Имя и фото\": там видно источник, можно выключить \"Брать из Telegram\" или задать своё имя, которое Telegram не заменит. Если фото нет, показаны инициалы: в Telegram его не задали или оно скрыто настройками приватности.",
+        "en": "From Telegram: first name, last name, username and a small photo are refreshed at sign-in and once a day when you write to the bot. Settings > Account, Name and photo: it shows the source, lets you turn off Take from Telegram or set your own name, which Telegram will not replace. With no photo you see initials: none is set in Telegram or privacy settings hide it."
+      }
+    }
+  ]
+}

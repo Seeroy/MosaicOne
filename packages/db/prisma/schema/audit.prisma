@@ -1,0 +1,62 @@
+// Every change with a side effect
+model AuditLog {
+  id           String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  // a stable label: "ai.provider.create", or "POST /conversations" when a route has no label of its own
+  action       String
+  category     String
+  // web, miniapp, telegram, agent, automation, module, mcp, api, system
+  source       String
+  // who acted: owner, agent, module or system
+  actor        String
+  moduleId     String?  @map("module_id")
+  resourceType String?  @map("resource_type")
+  resourceId   String?  @map("resource_id")
+  resourceName String?  @map("resource_name")
+  // [{ field, from, to, secret? }]; a secret keeps only the fact that it changed
+  changes      Json     @default("[]")
+  details      Json?
+  // success or failed
+  result       String
+  error        String?
+  ip           String?
+  userAgent    String?  @map("user_agent")
+  sessionId    String?  @map("session_id")
+  tokenId      String?  @map("token_id") @db.Uuid
+  agentRunId   String?  @map("agent_run_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, category, createdAt(sort: Desc)])
+  // the retention sweep deletes by age across users
+  @@index([createdAt])
+  @@map("audit_log")
+}
+
+// What an administrator did to other accounts or to the hub: who, what, when, to whom; never the content of anyone's data
+model AdminAuditLog {
+  id            String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  // plain ids without relations: deleting an account must not be blocked by, or erase, this trail
+  adminId       String   @map("admin_id") @db.Uuid
+  adminName     String?  @map("admin_name")
+  action        String
+  category      String
+  // the account the action was about; null for the hub itself
+  targetUserId  String?  @map("target_user_id") @db.Uuid
+  targetName    String?  @map("target_name")
+  resourceType  String?  @map("resource_type")
+  resourceId    String?  @map("resource_id")
+  resourceName  String?  @map("resource_name")
+  // [{ field, from, to, secret? }] of settings and rights only
+  changes       Json     @default("[]")
+  // success or failed
+  result        String
+  error         String?
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([targetUserId, createdAt(sort: Desc)])
+  @@map("admin_audit_log")
+}

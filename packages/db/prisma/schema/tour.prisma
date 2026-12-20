@@ -1,0 +1,13 @@
+// How far the owner got in the tour of the hub; one row, the ids of the steps are the web's own
+model TourProgress {
+  id         String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId     String    @unique @map("user_id") @db.Uuid
+  seen       String[]
+  // set once the tour was walked to the end or skipped as a whole
+  finishedAt DateTime? @map("finished_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("tour_progress")
+}

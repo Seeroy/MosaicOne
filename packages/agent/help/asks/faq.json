@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Как отключить вопросы после записи?",
+        "en": "How do I switch off the questions after a record?"
+      },
+      "a": {
+        "ru": "Откройте \"Настройки > ИИ > Поведение\": там общий выключатель, отдельные для продолжения записи, недостающих полей, вечернего разговора и подсказок, выключатели по модулям и лимит в день.",
+        "en": "Open \"Settings > AI > Behaviour\": the main switch, separate ones for follow-ups, missing details, the evening talk and hints, switches per module and the daily cap."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как сделать, чтобы хаб вечером спрашивал, как прошёл день?",
+        "en": "How do I make the hub ask about my day in the evening?"
+      },
+      "a": {
+        "ru": "Включите \"Вечерний разговор\" в \"Настройки > ИИ > Поведение\" и выберите время. Из ответа текстом или голосом соберётся карточка \"Вот что запишу\", запись появится после подтверждения. Вечерняя сводка, если включена, придёт тем же сообщением.",
+        "en": "Turn on the evening talk in \"Settings > AI > Behaviour\" and pick a time. A typed or spoken answer becomes a card of what will be saved, and it is saved after your confirmation. The evening brief, if on, comes in the same message."
+      }
+    },
+    {
+      "q": {
+        "ru": "Почему вопросы стали приходить реже?",
+        "en": "Why do the questions come less often?"
+      },
+      "a": {
+        "ru": "Отказы и вопросы без ответа откладывают следующие: тот же вопрос вернётся через несколько дней, а лимит в день временно уменьшается. В тихие часы и в фокусе вопросов нет совсем.",
+        "en": "Refusals and unanswered questions push the next ones back: the same question returns in a few days and the daily cap shrinks for a while. In quiet hours and focus there are none at all."
+      }
+    }
+  ]
+}

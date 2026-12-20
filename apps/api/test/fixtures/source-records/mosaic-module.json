@@ -1,0 +1,37 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.records",
+  "slug": "records",
+  "name": { "ru": "Записи Acme", "en": "Acme records" },
+  "version": "0.1.0",
+  "description": {
+    "ru": "Тестовый модуль: держит задачи и заметки о своих записях",
+    "en": "A test module that keeps tasks and notes about its records"
+  },
+  "author": { "name": "Acme" },
+  "license": "MIT",
+  "tile": { "color": "core", "icon": "list" },
+  "engines": { "mosaic": ">=0.0.0" },
+  "optionalDependencies": { "mosaic.tasks": ">=0.25.0", "mosaic.notes": ">=0.26.0" },
+  "permissions": {
+    "modules": {
+      "call": [
+        "mosaic.tasks/createFor",
+        "mosaic.tasks/listFor",
+        "mosaic.tasks/updateFor",
+        "mosaic.tasks/removeFor",
+        "mosaic.notes/createFor",
+        "mosaic.notes/listFor",
+        "mosaic.notes/removeFor"
+      ]
+    },
+    "events": { "subscribe": ["mosaic.tasks/tasks.sourced_changed"] }
+  },
+  "backend": { "entry": "backend/index.js" },
+  "frontend": {
+    "contributes": {
+      "screens": [{ "path": "/:id", "view": "records.thing" }],
+      "entityLinks": [{ "entity": "thing", "path": "/:id" }]
+    }
+  }
+}

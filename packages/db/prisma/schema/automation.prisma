@@ -1,0 +1,34 @@
+enum AutomationRunStatus {
+  running
+  completed
+  failed
+  // it did not start: the reason says why
+  skipped
+
+  @@map("automation_run_status")
+}
+
+// The journal of what ran by itself, the skipped runs included (spec 9.2); jobs of the agent keep job_run
+model AutomationRun {
+  id         String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId     String              @map("user_id") @db.Uuid
+  // "core" or "mod:<slug>"
+  source     String
+  key        String
+  title      String
+  // schedule or manual
+  trigger    String
+  status     AutomationRunStatus @default(running)
+  // why it was skipped: missed, limit_day, limit_period
+  reason     String?
+  // already redacted
+  error      String?
+  startedAt  DateTime?           @map("started_at") @db.Timestamptz(3)
+  finishedAt DateTime?           @map("finished_at") @db.Timestamptz(3)
+  createdAt  DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("automation_run")
+}

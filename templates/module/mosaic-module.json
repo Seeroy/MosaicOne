@@ -1,0 +1,54 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.template",
+  "slug": "template",
+  "name": { "ru": "Шаблон", "en": "Template" },
+  "version": "1.0.0",
+  "description": {
+    "ru": "Заготовка внешнего пакета: список дел с напоминаниями",
+    "en": "A starting point for an external package: a list of things with reminders"
+  },
+  "keywords": ["шаблон", "template"],
+  "author": { "name": "Acme" },
+  "license": "MIT",
+  "tile": { "color": "core", "icon": "pulse" },
+  "engines": { "mosaic": ">=1.0.0" },
+  "optionalDependencies": { "mosaic.reminders": ">=0.4.0" },
+  "permissions": {
+    "ai": {
+      "roles": ["fast"],
+      "dailyTokens": 5000
+    },
+    "modules": {
+      "call": [
+        "mosaic.reminders/createFor",
+        "mosaic.reminders/removeAbout",
+        "mosaic.reminders/listAbout"
+      ]
+    }
+  },
+  "backend": { "entry": "backend/index.js" },
+  "exports": ["add"],
+  "frontend": {
+    "entry": "frontend/index.js",
+    "contributes": {
+      "screens": [
+        { "path": "/", "component": "TemplateScreen", "nav": { "group": "modules", "order": 90 } },
+        { "path": "/:id", "component": "TemplateScreen" }
+      ],
+      "tour": {
+        "title": { "ru": "Шаблон", "en": "Template" },
+        "text": {
+          "ru": "Список дел пакета. Здесь можно добавить дело без ИИ или попросить об этом ассистента в чате.",
+          "en": "The list of this package. Add a thing here without AI or ask the assistant in a chat."
+        },
+        "target": "add"
+      },
+      "entityLinks": [{ "entity": "item", "path": "/:id" }],
+      "slots": [{ "slot": "home.widgets", "view": "template.latest", "order": 90 }]
+    }
+  },
+  "skill": "SKILL.md",
+  "faq": "faq.json",
+  "errors": { "THING_NOT_FOUND": { "status": 404 } }
+}

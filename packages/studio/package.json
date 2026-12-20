@@ -1,0 +1,21 @@
+{
+  "name": "@mosaic/studio",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@mosaic/agent": "workspace:*",
+    "@mosaic/module-pack": "workspace:*",
+    "@mosaic/module-runtime": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@mosaic/config": "workspace:*"
+  }
+}

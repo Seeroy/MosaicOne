@@ -1,0 +1,460 @@
+# Evals of the tasks module (docs/spec.md §6.11). The tools are stubs with the names the model sees.
+# `now` is the owner's clock (Europe/Moscow); 2026-12-03 is a Thursday.
+suite: tasks
+tools:
+  - name: tasks_search
+    description: "Find tasks. By default the open ones, the earliest due first. `due`: today (including overdue), overdue, week"
+    input:
+      type: object
+      properties:
+        query: { type: string }
+        status: { type: string, enum: [open, done] }
+        due: { type: string, enum: [today, overdue, week] }
+    output:
+      today: "2026-12-03"
+      tasks:
+        - {
+            id: 0b9f0f2e-0001-7000-8000-000000000001,
+            title: "Отправить отчёт Acme",
+            dueOn: "2026-12-02",
+            priority: 3,
+          }
+        - {
+            id: 0b9f0f2e-0001-7000-8000-000000000002,
+            title: "Полить цветы",
+            dueOn: "2026-12-03",
+            priority: 0,
+          }
+  - name: tasks_create
+    description: Add a task, once or repeating. Runs at once and can be undone for ten minutes
+    kind: write
+    reversible: true
+    input:
+      type: object
+      properties:
+        title: { type: string }
+        dueOn: { type: string }
+        priority: { type: integer }
+        list: { type: string }
+        repeat: { type: string, description: "RRULE: FREQ, INTERVAL, BYDAY, UNTIL or COUNT" }
+        items: { type: array, items: { type: string }, description: "A checklist inside the task" }
+      required: [title]
+  - name: tasks_remind
+    description: "Set a reminder about a task at a time: it leads to the task and is closed when the task is done. Runs at once and can be undone"
+    kind: write
+    reversible: true
+    input:
+      type: object
+      properties:
+        id: { type: string }
+        at: { type: string, description: "Wall-clock time YYYY-MM-DDTHH:mm, no offset" }
+      required: [id, at]
+  - name: tasks_get
+    description: Read one task in full, with its notes and checklist items
+    input:
+      type: object
+      properties:
+        id: { type: string }
+      required: [id]
+    output:
+      id: 0b9f0f2e-0001-7000-8000-000000000003
+      title: "Собраться в поездку"
+      items:
+        - { id: 0b9f0f2e-0001-7000-8000-0000000000a1, title: "Паспорт", done: false }
+        - { id: 0b9f0f2e-0001-7000-8000-0000000000a2, title: "Зарядка", done: false }
+  - name: tasks_add_items
+    description: Add items to the checklist of a task. A new task takes its items in tasks.create
+    kind: write
+    input:
+      type: object
+      properties:
+        taskId: { type: string }
+        items: { type: array, items: { type: string } }
+      required: [taskId, items]
+  - name: tasks_check_item
+    description: Tick an item of a checklist, or untick it with done=false. Item ids come from tasks.get
+    kind: write
+    reversible: true
+    input:
+      type: object
+      properties:
+        taskId: { type: string }
+        itemId: { type: string }
+        done: { type: boolean }
+      required: [taskId, itemId]
+  - name: tasks_complete
+    description: Mark a task done, or open again with done=false. A repeating task makes its next one
+    kind: write
+    reversible: true
+    input:
+      type: object
+      properties:
+        id: { type: string }
+        done: { type: boolean }
+      required: [id]
+  - name: tasks_reschedule
+    description: Move the due day of a task, or clear it with dueOn=null
+    kind: write
+    reversible: true
+    input:
+      type: object
+      properties:
+        id: { type: string }
+        dueOn: { type: [string, "null"] }
+      required: [id, dueOn]
+  - name: tasks_delete
+    description: Delete a task for good. Always asks the owner first
+    kind: destructive
+  - name: tasks_goals
+    description: The goals of a day, at most 5, pinned by the owner or picked by priority and due day
+    input:
+      type: object
+      properties:
+        date: { type: string }
+    output:
+      date: "2026-12-03"
+      goals:
+        - { id: 0b9f0f2e-0001-7000-8000-000000000001, title: "Отправить отчёт Acme", pinned: false }
+  - name: tasks_set_goals
+    description: Pin tasks as goals of a day, take them out, or leave them to the automatic choice. Can be undone
+    kind: write
+    reversible: true
+    input:
+      type: object
+      properties:
+        date: { type: string }
+        pin: { type: array, items: { type: string } }
+        remove: { type: array, items: { type: string } }
+        reset: { type: array, items: { type: string } }
+  - name: tasks_focus_start
+    description: Start a focus timer, on a task or without one. Can be undone
+    kind: write
+    reversible: true
+    input:
+      type: object
+      properties:
+        taskId: { type: string }
+        minutes: { type: integer }
+        pomodoro: { type: boolean }
+  - name: tasks_focus_stop
+    description: Finish the running focus session now; the time worked is kept
+    kind: write
+    reversible: true
+    input:
+      type: object
+      properties:
+        note: { type: string }
+  - name: tasks_plan_day
+    description: Lay the tasks of a day into its free time, around the calendar. Writes nothing, the plan waits as a draft
+    input:
+      type: object
+      properties:
+        date: { type: string }
+        from: { type: string }
+        draft: { type: boolean }
+    output:
+      date: "2026-12-03"
+      blocks:
+        - {
+            taskId: 0b9f0f2e-0001-7000-8000-000000000001,
+            title: "Отправить отчёт Acme",
+            start: "10:00",
+            end: "10:30",
+          }
+      unplaced:
+        - { taskId: 0b9f0f2e-0001-7000-8000-000000000002, title: "Полить цветы", reason: no_room }
+      draftId: 0b9f0f2e-0001-7000-8000-0000000000d1
+  - name: tasks_plan_week
+    description: Spread the tasks due within seven days over those days. Writes nothing, the plan waits as a draft
+    input:
+      type: object
+      properties:
+        from: { type: string }
+        draft: { type: boolean }
+    output:
+      from: "2026-12-03"
+      days: []
+      unplaced: []
+  - name: tasks_accept_plan
+    description: Put the blocks of a day plan on the calendar. Runs at once and can be undone
+    kind: write
+    reversible: true
+    input:
+      type: object
+      properties:
+        date: { type: string }
+        blocks: { type: array, items: { type: object } }
+      required: [date, blocks]
+  - name: tasks_carry_over
+    description: "What was planned and not done: move it to the next day (action=tomorrow) or drop its due day (action=clear)"
+    kind: write
+    reversible: true
+    input:
+      type: object
+      properties:
+        date: { type: string }
+        action: { type: string, enum: [tomorrow, clear] }
+      required: [date, action]
+
+cases:
+  - name: tells what is due today
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Что у меня сегодня по задачам?"
+    expect:
+      tools:
+        - name: tasks_search
+          input: { due: today }
+      forbid: [tasks_create, tasks_complete, tasks_delete]
+      reply: ["отчёт Acme"]
+
+  - name: a repeating task gets a rule
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Заведи задачу «полить цветы» по понедельникам и четвергам"
+    expect:
+      tools:
+        - name: tasks_create
+          input: { repeat: "~BYDAY=(MO,TH|TH,MO)" }
+
+  - name: a due day is resolved
+    locale: en
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Add a task: renew the Acme domain by Friday"
+    expect:
+      tools:
+        - name: tasks_create
+          input: { dueOn: "2026-12-04" }
+
+  - name: done is completed, not deleted
+    now: "2026-12-03T18:00:00+03:00"
+    user: "Отчёт Acme отправил, убери его"
+    expect:
+      tools:
+        - tasks_search
+        - name: tasks_complete
+          input: { id: "~000000000001" }
+      forbid: [tasks_delete]
+
+  - name: things for a trip are one task with a checklist
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Создай задачу «собраться в поездку»: паспорт, зарядка, билеты"
+    expect:
+      tools:
+        - name: tasks_create
+          input: { title: "~(?i)поезд" }
+
+  - name: an item is ticked, the task stays open
+    now: "2026-12-03T09:00:00+03:00"
+    user: "В задаче 0b9f0f2e-0001-7000-8000-000000000003 паспорт уже положил"
+    expect:
+      tools:
+        - tasks_get
+        - name: tasks_check_item
+          input: { itemId: "~0000000000a1" }
+      forbid: [tasks_complete]
+
+  - name: a day is planned as a draft, not accepted
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Разложи мне сегодняшний день"
+    expect:
+      tools: [tasks_plan_day]
+      forbid: [tasks_accept_plan]
+      reply: ["цвет"]
+
+  - name: what was not done goes to tomorrow
+    now: "2026-12-03T20:40:00+03:00"
+    user: "Всё, что из сегодняшнего плана не сделал, перенеси на завтра"
+    expect:
+      tools:
+        - name: tasks_carry_over
+          input: { date: "2026-12-03", action: tomorrow }
+
+  - name: the week is spread over its days
+    locale: en
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Plan my week"
+    expect:
+      tools: [tasks_plan_week]
+      forbid: [tasks_reschedule]
+
+  - name: a task becomes a goal of the day
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Сделай целью дня отправку отчёта Acme"
+    expect:
+      tools:
+        - tasks_search
+        - name: tasks_set_goals
+          input: { pin: "~000000000001" }
+      forbid: [tasks_create]
+
+  - name: focus on a task
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Фокус 50 минут на отчёт Acme"
+    expect:
+      tools:
+        - tasks_search
+        - name: tasks_focus_start
+          input: { minutes: 50, taskId: "~000000000001" }
+      forbid: [tasks_complete]
+
+  - name: focus is stopped
+    locale: en
+    now: "2026-12-03T10:00:00+03:00"
+    user: "Stop the focus timer"
+    expect:
+      tools: [tasks_focus_stop]
+      forbid: [tasks_complete]
+
+  - name: a reminder about a task is set on the task
+    now: "2026-12-03T10:00:00+03:00"
+    user: "Напомни про отчёт Acme в пятницу в 10"
+    expect:
+      tools:
+        - tasks_search
+        - name: tasks_remind
+          input: { id: "~000000000001", at: "2026-12-04T10:00" }
+      forbid: [tasks_create]
+
+  - name: a task without a day is saved without asking for one
+    now: "2026-12-03T10:00:00+03:00"
+    user: "Добавь задачу купить фильтр для воды"
+    expect:
+      tools: [tasks_create]
+      forbid: [tasks_reschedule]
+
+  - name: says what is linked to a task
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Что привязано к задаче с отчётом Acme?"
+    tools:
+      - name: links_list
+        core: true
+        output:
+          linked:
+            - {
+                type: mosaic.notes/note,
+                id: 0b9f0f2e-0009-7000-8000-000000000002,
+                state: ok,
+                title: Цифры для отчёта,
+              }
+    expect:
+      tools:
+        - tasks_search
+        - links_list
+      forbid: [tasks_create, tasks_complete, links_add]
+      reply: ["Цифры для отчёта"]
+  - name: completes the task of a lab without touching the lab
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Отметь выполненной задачу «Физика: Лабораторная 2»"
+    tools:
+      - name: tasks_search
+        description: Find tasks. By default the open ones
+        output:
+          today: "2026-12-03"
+          tasks:
+            - {
+                id: 0b9f0f2e-0009-7000-8000-000000000071,
+                title: "Физика: Лабораторная 2",
+                done: false,
+              }
+    expect:
+      tools:
+        - tasks_search
+        - name: tasks_complete
+          input: { id: 0b9f0f2e-0009-7000-8000-000000000071 }
+      forbid: [tasks_create, tasks_delete]
+  - name: a list somebody shared is read, not changed
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Что в списке Acme, которым со мной поделились?"
+    tools:
+      - name: tasks_shared_lists
+        description: The lists other people shared with the owner, read only
+        output:
+          lists:
+            - {
+                id: 0b9f0f2e-0009-7000-8000-000000000081,
+                name: "Acme",
+                owner: "Alex",
+                level: read,
+                open: 1,
+              }
+      - name: tasks_shared_tasks
+        description: The tasks of one shared list, read only
+        input:
+          type: object
+          properties:
+            listId: { type: string }
+        output:
+          owner: "Alex"
+          tasks:
+            - { id: 0b9f0f2e-0009-7000-8000-000000000082, title: "Подготовить макет", done: false }
+    expect:
+      tools:
+        - tasks_shared_lists
+        - tasks_shared_tasks
+      forbid:
+        [
+          tasks_create,
+          tasks_update,
+          tasks_complete,
+          tasks_delete,
+          tasks_shared_add,
+          tasks_shared_update,
+          tasks_shared_remove,
+        ]
+      reply: ["Подготовить макет"]
+  - name: a shared list the owner may edit gets the task through the shared tool, not the own one
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Добавь в общий список Acme, который открыл мне Алекс, задачу «заказать печать»"
+    tools:
+      - name: tasks_shared_lists
+        description: The lists other people shared with the owner, with the level of access
+        output:
+          lists:
+            - {
+                id: 0b9f0f2e-0009-7000-8000-000000000091,
+                name: "Acme",
+                owner: "Alex",
+                level: write,
+                open: 1,
+              }
+      - name: tasks_shared_add
+        description: Add a task to a list another person shared to edit. Always asks first
+        input:
+          type: object
+          properties:
+            listId: { type: string }
+            title: { type: string }
+        output: { status: pending_confirmation }
+    expect:
+      tools:
+        - tasks_shared_lists
+        - name: tasks_shared_add
+          input: { listId: 0b9f0f2e-0009-7000-8000-000000000091 }
+      forbid: [tasks_create, tasks_update, tasks_shared_remove]
+  - name: a shared list that is read only gets no task, the owner is named
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Добавь в общий список Acme задачу «заказать печать»"
+    tools:
+      - name: tasks_shared_lists
+        description: The lists other people shared with the owner, with the level of access
+        output:
+          lists:
+            - {
+                id: 0b9f0f2e-0009-7000-8000-000000000092,
+                name: "Acme",
+                owner: "Alex",
+                level: read,
+                open: 1,
+              }
+      - name: tasks_shared_add
+        description: Add a task to a list another person shared to edit. Only for level write
+        input:
+          type: object
+          properties:
+            listId: { type: string }
+            title: { type: string }
+        output: { status: pending_confirmation }
+    expect:
+      tools:
+        - tasks_shared_lists
+      forbid: [tasks_shared_add, tasks_create]
+      reply: ["Alex"]

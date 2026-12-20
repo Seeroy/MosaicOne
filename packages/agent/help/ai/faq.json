@@ -1,0 +1,114 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Как подключить модель?",
+        "en": "How do I connect a model?"
+      },
+      "a": {
+        "ru": "\"Настройки > ИИ > Провайдеры\": \"Подключить провайдера\" с ключом API, затем на вкладке \"Модели\" выберите модель для роли \"Основная\". Роли \"Быстрая\", \"Зрение\", \"Голос\", \"Картинки\" и \"Озвучка\" необязательны.",
+        "en": "Settings > AI > Providers: connect a provider with an API key, then pick a model for the main role in the Models tab. The fast, vision, voice, image and voice-over roles are optional."
+      }
+    },
+    {
+      "q": {
+        "ru": "Какие провайдеры ИИ есть из коробки?",
+        "en": "Which AI providers come with the hub?"
+      },
+      "a": {
+        "ru": "OpenAI, Anthropic, Google Gemini, DeepSeek, OpenRouter, Polza.ai, AITunnel, ProxyAPI, VseGPT, GPTunnel, Cloud.ru, Yandex AI Studio, Yandex SpeechKit для голоса и локальные модели в Ollama. Это не реклама, а популярные сервисы для удобства: любой другой подключается через \"OpenAI-compatible\" или \"Anthropic-compatible\".",
+        "en": "OpenAI, Anthropic, Google Gemini, DeepSeek, OpenRouter, Polza.ai, AITunnel, ProxyAPI, VseGPT, GPTunnel, Cloud.ru, Yandex AI Studio, Yandex SpeechKit for voice and local models in Ollama. This is not advertising, just popular services picked for convenience: any other connects through OpenAI-compatible or Anthropic-compatible."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как подключить Ollama на своём компьютере?",
+        "en": "How do I connect Ollama on my own computer?"
+      },
+      "a": {
+        "ru": "\"Настройки > ИИ > Провайдеры > Подключить провайдера\", вид Ollama, отметьте \"Разрешить локальный адрес\"; ключ не нужен. Если хаб в Docker, адрес http://host.docker.internal:11434/v1, а Ollama должна слушать не только 127.0.0.1 (переменная OLLAMA_HOST). Голосовые Telegram она не распознаёт.",
+        "en": "Settings > AI > Providers > Connect a provider, pick Ollama and tick \"Allow a local address\"; no key is needed. With the hub in Docker the address is http://host.docker.internal:11434/v1, and Ollama must listen beyond 127.0.0.1 (the OLLAMA_HOST variable). It does not recognise Telegram voice messages."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что будет, если модель не отвечает?",
+        "en": "What if a model does not answer?"
+      },
+      "a": {
+        "ru": "Спрашиваются запасные модели роли по порядку, под ответом это отмечено. Список моделей провайдера обновляется раз в 12 часов или из меню провайдера.",
+        "en": "The spare models of the role are asked in order and the answer says so. The model list of a provider refreshes every 12 hours or from its menu."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что значит \"Повтор через несколько секунд\" в чате?",
+        "en": "What does a retry countdown in the chat mean?"
+      },
+      "a": {
+        "ru": "Провайдер временно не ответил, и хаб сам повторяет запрос через 5 секунд, до трёх раз; уже выполненные действия не повторяются. \"Остановить\" или /stop в боте прекращает ожидание. С неверным ключом, пустым балансом или отклонённым запросом повторов нет: сразу ошибка.",
+        "en": "The provider failed for a moment and the hub sends the request again after 5 seconds, up to three times; actions already done are not repeated. Stop, or /stop in the bot, ends the wait. A wrong key, an empty balance or a rejected request are not retried: the error comes at once."
+      }
+    },
+    {
+      "q": {
+        "ru": "Работает ли хаб без ИИ?",
+        "en": "Does the hub work without AI?"
+      },
+      "a": {
+        "ru": "Да: экраны, формы, напоминания, команды и утренняя сводка работают. Чат показывает баннер с причиной, задания пропускаются.",
+        "en": "Yes: screens, forms, reminders, commands and the morning brief work. The chat shows why, and jobs are skipped."
+      }
+    },
+    {
+      "q": {
+        "ru": "Чем расшифровываются голосовые?",
+        "en": "What transcribes voice messages?"
+      },
+      "a": {
+        "ru": "Моделью роли \"Голос\": совместимой с Whisper, умеющей слушать или Yandex SpeechKit. SpeechKit берёт Ogg Opus до 30 секунд и 1 МБ: короткие голосовые Telegram подходят, запись из браузера в webm - нет.",
+        "en": "The model of the voice role: Whisper compatible, one that takes audio, or Yandex SpeechKit. SpeechKit takes Ogg Opus up to 30 seconds and 1 MB: short Telegram voice messages fit, a webm recording of a browser does not."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что с голосовым, если ИИ недоступен?",
+        "en": "What happens to a voice message without AI?"
+      },
+      "a": {
+        "ru": "Оно сохраняется заметкой \"не расшифровано\" со ссылкой на файл в Telegram. Расшифровка идёт позже сама, до 7 суток, и приходит уведомление. Саму запись хаб не хранит.",
+        "en": "It is kept as a \"not transcribed\" note that names the Telegram file. It is transcribed later by itself, for up to 7 days, and you are notified. The recording itself is not stored."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как спросить поиск своими словами?",
+        "en": "How do I ask the search in my own words?"
+      },
+      "a": {
+        "ru": "Откройте палитру (Cmd+K), напишите вопрос и нажмите \"Спросить\" или Cmd+Enter. Маленький агент только читает: ищет по хабу и отвечает парой строк со ссылками на найденное. Нужна подключённая модель; без неё работает обычный поиск.",
+        "en": "Open the palette (Cmd+K), type the question and press \"Ask\" or Cmd+Enter. A small agent that only reads searches the hub and answers with a couple of lines and links to what it found. It needs a model; without one the ordinary search still works."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как скрыть личные разделы от вопроса поиску?",
+        "en": "How do I keep private sections away from a question to the search?"
+      },
+      "a": {
+        "ru": "\"Настройки > ИИ > Поведение\", блок о том, что видит модель поиска: выключите нужные разделы ядра или модули. Обычный поиск и чат это не меняет, а копии (например, вложение чата среди артефактов) остаются в своём разделе.",
+        "en": "Settings > AI > Behaviour, the block about what the search model sees: switch off core sections or modules. The ordinary search and the chat are not affected, and copies (a chat attachment among the artifacts) stay in their own section."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что такое общие модели и почему кончился лимит?",
+        "en": "What are shared models and why is the limit spent?"
+      },
+      "a": {
+        "ru": "Это модели на ключах администратора, выданные вам под месячным лимитом в рублях (календарный месяц). Расход виден в \"Настройки > ИИ > Провайдеры\". Вызовы без известной цены оцениваются с запасом. Когда лимит исчерпан, дождитесь следующего месяца, попросите поднять лимит или подключите свой ключ, если это разрешено.",
+        "en": "Models on the keys of the administrator, given to you under a monthly cap in roubles (calendar month). Settings > AI > Providers shows what is spent. Calls with no known price are estimated on the high side. When the cap is spent, wait for the next month, ask for a higher one, or connect a key of your own if allowed."
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# SearXNG for the hub: JSON output on, no limiter (the container is only reachable from the hub), a fixed dev secret
+use_default_settings: true
+
+general:
+  instance_name: "mosaic-search"
+
+search:
+  formats:
+    - html
+    - json
+
+server:
+  secret_key: "dev-only-change-in-production"
+  limiter: false
+  image_proxy: false

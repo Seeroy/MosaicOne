@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Можно научить ассистента новому или подключить сторонний сервис?",
+        "en": "Can the assistant learn something new or connect a third-party service?"
+      },
+      "a": {
+        "ru": "Да. Попросите в чате \"поставь скилл для ...\" или \"подключи MCP сервиса ...\", либо откройте \"Настройки > Расширения\": там поиск по каталогам скиллов (Anthropic, Hugging Face, Vercel) и реестру MCP, установка по ссылке или файлом.",
+        "en": "Yes. Ask in the chat to install a skill or to connect the MCP server of a service, or open Settings, Extensions: it searches the skill catalogs (Anthropic, Hugging Face, Vercel) and the MCP registry and installs by address or from a file."
+      }
+    },
+    {
+      "q": {
+        "ru": "Какие серверы и скрипты запускаются?",
+        "en": "Which servers and scripts can run?"
+      },
+      "a": {
+        "ru": "Удалённые серверы по Streamable HTTP и старому SSE, из реестра на машине хаба пакеты npm и PyPI фиксированной версии, у скиллов скрипты .ts, .js, .sh и .py. Контейнеры OCI не запускаются. В образах Docker всё нужное есть; хабу из исходников для PyPI и .py нужны uv и Python 3.",
+        "en": "Remote servers over Streamable HTTP and the older SSE, npm and PyPI packages of a fixed version from the registry on the machine of the hub, and .ts, .js, .sh and .py scripts of skills. OCI containers do not run. The Docker images carry what is needed; a hub run from the sources needs uv and Python 3 for PyPI and .py."
+      }
+    },
+    {
+      "q": { "ru": "Куда вписывать ключи?", "en": "Where do I put the keys?" },
+      "a": {
+        "ru": "Только в \"Настройки > Расширения\", в карточке сервера или скилла. Они хранятся зашифрованными и не показываются модели. Если сервер поддерживает вход через браузер, там же есть кнопка \"Войти\".",
+        "en": "Only in Settings, Extensions, on the card of the server or the skill. They are stored encrypted and never shown to the model. A server that supports signing in through the browser has a Sign in button there."
+      }
+    },
+    {
+      "q": {
+        "ru": "Спросит ли ассистент перед тем, как что-то изменить?",
+        "en": "Will the assistant ask before it changes something?"
+      },
+      "a": {
+        "ru": "Чтение идёт сразу. Запись через MCP-сервер ждёт карточку, пока вы не выключите у него \"Спрашивать перед записью\". Удаление и запуск скрипта скилла спрашивают всегда.",
+        "en": "Reading runs at once. A write through an MCP server waits for a card unless you switch off Ask before writing for that server. Deletions and scripts of skills always ask."
+      }
+    },
+    {
+      "q": { "ru": "Это безопасно?", "en": "Is it safe?" },
+      "a": {
+        "ru": "Сторонние серверы и скиллы вы подключаете на свой риск: изоляции для них нет. Ключи самого хаба в их окружение не попадают, но локальный сервер или скрипт работает на этой машине с правами хаба. Ставьте только то, чему доверяете.",
+        "en": "You connect third-party servers and skills at your own risk: they are not sandboxed. The keys of the hub are not put into their environment, but a local server or a script runs on this machine with the rights of the hub. Install only what you trust."
+      }
+    },
+    {
+      "q": {
+        "ru": "Работают ли расширения в заданиях по расписанию?",
+        "en": "Do extensions work in scheduled jobs?"
+      },
+      "a": {
+        "ru": "Нет. Они есть только в разговорах с вами в режиме \"Хаб\".",
+        "en": "No. They are only there in your conversations in the Hub mode."
+      }
+    }
+  ]
+}

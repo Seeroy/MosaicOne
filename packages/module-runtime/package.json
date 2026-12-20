@@ -1,0 +1,37 @@
+{
+  "name": "@mosaic/module-runtime",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./host": "./src/host/run-host.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test --timeout 60000"
+  },
+  "dependencies": {
+    "@mosaic/agent": "workspace:*",
+    "@mosaic/ai": "workspace:*",
+    "@mosaic/artifacts": "workspace:*",
+    "@mosaic/calendar": "workspace:*",
+    "@mosaic/core": "workspace:*",
+    "@mosaic/db": "workspace:*",
+    "@mosaic/i18n": "workspace:*",
+    "@mosaic/module-pack": "workspace:*",
+    "@mosaic/renderer": "workspace:*",
+    "@mosaic/scheduler": "workspace:*",
+    "@mosaic/sdk": "workspace:*",
+    "@nestjs/common": "12.6.3",
+    "fflate": "0.8.3",
+    "ioredis": "6.1.1",
+    "kysely": "0.28.17",
+    "pg": "8.23.1",
+    "reflect-metadata": "0.2.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@mosaic/config": "workspace:*",
+    "@types/pg": "8.23.1"
+  }
+}

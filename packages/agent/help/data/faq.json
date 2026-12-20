@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Как выгрузить или удалить мои данные?",
+        "en": "How do I export or delete my data?"
+      },
+      "a": {
+        "ru": "\"Настройки > Аккаунт > Мои данные\". Экспорт собирается в фоне, придёт уведомление, скачать можно 24 часа. Удаление: всё, данные модуля или история до даты; нужно ввести \"удалить\" и код второго фактора.",
+        "en": "Settings > Account > My data. The export is built in the background, you get a notification and 24 hours to download. Deletion: everything, one module's data or history before a date; type the confirmation word and a second factor code."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что хаб отправляет автору?",
+        "en": "What does the hub send to its author?"
+      },
+      "a": {
+        "ru": "Только анонимные служебные факты, и только если вы выбрали \"Отправлять\": версия, включённые функции и модули, объёмы корзинами, коды ошибок. Без текстов, имён, ключей и сумм. Отчёт получает автор на statscol.seeeroy.ru (другой адрес задаётся MOSAIC_TELEMETRY_URL), IP там не хранится. Точный отчёт показывается в \"Настройки > О хабе > Статистика\"; там же можно выключить полностью.",
+        "en": "Only anonymous facts about the installation, and only if you chose to send: version, features and modules in use, volumes in buckets, error codes. No texts, names, keys or money. The report goes to the author at statscol.seeeroy.ru (MOSAIC_TELEMETRY_URL names another address), which keeps no IP. Settings > About the hub > Statistics shows the exact report and switches it off for good."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно ли видеть токены и цену ответа в Telegram?",
+        "en": "Can I see tokens and the price of an answer in Telegram?"
+      },
+      "a": {
+        "ru": "Да: команда /usage в боте или \"Настройки > Telegram > Цена ответа в боте\", по умолчанию выключено. Под ответом появляется строка: модель (и запасная, если отвечала она), токены на входе, из кэша, на выходе и на размышления, стоимость всех вызовов этого ответа, в том числе картинок и разбора фото. Неизвестная цена так и называется. Расшифровка голосового и озвучка ответа в строку не входят, они видны в \"Настройки > Расходы\". В вебе расход ответа виден всегда.",
+        "en": "Yes: the /usage command in the bot or Settings > Telegram > Answer price in the bot, off by default. A line appears under the answer: the model (and the spare one when it answered), input, cached, output and reasoning tokens, and the cost of every call of that answer, pictures and photo descriptions included. An unknown price is said to be unknown. Voice transcription and reading the answer aloud are not part of the line, they are under Settings > Usage. The web always shows the usage of an answer."
+      }
+    }
+  ]
+}

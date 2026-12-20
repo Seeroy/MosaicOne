@@ -1,0 +1,14 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.gallery",
+  "slug": "gallery",
+  "name": { "ru": "Галерея Acme", "en": "Acme Gallery" },
+  "version": "0.1.0",
+  "description": { "ru": "Тестовый модуль артефактов", "en": "A test module that makes artifacts" },
+  "author": { "name": "Acme" },
+  "license": "MIT",
+  "tile": { "color": "core", "icon": "image" },
+  "engines": { "mosaic": ">=0.0.0" },
+  "permissions": { "artifacts": true },
+  "backend": { "entry": "backend/index.js" }
+}

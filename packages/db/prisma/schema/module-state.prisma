@@ -1,0 +1,99 @@
+// Behind `ctx.kv`, `ctx.config` and `ctx.secrets`; every core query filters by slug, so modules stay apart
+
+model ModuleKv {
+  id         String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  moduleSlug String   @map("module_slug")
+  key        String
+  value      Json
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, moduleSlug, key])
+  @@map("module_kv")
+}
+
+// Settings of a module the manifest marks as the installation's, set by the administrator
+model ModuleSetting {
+  moduleSlug String   @map("module_slug")
+  key        String
+  value      Json
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([moduleSlug, key])
+  @@map("module_setting")
+}
+
+// Sealed with the instance key (AES-256-GCM, key id in the value)
+model ModuleSecret {
+  moduleSlug String   @map("module_slug")
+  name       String
+  sealed     String
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([moduleSlug, name])
+  @@map("module_secret")
+}
+
+// Settings of a module that each person has of their own
+model ModuleUserSetting {
+  userId     String   @map("user_id") @db.Uuid
+  moduleSlug String   @map("module_slug")
+  key        String
+  value      Json
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@id([userId, moduleSlug, key])
+  @@map("module_user_setting")
+}
+
+// A secret setting of one person, sealed like `ModuleSecret`
+model ModuleUserSecret {
+  userId     String   @map("user_id") @db.Uuid
+  moduleSlug String   @map("module_slug")
+  name       String
+  sealed     String
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@id([userId, moduleSlug, name])
+  @@map("module_user_secret")
+}
+
+// Secrets a module writes itself, per owner (`ctx.vault`), sealed like `ModuleSecret`
+model ModuleVault {
+  userId     String    @map("user_id") @db.Uuid
+  moduleSlug String    @map("module_slug")
+  name       String
+  sealed     String
+  // new with every write, so a write over a value somebody replaced meanwhile is refused
+  revision   String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  // whoever is renewing the value holds a lease until then
+  leaseId    String?   @map("lease_id") @db.Uuid
+  leaseUntil DateTime? @map("lease_until") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@id([userId, moduleSlug, name])
+  @@map("module_vault")
+}
+
+// A chat file a module kept in a tool call; the row is its right to read that file later
+model ModuleAttachment {
+  userId     String   @map("user_id") @db.Uuid
+  moduleSlug String   @map("module_slug")
+  artifactId String   @map("artifact_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user     User     @relation(fields: [userId], references: [id])
+  artifact Artifact @relation(fields: [artifactId], references: [id], onDelete: Cascade)
+
+  @@id([userId, moduleSlug, artifactId])
+  @@index([artifactId])
+  @@map("module_attachment")
+}

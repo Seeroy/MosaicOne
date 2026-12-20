@@ -1,0 +1,124 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Чем отличаются режимы чата?",
+        "en": "How do chat modes differ?"
+      },
+      "a": {
+        "ru": "\"Хаб\": все модули, инструменты и память. \"С памятью\": память, веб, артефакты и вложения, но без данных модулей. \"Чистый\": только модель и, если включить, поиск в интернете; ничего из хаба не уходит провайдеру. Главный разговор всегда в режиме \"Хаб\".",
+        "en": "Hub: all modules, tools and memory. With memory: memory, the web, artifacts and attachments, no module data. Clean: the model alone and, if switched on, web search; nothing of the hub reaches the provider. The main conversation is always in hub mode."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно отменить то, что сделал ассистент?",
+        "en": "Can I undo what the assistant did?"
+      },
+      "a": {
+        "ru": "Обратимые действия выполняются сразу, и под ними 10 минут доступна кнопка \"Отменить\". Остальные записи ждут подтверждения карточкой, удаление спрашивается всегда.",
+        "en": "Reversible actions run at once and offer Undo for 10 minutes. Other writes wait for you in a card, and a deletion always asks."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как получить другой ответ или выгрузить чат?",
+        "en": "How do I get another answer or export a chat?"
+      },
+      "a": {
+        "ru": "Под последним ответом есть \"Перегенерировать\" (той же или другой моделью), прежние варианты листаются. Чат скачивается в Markdown из меню чата.",
+        "en": "The last answer has Regenerate (same or another model) and keeps the earlier variants. A chat downloads as Markdown from its menu."
+      }
+    },
+    {
+      "q": {
+        "ru": "Ассистент не ответил - что делать?",
+        "en": "The assistant did not answer, what now?"
+      },
+      "a": {
+        "ru": "Под ошибкой в чате и прямо в списке чатов есть \"Повторить\": тот же вопрос отправляется ещё раз, сообщение не задваивается. Непрочитанные ответы в списке выделены точкой.",
+        "en": "The error in the chat and the chat list both have Retry: the same question is asked again without a second copy of your message. Unread answers are marked with a dot in the list."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что видит ассистент в панели \"Спросить\"?",
+        "en": "What does the assistant see in the Ask panel?"
+      },
+      "a": {
+        "ru": "Какой экран открыт и, если это запись модуля, её id: это показано чипом над полем ввода. Крестик на чипе убирает контекст, пока вы не перейдёте на другой экран.",
+        "en": "Which screen is open and, for a record of a module, its id: a chip over the field says so. The cross on the chip takes it off until you move to another screen."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно ли, чтобы ассистент не спрашивал подтверждения?",
+        "en": "Can the assistant work without asking for confirmation?"
+      },
+      "a": {
+        "ru": "Да, для одного разговора: список у поля ввода в вебе и Mini App или команда /auto в боте. \"Авто\" выполняет записи сразу, но удаление, скрипты, установка расширений и действия после пересланного, файла или чужой страницы всё равно ждут. \"Авто+\" не спрашивает ничего, и чужая страница или письмо могут подсказать агенту удалить данные. Сделанное без вопроса остаётся в ленте, новый чат начинается с \"Спрашивать\", в заданиях режим не действует.",
+        "en": "Yes, per conversation: the list by the input on the web and in the Mini App, or /auto in the bot. Auto runs writes at once, while deletions, scripts, installing extensions and actions after a forwarded message, a file or a foreign page still wait. Auto+ asks nothing, so a foreign page or letter may prompt the agent to delete data. What ran unasked stays in the thread, a new chat starts at Ask, and jobs ignore the mode."
+      }
+    },
+    {
+      "q": {
+        "ru": "Почему ассистент не помнит, о чём мы говорили вчера?",
+        "en": "Why does the assistant not remember what we said yesterday?"
+      },
+      "a": {
+        "ru": "Главный разговор делится на беседы: после долгого перерыва (по умолчанию 10 часов) начинается новая, и в модель не идёт старая история. Прежние беседы никуда не делись: они в ленте и поиске, а ассистент прочитает их, если сослаться на них. Постоянные факты лучше попросить запомнить.",
+        "en": "The main conversation is split into conversations: after a long break (10 hours by default) a new one starts and the model gets no older history. Earlier ones are still in the feed and search, and the assistant reads them when you refer to them. Ask it to remember lasting facts."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как начать новую беседу или вернуться в прошлую?",
+        "en": "How do I start a new conversation or go back to an earlier one?"
+      },
+      "a": {
+        "ru": "Новая: кнопка \"Новая беседа\" у поля ввода или /fresh в боте. Вернуться: \"Продолжить прошлую\" под разделителем, \"Продолжить отсюда\" на нужном сообщении или реплай на него в Telegram.",
+        "en": "New: the New conversation button by the input or /fresh in the bot. Back: Continue the previous one under the line, Continue from here on a message, or reply to it in Telegram."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно отключить автоматическую новую беседу?",
+        "en": "Can I switch the automatic new conversation off?"
+      },
+      "a": {
+        "ru": "Да: \"Настройки > ИИ > Поведение\". Там же меняется длина перерыва, от 1 до 720 часов. Отдельные чаты не сбрасываются никогда.",
+        "en": "Yes: Settings, AI, Main conversation. The length of the break is there too, from 1 to 720 hours. Separate chats are never reset."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как закрепить чат?",
+        "en": "How do I pin a chat?"
+      },
+      "a": {
+        "ru": "Откройте чат и в его меню выберите \"Закрепить\": он встанет наверху списка, под главным разговором. Там же \"Открепить\".",
+        "en": "Open the chat and choose Pin in its menu: it goes to the top of the list, under the main conversation. Unpin is in the same menu."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что значит строка \"Подключаю инструменты\" в ответе?",
+        "en": "What does the line \"Load tools\" in an answer mean?"
+      },
+      "a": {
+        "ru": "Когда модулей много, ассистент получает инструменты не все сразу, а подключает нужные по ходу разговора. Они остаются, пока ими пользуются; когда места не хватает, давно не нужные выгружаются и подключаются снова по необходимости. Настраивать ничего не нужно.",
+        "en": "With many modules the assistant does not get every tool at once but loads what a talk needs. They stay while they are used; when there is no room, the ones not used for longest are unloaded and loaded again when needed. There is nothing to set up."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как открыть запись, о которой говорит ассистент?",
+        "en": "How do I open a record the assistant mentions?"
+      },
+      "a": {
+        "ru": "Название записи в ответе — ссылка: в вебе и Mini App она открывает экран записи на месте, в Telegram под ответом появляется кнопка с этим названием. Ссылками становятся только экраны самого хаба; чужой адрес остаётся обычной внешней ссылкой.",
+        "en": "The name of the record in the answer is a link: on the web and in the Mini App it opens the record in place, in Telegram a button with that name appears under the answer. Only screens of the hub itself become such links; an outside address stays an ordinary external link."
+      }
+    }
+  ]
+}

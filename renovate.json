@@ -1,0 +1,37 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":semanticCommitTypeAll(chore)"
+  ],
+  "rangeStrategy": "pin",
+  "packageRules": [
+    {
+      "groupName": "nest",
+      "matchPackageNames": ["@nestjs/**"]
+    },
+    {
+      "groupName": "prisma",
+      "matchPackageNames": ["prisma", "@prisma/**"]
+    },
+    {
+      "groupName": "oxc",
+      "matchPackageNames": ["oxlint", "oxfmt"]
+    },
+    {
+      "groupName": "commitlint",
+      "matchPackageNames": ["@commitlint/**"]
+    },
+    {
+      "description": "typescript 7 waits for @nestjs/swagger and hey-api support, see AGENTS.md",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    },
+    {
+      "description": "ky 2 breaks the hey-api ky client (body read twice), see AGENTS.md",
+      "matchPackageNames": ["ky"],
+      "allowedVersions": "<2"
+    }
+  ]
+}

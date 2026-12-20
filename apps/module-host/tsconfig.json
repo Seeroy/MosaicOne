@@ -1,0 +1,5 @@
+{
+  // the host reaches @mosaic/core through the runtime, so it needs the decorator flags of Nest
+  "extends": "../../packages/config/tsconfig.nest.json",
+  "include": ["src"]
+}

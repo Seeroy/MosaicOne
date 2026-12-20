@@ -1,0 +1,30 @@
+enum DataExportStatus {
+  queued
+  running
+  ready
+  failed
+  // the link lived its day and the file is gone
+  expired
+
+  @@map("data_export_status")
+}
+
+// An archive of the owner's data built by the worker; the file stays in the artifact store for a day (spec 11.7)
+model DataExport {
+  id        String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  status    DataExportStatus @default(queued)
+  bytes     Int?
+  // already redacted
+  error     String?
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  startedAt DateTime?        @map("started_at") @db.Timestamptz(3)
+  readyAt   DateTime?        @map("ready_at") @db.Timestamptz(3)
+  expiresAt DateTime?        @map("expires_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status])
+  @@map("data_export")
+}

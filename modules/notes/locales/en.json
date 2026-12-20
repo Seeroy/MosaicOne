@@ -1,0 +1,192 @@
+{
+  "title": "Notes",
+  "new": "New note",
+  "search": "Text or title",
+  "empty": "No notes yet",
+  "emptyHint": "Write a thought down or ask the assistant: \"save a note about...\"",
+  "openSource": "Open: {name}",
+  "saveFirst": "Save the changes first",
+  "untitled": "Untitled",
+  "titlePlaceholder": "Title",
+  "bodyPlaceholder": "Note text",
+  "pin": "Pin",
+  "unpin": "Unpin",
+  "archive": "Archive",
+  "restore": "Restore",
+  "delete": "Delete",
+  "confirmDelete": "Delete the note?",
+  "deleted": "Note deleted",
+  "saved": "Saved",
+  "archived": "Archive",
+  "loadFailed": "Could not load the notes",
+  "loadFailedWhy": "The notes module did not answer. Nothing is lost, try once more.",
+  "reload": "Try again",
+  "message": {
+    "save": "Save to notes",
+    "open": "Open the note"
+  },
+  "today": {
+    "capture": "Quick note",
+    "capturePlaceholder": "What should not be forgotten?",
+    "add": "Save",
+    "empty": "Pin a note and it shows up here",
+    "all": "All notes",
+    "failed": "Could not load the notes"
+  },
+  "view": {
+    "pinned": {
+      "title": "Pinned notes",
+      "empty": "Nothing is pinned"
+    },
+    "recent": {
+      "title": "Notes",
+      "empty": "No such notes"
+    },
+    "archive": "Archive",
+    "open": "All notes",
+    "openNote": "Open",
+    "missing": "Note not found"
+  },
+  "notFound": "Note not found: it may have been deleted",
+  "note": "Note",
+  "import": {
+    "button": "Import",
+    "title": "Bring notes over",
+    "source": "From",
+    "keep": "Google Keep",
+    "telegram": "Telegram Saved Messages",
+    "keepHint": "Export Keep with Google Takeout (takeout.google.com) and pick the zip archive or the JSON of one note",
+    "telegramHint": "In Telegram Desktop open Saved Messages, menu, Export chat history, JSON format, then pick result.json or a zip with it",
+    "choose": "Choose a file",
+    "limit": "Up to 100 MB. Pictures and files inside a zip go to Artifacts, 20 MB each at most.",
+    "uploading": "Uploading: {percent}%",
+    "reading": "Reading the file. It may take a minute, you can close this window.",
+    "applying": "Adding the notes...",
+    "found": "Notes found",
+    "fresh": "New",
+    "known": "Imported before",
+    "trashed": "In the trash, skipped",
+    "empty": "Without text, skipped",
+    "attachments": "Attachments going to Artifacts",
+    "broken": "Could not be read",
+    "sample": "For example",
+    "apply": "Add notes: {count}",
+    "nothingNew": "Every note of this file was imported before, there is nothing to add",
+    "cancel": "Cancel",
+    "done": "Notes added: {count}",
+    "again": "Choose another file",
+    "retry": "Start over",
+    "details": "Details",
+    "request": "Request",
+    "lost": "Attachments left behind",
+    "attached": "Attachments saved to Artifacts: {count}",
+    "unsaved": "Attachments not saved: {count}. Check the room left in Artifacts."
+  },
+  "errors": {
+    "NOTES_IMPORT_UNREADABLE": {
+      "title": "The file cannot be read",
+      "explanation": "It is neither a zip archive nor JSON, or it is damaged",
+      "action": "Download the export again and pick the whole file"
+    },
+    "NOTES_IMPORT_UNSAFE_ARCHIVE": {
+      "title": "The archive was refused",
+      "explanation": "It holds paths that lead outside the archive itself. A real export does not look like that.",
+      "action": "Take the archive straight from Google Takeout or Telegram"
+    },
+    "NOTES_IMPORT_TOO_LARGE": {
+      "title": "The file is too big",
+      "explanation": "The limit is 100 MB of archive and a reasonable size once unpacked",
+      "action": "In Takeout pick Keep only; in Telegram export without videos and large files"
+    },
+    "NOTES_IMPORT_NOTHING": {
+      "title": "There are no notes in the file",
+      "explanation": "Nothing that looks like Keep notes or Telegram messages was found",
+      "action": "Check that the source and the file are the right ones"
+    },
+    "NOTES_IMPORT_WRONG_CHAT": {
+      "title": "This is not Saved Messages",
+      "explanation": "The export has no Saved Messages chat. Conversations with other people are not turned into notes.",
+      "action": "Export the history of Saved Messages itself"
+    },
+    "NOTES_IMPORT_INCOMPLETE": {
+      "title": "The file did not arrive whole",
+      "explanation": "A part of it is missing or came with another size",
+      "action": "Start the upload again"
+    },
+    "NOTES_IMPORT_BUSY": {
+      "title": "Another import is running",
+      "explanation": "The previous file is still being read or added",
+      "action": "Wait until it is over"
+    },
+    "NOTES_IMPORT_STATE": {
+      "title": "This step is already behind",
+      "explanation": "The import moved on, perhaps from another tab",
+      "action": "Reload the page and see where it stands"
+    },
+    "NOTES_IMPORT_FAILED": {
+      "title": "The import failed",
+      "explanation": "The hub could not process the file and no notes were added. The cause is in the log.",
+      "action": "Try again, and if it repeats, open the log"
+    },
+    "NETWORK": {
+      "title": "No connection to the hub",
+      "explanation": "The request did not arrive or the hub answered unexpectedly",
+      "action": "Check the connection and try again"
+    },
+    "NOTE_NOT_FOUND": {
+      "title": "Note not found",
+      "explanation": "It was deleted or belongs to another account",
+      "action": "Refresh the list of notes"
+    },
+    "NOTE_NOT_SHARED": {
+      "title": "The note is no longer shared with you",
+      "explanation": "The owner closed the access or deleted the note",
+      "action": "Ask the owner if you still need it"
+    }
+  },
+  "attachments": "Attachments",
+  "confirmDeleteText": "It cannot be brought back",
+  "shelf": "Which to show",
+  "pinnedNotes": "Pinned",
+  "otherNotes": "Others",
+  "subtitle": "Ideas, lists and what should not be forgotten",
+  "all": "All",
+  "capture": "What would you like to remember?",
+  "blank": "There is nothing to save in an empty note",
+  "shelved": "The note is in the archive",
+  "restored": "The note is back from the archive",
+  "markdown": {
+    "write": "Write",
+    "read": "Preview",
+    "toolbar": "Text formatting",
+    "nothing": "Nothing yet",
+    "bold": "Bold",
+    "italic": "Italic",
+    "heading": "Heading",
+    "list": "List",
+    "check": "Checklist",
+    "quote": "Quote",
+    "link": "Link",
+    "code": "Code"
+  },
+  "tags": "Tags",
+  "noTags": "No tags yet",
+  "noTagsHint": "Add a tag in the window of a note and it shows here",
+  "pickTag": "Pick a tag to see its notes",
+  "addTag": "Add a tag",
+  "removeTag": "Remove tag",
+  "asks.title": "Title",
+  "asks.body": "Text",
+  "sharedTab": "Shared with me",
+  "sharedTitle": "Shared notes",
+  "sharedSubtitle": "Notes others shared with you",
+  "sharedEmpty": "Nobody has shared a note with you yet",
+  "sharedFrom": "From {name}",
+  "sharedBack": "All notes",
+  "sharedReadOnly": "Read only: the note belongs to {name} and cannot be changed here",
+  "sharedCanEdit": "The note belongs to {name}. You may change the title and the text; the pin, tags and files stay with the owner",
+  "sharedGone": "The access has ended. Nobody deleted the note: its owner closed or paused it for you",
+  "sharedLoadFailed": "Could not load the shared notes",
+  "sharedMark": "Shared",
+  "share": "Share"
+}

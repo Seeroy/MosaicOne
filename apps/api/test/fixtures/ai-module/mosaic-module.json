@@ -1,0 +1,34 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.ai",
+  "slug": "aimod",
+  "name": {
+    "ru": "Модель Acme",
+    "en": "Acme Model"
+  },
+  "version": "0.1.0",
+  "description": {
+    "ru": "Тестовый модуль вызовов модели",
+    "en": "A test module that asks a model"
+  },
+  "author": {
+    "name": "Acme"
+  },
+  "license": "MIT",
+  "tile": {
+    "color": "core",
+    "icon": "star"
+  },
+  "engines": {
+    "mosaic": ">=0.0.0"
+  },
+  "permissions": {
+    "ai": {
+      "roles": ["fast", "vision", "voice", "image"],
+      "dailyTokens": 100000
+    }
+  },
+  "backend": {
+    "entry": "backend/index.js"
+  }
+}

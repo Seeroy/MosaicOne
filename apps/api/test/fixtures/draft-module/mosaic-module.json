@@ -1,0 +1,61 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.draftbox",
+  "slug": "draftbox",
+  "name": {
+    "ru": "Черновики Acme",
+    "en": "Acme Drafts"
+  },
+  "version": "0.1.0",
+  "description": {
+    "ru": "Тестовый модуль черновиков",
+    "en": "A test module for drafts"
+  },
+  "author": {
+    "name": "Acme"
+  },
+  "license": "MIT",
+  "tile": {
+    "color": "core",
+    "icon": "star"
+  },
+  "engines": {
+    "mosaic": ">=0.0.0"
+  },
+  "permissions": {
+    "calendar": {
+      "read": true,
+      "write": true
+    }
+  },
+  "backend": {
+    "entry": "backend/index.js"
+  },
+  "settingsSchema": [
+    {
+      "key": "shared",
+      "type": "string",
+      "scope": "instance",
+      "label": {
+        "ru": "Общее",
+        "en": "Shared"
+      }
+    },
+    {
+      "key": "own",
+      "type": "string",
+      "label": {
+        "ru": "Своё",
+        "en": "Own"
+      }
+    }
+  ],
+  "errors": {
+    "BOX_FULL": {
+      "status": 409
+    },
+    "ADMIN_REQUIRED": {
+      "status": 403
+    }
+  }
+}

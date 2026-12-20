@@ -1,0 +1,60 @@
+enum ShareLevel {
+  read
+  write
+
+  @@map("share_level")
+}
+
+enum ShareState {
+  offered
+  active
+
+  @@map("share_state")
+}
+
+// what one account lets another see (ADR-0079); it has two accounts, so no scope covers it: only the sharing code touches it
+model ShareGrant {
+  id          String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  ownerId     String     @map("owner_id") @db.Uuid
+  recipientId String     @map("recipient_id") @db.Uuid
+  // `core` or the slug of a module
+  space       String
+  kind        String
+  // the id of the thing in that space; the core keeps no title of it
+  resourceId  String     @map("resource_id")
+  level       ShareLevel @default(read)
+  state       ShareState @default(offered)
+  // the owner lets the assistant of the recipient read it
+  assistant   Boolean    @default(false)
+  // set by the recipient: in their brief, their calendar and their jobs
+  inBrief     Boolean    @default(false) @map("in_brief")
+  // set by the recipient: tell about changes
+  notify      Boolean    @default(false)
+  // set by the owner: tell me when this person changes what lies inside
+  notifyOwner Boolean    @default(false) @map("notify_owner")
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  acceptedAt  DateTime?  @map("accepted_at") @db.Timestamptz(3)
+
+  owner     User @relation("ShareOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  recipient User @relation("ShareRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@unique([recipientId, space, kind, resourceId])
+  @@index([ownerId, space, kind, resourceId])
+  @@index([recipientId, state])
+  @@map("share_grant")
+}
+
+// a person who does not want to hear offers from one sender; only the sharing code touches it
+model ShareMute {
+  id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  recipientId String   @map("recipient_id") @db.Uuid
+  senderId    String   @map("sender_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  recipient User @relation("ShareMuteRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  sender    User @relation("ShareMuteSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@unique([recipientId, senderId])
+  @@index([senderId])
+  @@map("share_mute")
+}

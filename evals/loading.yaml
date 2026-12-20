@@ -1,0 +1,79 @@
+# Tools on demand (ADR-0069): a group is loaded by the words of the request or by `use_module`.
+# `onDemand` makes the case behave as in an installation with many modules. `now` is Thursday 2026-12-03.
+suite: loading
+
+cases:
+  - name: the words of a request load the module before the model is asked
+    onDemand: true
+    user: "Напомни завтра в 10 позвонить в банк"
+    tools:
+      - &create
+        name: reminders.create
+        description: Set a reminder for a time. Runs at once and can be undone
+        kind: write
+        reversible: true
+        input:
+          type: object
+          properties:
+            text: { type: string }
+            at: { type: string, description: "YYYY-MM-DDTHH:mm in the owner's time zone" }
+          required: [text, at]
+    expect:
+      tools:
+        - name: reminders.create
+          input: { at: "2026-12-04T10:00" }
+      forbid: [use_module]
+
+  - name: a module the words do not name is loaded by the model
+    onDemand: true
+    user: "Хватит ли муки на пирог?"
+    tools:
+      - &stock
+        name: pantry.stock
+        description: What food is at home and how much of it
+        output:
+          items: [{ name: "Мука", amount: "200 г" }, { name: "Сахар", amount: "1 кг" }]
+      - *create
+    expect:
+      tools:
+        - use_module
+        - pantry.stock
+      forbid: [reminders.create]
+      reply: ["200"]
+
+  - name: a part of the core is loaded the same way
+    onDemand: true
+    user: "Сделай интерфейс помрачнее, глаза устают"
+    tools:
+      - name: themes_list
+        core: true
+        output:
+          themes: []
+          activeId: null
+    expect:
+      tools:
+        - use_module
+        - themes_list
+
+  - name: small talk loads nothing
+    onDemand: true
+    user: "Спасибо, на сегодня всё"
+    tools:
+      - *stock
+      - *create
+    expect:
+      noTools: true
+
+  - name: a scheduled run loads what its instruction does not name
+    onDemand: true
+    job:
+      title: "Запасы"
+      instruction: "Проверь, что заканчивается дома, и пришли список"
+    tools:
+      - *stock
+      - *create
+    expect:
+      tools:
+        - use_module
+        - pantry.stock
+      forbid: [reminders.create]

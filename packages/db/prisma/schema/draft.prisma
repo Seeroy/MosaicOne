@@ -1,0 +1,52 @@
+// A write a module asks the owner to confirm; nothing is written before the yes (ADR-0027)
+
+enum ModuleDraftKind {
+  entity
+  tool
+
+  @@map("module_draft_kind")
+}
+
+enum ModuleDraftStatus {
+  pending
+  // the owner said yes and the module is writing; stays here if the process died in between
+  saving
+  saved
+  declined
+  undone
+
+  @@map("module_draft_status")
+}
+
+model ModuleDraft {
+  id         String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId     String            @map("user_id") @db.Uuid
+  moduleSlug String            @map("module_slug")
+  kind       ModuleDraftKind
+  // the entity or the tool, by what `kind` says
+  name       String
+  payload    Json
+  status     ModuleDraftStatus @default(pending)
+  // made by the module's own code (`module`), or by the owner on a screen of the module (`screen`)
+  origin     String
+  // the confirmation card of a tool write
+  preview    Json?
+  // messages of the private Telegram chat that showed the card, a reply to one of them changes the draft
+  telegramMessageIds BigInt[] @default([]) @map("telegram_message_ids")
+  // what the tool or `commit` answered
+  result     Json?
+  // already redacted
+  error      String?
+  reversible Boolean           @default(false)
+  undoUntil  DateTime?         @map("undo_until") @db.Timestamptz(3)
+  expiresAt  DateTime          @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  decidedAt  DateTime?         @map("decided_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, status, createdAt(sort: Desc)])
+  @@index([userId, moduleSlug, status])
+  @@map("module_draft")
+}

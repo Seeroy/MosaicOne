@@ -1,0 +1,49 @@
+// chats that share an instruction, a model, a mode, a knowledge base and a memory file
+model Project {
+  id                  String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId              String           @map("user_id") @db.Uuid
+  title               String
+  instruction         String           @default("")
+  mode                ConversationMode @default(hub)
+  // the model of its chats; null follows the `chat` role
+  providerId          String?          @map("provider_id") @db.Uuid
+  model               String?
+  modelDetected       Json?            @map("model_detected")
+  pinned              Boolean          @default(false)
+  // its file in the memory folder, kept when the project is renamed
+  memoryPath          String           @map("memory_path")
+  // records of modules with this tag are in the knowledge base; empty: none are
+  tag                 String           @default("")
+  // the topic of the private chat with the bot, and the chat of the project its messages go to
+  topicThreadId       Int?             @map("topic_thread_id")
+  topicConversationId String?          @map("topic_conversation_id") @db.Uuid
+  deletedAt           DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  createdAt           DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user          User              @relation(fields: [userId], references: [id])
+  conversations Conversation[]
+  files         ProjectArtifact[]
+
+  @@unique([userId, memoryPath])
+  @@unique([userId, topicThreadId])
+  @@index([userId, deletedAt, updatedAt(sort: Desc)])
+  @@map("project")
+}
+
+/// The knowledge base of a project: artifacts of the library attached to it
+model ProjectArtifact {
+  projectId  String   @map("project_id") @db.Uuid
+  artifactId String   @map("artifact_id") @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user     User     @relation(fields: [userId], references: [id])
+  project  Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  artifact Artifact @relation(fields: [artifactId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, artifactId])
+  @@index([userId, projectId])
+  @@index([artifactId])
+  @@map("project_artifact")
+}

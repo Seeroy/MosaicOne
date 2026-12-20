@@ -1,0 +1,1 @@
+export const EXTENSIONS_PUBLIC_URL = Symbol("EXTENSIONS_PUBLIC_URL");

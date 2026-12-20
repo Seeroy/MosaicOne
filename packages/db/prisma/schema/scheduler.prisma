@@ -1,0 +1,119 @@
+// One row per timed thing; Postgres is the source of truth, not a queue (spec 9.1)
+model ScheduledFire {
+  id          String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  // "mod:<slug>" or "core": who scheduled it, and the namespace of `key`
+  source      String
+  key         String
+  // the next time it fires; a repeating row moves forward after each fire
+  fireAt      DateTime  @map("fire_at") @db.Timestamptz(3)
+  timeZone    String    @map("time_zone")
+  // a subset of RRULE (module-sdk 3.1) and its local start, e.g. "2026-12-03T10:00"
+  rrule       String?
+  localStart  String?   @map("local_start")
+  // wall-clock times of occurrences the repeat skips (EXDATE), "2026-12-03T10:00"
+  exdates     String[]  @default([]) @map("exdates")
+  title       String
+  body        String    @default("")
+  // the notification of this row is not held by quiet hours or focus
+  urgent      Boolean   @default(false)
+  // a rule of Monday to Friday leaves out the days off of the production calendar
+  skipHolidays Boolean  @default(false) @map("skip_holidays")
+  // what the notification is about: an entity of the module, opaque to the core
+  ref         Json?
+  claimedAt   DateTime? @map("claimed_at") @db.Timestamptz(3)
+  // set for a one-off after it fired; a repeating row stays open
+  doneAt      DateTime? @map("done_at") @db.Timestamptz(3)
+  lastFiredAt DateTime? @map("last_fired_at") @db.Timestamptz(3)
+  // the owner switched it off: the row stays (so a default job is not made again) but the coordinator skips it
+  pausedAt    DateTime? @map("paused_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, source, key])
+  // the coordinator scans open rows by time
+  @@index([doneAt, fireAt])
+  @@map("scheduled_fire")
+}
+
+// What the owner is told: shown in the app and sent to Telegram; `deliveredAt` is the Telegram side only
+model Notification {
+  id          String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  source      String
+  title       String
+  body        String    @default("")
+  ref         Json?
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  readAt      DateTime? @map("read_at") @db.Timestamptz(3)
+  deliveredAt DateTime? @map("delivered_at") @db.Timestamptz(3)
+  // a failed Telegram send is retried a few times, then the notification stays in the app only
+  attempts    Int       @default(0)
+  // goes to Telegram even in quiet hours and in focus mode
+  critical    Boolean   @default(false)
+  // passes quiet hours and focus like a critical one, yet can still be put off
+  urgent            Boolean @default(false)
+  // one row per key of a source: sending it again rewrites the row and edits its Telegram message
+  dedupeKey         String? @map("dedupe_key")
+  // buttons under the message: tools of the sending module or screens to open
+  actions           Json?
+  telegramMessageId BigInt? @map("telegram_message_id")
+  // not sent to Telegram before this: its maker is still rewriting it
+  deliverAfter      DateTime? @map("deliver_after") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, source, dedupeKey])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([deliveredAt, createdAt])
+  @@map("notification")
+}
+
+// When the owner does not want to be pinged in Telegram: a daily window and a one-off focus period (spec 8)
+model NotificationSetting {
+  id           String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId       String    @unique @map("user_id") @db.Uuid
+  quietEnabled Boolean   @default(false) @map("quiet_enabled")
+  // wall clock of the owner's time zone, "22:00"; the window may cross midnight
+  quietFrom    String    @default("22:00") @map("quiet_from")
+  quietTo      String    @default("08:00") @map("quiet_to")
+  focusUntil   DateTime? @map("focus_until") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("notification_setting")
+}
+
+// a module asks to keep what is not urgent of everyone else from Telegram for a while, e.g. during focus
+model NotificationHold {
+  userId String   @map("user_id") @db.Uuid
+  source String
+  until  DateTime @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@id([userId, source])
+  @@map("notification_hold")
+}
+
+// a browser that asked for critical notifications when Telegram cannot bring them (spec 9.4)
+model PushSubscription {
+  id           String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  // signing the browser out ends its subscription
+  sessionId    String    @map("session_id") @db.Uuid
+  endpointHash String    @unique @map("endpoint_hash")
+  // the address and the keys of the browser, both sealed: whoever holds them can write to the device
+  endpoint     String
+  keys         String
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSentAt   DateTime? @map("last_sent_at") @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id])
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscription")
+}

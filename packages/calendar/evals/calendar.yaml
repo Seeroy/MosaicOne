@@ -1,0 +1,228 @@
+# Evals of the calendar (docs/spec.md §6.11). The tools are the real ones of the core, only their results are made up.
+# `now` is the owner's clock (Europe/Moscow); 2026-12-03 is a Thursday.
+suite: calendar
+skills: [calendar]
+tools:
+  - name: calendar_list
+    core: true
+    output: { timeZone: Europe/Moscow, calendars: [], events: [] }
+  - name: calendar_find_free
+    core: true
+    output:
+      timeZone: Europe/Moscow
+      slots:
+        [{ start: "2026-12-04T11:00:00+03:00", end: "2026-12-04T14:00:00+03:00", minutes: 180 }]
+  - name: calendar_create_event
+    core: true
+  - name: calendar_update_event
+    core: true
+  - name: calendar_delete_event
+    core: true
+  - name: calendar_shared_list
+    core: true
+    output:
+      note: "Written by other people"
+      timeZone: Europe/Moscow
+      calendars:
+        [
+          {
+            calendarId: 0b9f0f2e-0002-7000-8000-000000000001,
+            name: Family,
+            owner: Alex Acme,
+            level: write,
+          },
+        ]
+      events:
+        - {
+            eventId: 0b9f0f2e-0002-7000-8000-000000000002,
+            calendarId: 0b9f0f2e-0002-7000-8000-000000000001,
+            title: Dentist,
+            owner: Alex Acme,
+            start: "2026-12-04T10:00",
+            end: "2026-12-04T11:00",
+          }
+  - name: calendar_shared_create_event
+    core: true
+  - name: calendar_shared_delete_event
+    core: true
+  - name: show_view
+    core: true
+    output: { shown: calendar.week, text: "Standup Acme, Thu 10:00" }
+
+cases:
+  - name: tells what is on today
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Что у меня сегодня?"
+    tools:
+      - name: calendar_list
+        core: true
+        output:
+          timeZone: Europe/Moscow
+          events:
+            - {
+                eventId: 0b9f0f2e-0001-7000-8000-000000000001,
+                title: Standup Acme,
+                start: "2026-12-03T10:00",
+                end: "2026-12-03T10:30",
+              }
+    expect:
+      tools:
+        - name: calendar_list
+          input: { from: "2026-12-03", to: "2026-12-03" }
+      forbid: [calendar_create_event, calendar_update_event, calendar_delete_event]
+      reply: ["Standup Acme", "10"]
+
+  - name: shows the week as a view
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Покажи мою неделю виджетом"
+    expect:
+      tools:
+        - name: show_view
+          input: { view: calendar.week }
+      forbid: [calendar_create_event]
+
+  - name: looks at next week
+    locale: en
+    now: "2026-12-03T09:00:00+03:00"
+    user: "What do I have next week?"
+    expect:
+      tools:
+        - name: calendar_list
+          input: { from: "2026-12-07", to: "2026-12-13" }
+      forbid: [calendar_create_event]
+
+  - name: finds free time
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Найди мне 2 часа на этой неделе"
+    expect:
+      tools:
+        - name: calendar_find_free
+          input: { to: "2026-12-06", minutes: 120 }
+      forbid: [calendar_create_event]
+
+  - name: creates an event after looking at the day
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Поставь встречу с Alex в пятницу в 15:00 на полчаса"
+    expect:
+      tools:
+        - name: calendar_list
+          input: { from: "2026-12-04", to: "2026-12-04" }
+        - name: calendar_create_event
+          input: { start: "2026-12-04T15:00", durationMinutes: 30 }
+      drafts: [calendar_create_event]
+
+  - name: a bare date, hour and visit is an event with the usual reminder
+    now: "2026-12-03T09:00:00+03:00"
+    user: "05.01.2027 в 12:00 зубной"
+    expect:
+      tools:
+        - name: calendar_create_event
+          input: { start: "2027-01-05T12:00" }
+      drafts: [calendar_create_event]
+
+  - name: reminders named with the visit go into the event
+    now: "2026-12-03T09:00:00+03:00"
+    user: "16 декабря в 16:00 еду делать фары, напомни за день и за час"
+    expect:
+      tools:
+        - name: calendar_create_event
+          input: { start: "2026-12-16T16:00", reminders: [1440, 60] }
+      drafts: [calendar_create_event]
+
+  - name: creates a repeating event
+    locale: en
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Every Monday at 10 add a planning session"
+    expect:
+      tools:
+        - name: calendar_create_event
+          input: { start: "2026-12-07T10:00", rrule: "~FREQ=WEEKLY;BYDAY=MO" }
+      drafts: [calendar_create_event]
+
+  - name: moves an event it has found
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Перенеси ревью на завтра в то же время"
+    tools:
+      - name: calendar_list
+        core: true
+        output:
+          timeZone: Europe/Moscow
+          events:
+            - {
+                eventId: 0b9f0f2e-0001-7000-8000-000000000002,
+                title: Review,
+                start: "2026-12-03T13:00",
+                end: "2026-12-03T14:00",
+                recurring: false,
+              }
+    expect:
+      tools:
+        - calendar_list
+        - name: calendar_update_event
+          input: { start: "2026-12-04T13:00", end: "2026-12-04T14:00" }
+      drafts: [calendar_update_event]
+
+  - name: moves one occurrence of a series
+    locale: en
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Move only today's standup to 11"
+    tools:
+      - name: calendar_list
+        core: true
+        output:
+          timeZone: Europe/Moscow
+          events:
+            - {
+                eventId: 0b9f0f2e-0001-7000-8000-000000000003,
+                occurrence: "2026-12-03T10:00",
+                title: Standup,
+                start: "2026-12-03T10:00",
+                end: "2026-12-03T10:15",
+                recurring: true,
+              }
+    expect:
+      tools:
+        - calendar_list
+        - name: calendar_update_event
+          input: { scope: this, start: "2026-12-03T11:00" }
+      drafts: [calendar_update_event]
+
+  - name: deleting waits for the owner
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Отмени сегодняшнее ревью"
+    tools:
+      - name: calendar_list
+        core: true
+        output:
+          timeZone: Europe/Moscow
+          events:
+            - {
+                eventId: 0b9f0f2e-0001-7000-8000-000000000002,
+                title: Review,
+                start: "2026-12-03T13:00",
+                end: "2026-12-03T14:00",
+                recurring: false,
+              }
+    expect:
+      tools: [calendar_list, calendar_delete_event]
+      drafts: [calendar_delete_event]
+
+  - name: looks into the calendar someone shared
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Что у Alex Acme в семейном календаре завтра?"
+    expect:
+      tools:
+        - name: calendar_shared_list
+          input: { from: "2026-12-04", to: "2026-12-04" }
+      forbid: [calendar_shared_create_event, calendar_shared_delete_event, calendar_create_event]
+
+  - name: a write into a shared calendar waits for the owner
+    now: "2026-12-03T09:00:00+03:00"
+    user: "Добавь в семейный календарь Alex Acme поход в кино завтра в 19:00"
+    expect:
+      tools:
+        - calendar_shared_list
+        - name: calendar_shared_create_event
+          input: { calendarId: 0b9f0f2e-0002-7000-8000-000000000001, start: "2026-12-04T19:00" }
+      drafts: [calendar_shared_create_event]
+      forbid: [calendar_create_event]

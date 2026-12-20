@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Как включить второй фактор?",
+        "en": "How do I switch on the second factor?"
+      },
+      "a": {
+        "ru": "\"Настройки > Аккаунт > Безопасность\", \"Второй фактор (TOTP)\": отсканируйте QR-код, введите код из приложения и сохраните коды восстановления, они показываются один раз.",
+        "en": "Settings > Account > Security, second factor: scan the QR code, enter the code from the app and save the recovery codes, which are shown once."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как выйти на чужом устройстве?",
+        "en": "How do I sign out another device?"
+      },
+      "a": {
+        "ru": "\"Настройки > Аккаунт > Безопасность\", блок \"Сессии\": \"Завершить\" у нужной или \"Завершить все остальные\". О входе с нового устройства приходит уведомление.",
+        "en": "Settings > Account > Security, sessions: end one or all others. A sign-in from a new device sends a notification."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как дать доступ скрипту?",
+        "en": "How do I give a script access?"
+      },
+      "a": {
+        "ru": "\"Настройки > API-ключи\", \"Новый ключ\": название, срок, модули и права по разделам. Показывается один раз. Что не отмечено, запрещено; ключ не спрашивает второй фактор, поэтому давайте \"Запись\" осторожно.",
+        "en": "Settings > API keys: name, term, modules and rights by section. It is shown once. What is not ticked is denied; a key never asks for the second factor, so grant write access with care."
+      }
+    }
+  ]
+}

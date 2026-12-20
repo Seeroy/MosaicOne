@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Где посмотреть, что ассистент изменил?",
+        "en": "Where do I see what the assistant changed?"
+      },
+      "a": {
+        "ru": "\"Настройки > Журнал > Действия\": фильтр по источнику \"Агент\", в записи видно, что было и что стало. Журнал выгружается в CSV и JSON.",
+        "en": "Settings > Journal > Actions: filter by the agent source; an entry shows what it was and became. It exports to CSV and JSON."
+      }
+    },
+    {
+      "q": {
+        "ru": "Сколько хранится журнал действий и можно ли изменить срок?",
+        "en": "How long are actions kept and can I change it?"
+      },
+      "a": {
+        "ru": "По умолчанию год. \"Настройки > Журнал > Действия > Хранение\": там видно, сколько записей есть, и выбирается срок от 30 дней до 10 лет. Сокращение срока удаляет старые записи при ежедневной уборке.",
+        "en": "A year by default. Settings > Journal > Actions > Storage shows how much there is and lets you pick from 30 days to 10 years. Shortening it deletes older entries at the daily cleanup."
+      }
+    },
+    {
+      "q": {
+        "ru": "Где ошибки?",
+        "en": "Where are the errors?"
+      },
+      "a": {
+        "ru": "\"Настройки > Журнал > Ошибки\": предупреждения и ошибки за 30 дней. Что делали агент и расписание, видно на вкладке \"Запуски\".",
+        "en": "Settings > Journal > Errors: warnings and errors of the last 30 days. What the agent and the schedule did is in the Runs tab."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что администратор делал с аккаунтами и где это видно?",
+        "en": "What did the administrator do to accounts and where do I see it?"
+      },
+      "a": {
+        "ru": "Администратор видит всё в \"Настройки > Журнал > Действия\", переключатель \"Администраторов\": кто, что, когда и над каким аккаунтом, без содержимого чьих-либо данных. Обычный человек видит среди своих действий только шаги над своим аккаунтом, например смену прав или блокировку, с пометкой \"Администратор\".",
+        "en": "The administrator sees it in Settings > Journal > Actions, the Administrators switch: who, what, when and which account, never anyone's content. An ordinary person sees among their own actions only the steps taken on their account, such as a rights change or a block, marked \"Administrator\"."
+      }
+    }
+  ]
+}

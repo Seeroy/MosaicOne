@@ -1,0 +1,553 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@source "../components";
+
+/* "Amber" theme from docs/design/GUIDELINES.md, hex in comments is the design source, dark by default */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: dark;
+  --r-card: 22px;
+  --r-control: 14px;
+  --r-small: 10px;
+  --bg: oklch(0.145 0.002 286); /* #0a0a0b */
+  --surface: oklch(0.202 0.008 286 / 0.86); /* rgba(22,22,26,.86) */
+  --surface-solid: oklch(0.202 0.008 286); /* #16161a */
+  --surface-warm: oklch(0.263 0.011 286 / 0.92); /* rgba(36,36,42,.92) */
+  --border: oklch(1 0 90 / 0.09); /* rgba(255,255,255,.09) */
+  --border-strong: oklch(1 0 90 / 0.18); /* rgba(255,255,255,.18) */
+  --fg: oklch(0.959 0.01 87); /* #f4f1ea */
+  --muted: oklch(0.729 0.012 90); /* #aaa79f */
+  --meta: oklch(0.563 0.013 90); /* #78756d */
+  --track: oklch(1 0 90 / 0.1); /* rgba(255,255,255,.1) */
+  --accent: oklch(0.784 0.159 73); /* #f5a623 */
+  --accent-on: oklch(0.184 0.038 86); /* #1a1100 */
+  --accent-hover: oklch(0.826 0.154 75); /* #ffb63d */
+  --accent-active: oklch(0.726 0.152 72); /* #e09412 */
+  --accent-text: oklch(0.85 0.14 79); /* #ffc258 */
+  --accent-soft: oklch(0.784 0.159 73 / 0.16); /* rgba(245,166,35,.16) */
+  --success: oklch(0.739 0.169 152); /* #3ec873 */
+  --warn: oklch(0.75 0.167 51); /* #ff8a3d */
+  --danger: oklch(0.718 0.176 21); /* #ff6f73 */
+  --mnt: oklch(0.699 0.12 245); /* #58a5e4 */
+  --tg: oklch(0.721 0.13 230); /* #32b3e6 */
+  --tile-tasks: oklch(0.68 0.14 250);
+  --tile-notes: oklch(0.68 0.17 290);
+  --tile-reminders: oklch(0.7 0.17 340);
+  --tile-car: oklch(0.72 0.12 180);
+  --tile-calendar: oklch(0.72 0.15 145);
+  --tile-subscriptions: oklch(0.68 0.18 10);
+  --tile-tg-inbox: oklch(0.74 0.12 210);
+  --tile-work: oklch(0.8 0.16 120);
+  --series-1: #4c94ec;
+  --series-2: #c24d5d;
+  --series-3: #13b5a3;
+  --series-4: #8e71d6;
+  --series-5: #a0a512;
+  --series-6: #d974ba;
+  --series-7: #33903c;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: oklch(0.973 0.005 95); /* #f7f6f2 */
+    --surface: oklch(1 0 90 / 0.86); /* rgba(255,255,255,.86) */
+    --surface-solid: oklch(1 0 90); /* #ffffff */
+    --surface-warm: oklch(0.946 0.008 91); /* #efede7 */
+    --border: oklch(0.218 0.01 89 / 0.1); /* rgba(28,26,21,.1) */
+    --border-strong: oklch(0.218 0.01 89 / 0.2); /* rgba(28,26,21,.2) */
+    --fg: oklch(0.218 0.01 89); /* #1c1a15 */
+    --muted: oklch(0.472 0.015 87); /* #5f5b52 */
+    --meta: oklch(0.524 0.019 85); /* #6f695e */
+    --track: oklch(0.218 0.01 89 / 0.08); /* rgba(28,26,21,.08) */
+    --accent: oklch(0.739 0.157 70); /* #e8960e */
+    --accent-on: oklch(0.184 0.038 86); /* #1a1100 */
+    --accent-hover: oklch(0.698 0.15 70); /* #d88a08 */
+    --accent-active: oklch(0.643 0.14 68); /* #c47a05 */
+    --accent-text: oklch(0.525 0.12 63); /* #9a5800 */
+    --accent-soft: oklch(0.739 0.157 70 / 0.14); /* rgba(232,150,14,.14) */
+    --success: oklch(0.497 0.128 152); /* #0b763b */
+    --warn: oklch(0.524 0.164 38); /* #b43c0b */
+    --danger: oklch(0.525 0.196 25); /* #c21f2a */
+    --mnt: oklch(0.516 0.11 247); /* #2a6ca3 */
+    --tg: oklch(0.509 0.111 239); /* #0a6d9e */
+    --tile-tasks: #1b71bc;
+    --tile-notes: #7056c9;
+    --tile-reminders: #b24393;
+    --tile-car: #008774;
+    --tile-calendar: #2c8a36;
+    --tile-subscriptions: #bf2f56;
+    --tile-tg-inbox: #00839c;
+    --tile-work: #6d8200;
+    --series-1: #4990e8;
+    --series-2: #a73447;
+    --series-3: #11a594;
+    --series-4: #6b4cae;
+    --series-5: #656902;
+    --series-6: #b25196;
+    --series-7: #107823;
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: oklch(0.973 0.005 95); /* #f7f6f2 */
+  --surface: oklch(1 0 90 / 0.86); /* rgba(255,255,255,.86) */
+  --surface-solid: oklch(1 0 90); /* #ffffff */
+  --surface-warm: oklch(0.946 0.008 91); /* #efede7 */
+  --border: oklch(0.218 0.01 89 / 0.1); /* rgba(28,26,21,.1) */
+  --border-strong: oklch(0.218 0.01 89 / 0.2); /* rgba(28,26,21,.2) */
+  --fg: oklch(0.218 0.01 89); /* #1c1a15 */
+  --muted: oklch(0.472 0.015 87); /* #5f5b52 */
+  --meta: oklch(0.524 0.019 85); /* #6f695e */
+  --track: oklch(0.218 0.01 89 / 0.08); /* rgba(28,26,21,.08) */
+  --accent: oklch(0.739 0.157 70); /* #e8960e */
+  --accent-on: oklch(0.184 0.038 86); /* #1a1100 */
+  --accent-hover: oklch(0.698 0.15 70); /* #d88a08 */
+  --accent-active: oklch(0.643 0.14 68); /* #c47a05 */
+  --accent-text: oklch(0.525 0.12 63); /* #9a5800 */
+  --accent-soft: oklch(0.739 0.157 70 / 0.14); /* rgba(232,150,14,.14) */
+  --success: oklch(0.497 0.128 152); /* #0b763b */
+  --warn: oklch(0.524 0.164 38); /* #b43c0b */
+  --danger: oklch(0.525 0.196 25); /* #c21f2a */
+  --mnt: oklch(0.516 0.11 247); /* #2a6ca3 */
+  --tg: oklch(0.509 0.111 239); /* #0a6d9e */
+  --tile-tasks: #1b71bc;
+  --tile-notes: #7056c9;
+  --tile-reminders: #b24393;
+  --tile-car: #008774;
+  --tile-calendar: #2c8a36;
+  --tile-subscriptions: #bf2f56;
+  --tile-tg-inbox: #00839c;
+  --tile-work: #6d8200;
+  --series-1: #4990e8;
+  --series-2: #a73447;
+  --series-3: #11a594;
+  --series-4: #6b4cae;
+  --series-5: #656902;
+  --series-6: #b25196;
+  --series-7: #107823;
+}
+
+/* what lies on a photo or looks like a physical plate keeps its colours in both looks */
+:root {
+  --on-photo: #ffffff;
+  --scrim: #0a0a0b;
+  --plate: #f4f1ea;
+  --plate-ink: #16161a;
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-surface: var(--surface);
+  --color-surface-solid: var(--surface-solid);
+  --color-surface-warm: var(--surface-warm);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-muted-foreground: var(--muted);
+  --color-meta: var(--meta);
+  --color-track: var(--track);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-on);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-mnt: var(--mnt);
+  --color-tg: var(--tg);
+  --color-ring: var(--focus-ring);
+  --color-chart: var(--chart);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --color-series-5: var(--series-5);
+  --color-series-6: var(--series-6);
+  --color-series-7: var(--series-7);
+  --color-on-photo: var(--on-photo);
+  --color-scrim: var(--scrim);
+  --color-plate: var(--plate);
+  --color-plate-ink: var(--plate-ink);
+  --radius-card: var(--r-card);
+  --radius-control: var(--r-control);
+  --radius-small: var(--r-small);
+  /* names the shadcn components use, mapped onto the Amber radii */
+  --radius-md: var(--r-small);
+  --radius-lg: var(--r-control);
+  --radius-xl: var(--r-card);
+  /* and the colour names they use; "accent" there is a hover surface, our amber is "primary" */
+  --color-input: var(--border-strong);
+  --color-popover: var(--surface-solid);
+  --color-popover-foreground: var(--fg);
+  --color-accent: var(--surface-warm);
+  --color-accent-foreground: var(--fg);
+  --color-muted: var(--surface-warm);
+  --color-secondary: var(--surface-warm);
+  --color-secondary-foreground: var(--fg);
+  --color-destructive: var(--danger);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--fg);
+  /* every shadow utility follows the theme */
+  --shadow-sm: var(--elev-low);
+  --shadow-md: var(--elev-float);
+  --shadow-lg: var(--elev-float);
+  --font-sans: var(--font-theme-sans, var(--font-geologica)), system-ui, sans-serif;
+  --font-mono: var(--font-theme-mono, var(--font-jetbrains-mono)), ui-monospace, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+  }
+}
+
+/* a mouse or "always show" in the system makes the default bar as wide as a button, so every area gets a thin one */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--fg) 18%, transparent) transparent;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* a row of a long feed that `feedRow` has measured is laid out and painted only near the screen */
+/* only where the browser holds the scroll position and lets shadows out of such a row, elsewhere all is drawn */
+@utility feed-row {
+  @supports (overflow-anchor: auto) and (overflow-clip-margin: 1px) {
+    &[data-rest] {
+      content-visibility: auto;
+      /* the shadow of a card and the ring of a button reach past the row */
+      overflow-clip-margin: 3rem;
+    }
+  }
+}
+
+/* chart tone: the accent, deep enough to keep 3:1 on a card */
+:root {
+  --chart: color-mix(in oklab, var(--accent) 82%, black);
+  --focus-ring: var(--accent);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --chart: color-mix(in oklab, var(--accent) 74%, black);
+    /* amber itself is 2.2:1 on a light card, too faint to show where the focus is */
+    --focus-ring: var(--chart);
+  }
+}
+
+:root[data-theme="light"] {
+  --chart: color-mix(in oklab, var(--accent) 74%, black);
+  /* amber itself is 2.2:1 on a light card, too faint to show where the focus is */
+  --focus-ring: var(--chart);
+}
+
+/* a card growing into its window and back (`@mosaic/ui/lib/grow`) */
+::view-transition-group(grow) {
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  animation-duration: 200ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(grow),
+::view-transition-new(grow) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* the two do not blend: what leaves is gone before what arrives can be read */
+::view-transition-old(grow) {
+  animation: 63ms ease-out both grow-out;
+}
+
+::view-transition-new(grow) {
+  animation: 140ms 49ms ease-in both grow-in;
+}
+
+@keyframes grow-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes grow-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* the window and its backdrop are already in place: only the growth moves */
+html[data-growing] :is([data-slot="dialog-content"], [data-slot="dialog-overlay"]) {
+  transition: none !important;
+  opacity: 1 !important;
+  scale: 1 !important;
+}
+
+/* surfaces, glow and aurora */
+:root {
+  --elev-card: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 20px 44px -22px #000;
+  --elev-glow: 0 0 30px -4px color-mix(in oklab, var(--accent) 55%, transparent);
+  --elev-raised: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border-strong);
+  --elev-low: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+  --elev-float: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --card-img:
+    radial-gradient(120% 90% at 100% 0%, rgba(245, 166, 35, 0.12), transparent 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent);
+  --blur: 16px;
+  --aurora-1: #f5a623;
+  --aurora-2: #3b4a63;
+  --aurora-3: #b45309;
+  --aurora-opacity: 0.22;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --elev-card: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 16px 36px -24px rgba(28, 26, 21, 0.35);
+    --card-img:
+      radial-gradient(120% 90% at 100% 0%, rgba(232, 150, 14, 0.14), transparent 60%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent);
+    --aurora-2: #a8b6cc;
+    --aurora-3: #e9a15b;
+    --aurora-opacity: 0.18;
+  }
+}
+
+:root[data-theme="light"] {
+  --elev-card: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 16px 36px -24px rgba(28, 26, 21, 0.35);
+  --card-img:
+    radial-gradient(120% 90% at 100% 0%, rgba(232, 150, 14, 0.14), transparent 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent);
+  --aurora-2: #a8b6cc;
+  --aurora-3: #e9a15b;
+  --aurora-opacity: 0.18;
+}
+
+@keyframes tile-glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mosaic-glow {
+    animation: none !important;
+  }
+}
+
+/* the tab bar floats over phones and the Mini App and marks itself with data-tabbar while it is shown */
+:root {
+  --safe-bottom: var(--tg-safe-bottom, env(safe-area-inset-bottom, 0px));
+  --tabbar-height: 60px;
+  --tabbar-offset: max(var(--safe-bottom), 10px);
+  --tabbar-space: 0px;
+}
+
+:root:has([data-tabbar="miniapp"]) {
+  --tabbar-space: calc(var(--tabbar-offset) + var(--tabbar-height) + 4px);
+}
+
+@media (width < 64rem) {
+  :root:has([data-tabbar="web"]) {
+    --tabbar-space: calc(var(--tabbar-offset) + var(--tabbar-height) + 4px);
+  }
+}
+
+/* a screen stands above the bar, unless its own scroller runs under it and keeps the room at its end */
+[data-tabbar-room] {
+  padding-bottom: var(--tabbar-space);
+}
+
+[data-tabbar-room]:has([data-under-tabbar]) {
+  padding-bottom: 0;
+}
+
+[data-under-tabbar] {
+  padding-bottom: var(--tabbar-space);
+  scroll-padding-bottom: var(--tabbar-space);
+}
+
+/* endless animations under a window keep Chrome on macOS repainting it, and it then drops frames of the window */
+/* the state is inherited: a `:has` rule that ends in a class substring restyles the whole page on every keystroke */
+html:has([data-slot="dialog-overlay"]) :is(main, header, aside):not([data-base-ui-portal] *) {
+  --loop-play: paused;
+}
+
+[data-base-ui-portal] {
+  --loop-play: running;
+}
+
+[class*="animate-pulse"],
+[class*="animate-spin"] {
+  animation-play-state: var(--loop-play, running);
+}
+
+/* calendar colours: one lightness and chroma per theme, a hue per name, read as --c under data-cal */
+:root {
+  --cal-l: 0.74;
+  --cal-c: 0.15;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --cal-l: 0.58;
+  }
+}
+
+:root[data-theme="light"] {
+  --cal-l: 0.58;
+}
+
+[data-cal] {
+  --c: var(--accent);
+}
+[data-cal="rose"] {
+  --c: oklch(var(--cal-l) var(--cal-c) 10);
+}
+[data-cal="orange"] {
+  --c: oklch(var(--cal-l) var(--cal-c) 50);
+}
+[data-cal="lime"] {
+  --c: oklch(var(--cal-l) var(--cal-c) 125);
+}
+[data-cal="emerald"] {
+  --c: oklch(var(--cal-l) var(--cal-c) 160);
+}
+[data-cal="teal"] {
+  --c: oklch(var(--cal-l) 0.11 195);
+}
+[data-cal="sky"] {
+  --c: var(--mnt);
+}
+[data-cal="indigo"] {
+  --c: oklch(var(--cal-l) var(--cal-c) 275);
+}
+[data-cal="violet"] {
+  --c: oklch(var(--cal-l) var(--cal-c) 305);
+}
+[data-cal="slate"] {
+  --c: oklch(var(--cal-l) 0.02 250);
+}
+
+/* the section name of the header slides in when it changes */
+@theme inline {
+  --animate-crumb-in: crumb-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes crumb-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* chat text size by data-chat-text, in rem so browser zoom and font size still apply */
+:root {
+  --chat-px: calc(1rem / 16);
+}
+
+[data-chat-text] {
+  --chat-text: calc(var(--chat-px) * 15);
+}
+
+[data-chat-text="small"] {
+  --chat-text: calc(var(--chat-px) * 13);
+}
+
+[data-chat-text="large"] {
+  --chat-text: calc(var(--chat-px) * 17);
+}
+
+[data-chat-text="xlarge"] {
+  --chat-text: calc(var(--chat-px) * 19);
+}
+
+[data-chat-text="xxlarge"] {
+  --chat-text: calc(var(--chat-px) * 21);
+}
+
+@media (max-width: 639px) {
+  :root {
+    --chat-px: calc(1rem / 14);
+  }
+}
+
+/* phones are dense: every rem shrinks, fields stay at 16px so iOS does not zoom into them */
+@media (max-width: 639px) {
+  html {
+    font-size: 14px;
+  }
+
+  input:not([type="checkbox"], [type="radio"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* toasts rise in and leave to the side, a new count pops */
+@theme inline {
+  --animate-toast-in: toast-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-toast-out: toast-out 0.25s ease forwards;
+  --animate-toast-ring: toast-ring var(--toast-duration, 6s) linear forwards;
+  --animate-pop-in: pop-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--toast-from, 24px)) scale(0.94);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes toast-ring {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 100;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.6);
+  }
+}
+
+/* loops and entrances that have no variant of their own stand still when the owner asks for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin,
+  .animate-pulse,
+  .animate-crumb-in,
+  .animate-pop-in,
+  .animate-in,
+  .animate-out {
+    animation: none !important;
+  }
+}

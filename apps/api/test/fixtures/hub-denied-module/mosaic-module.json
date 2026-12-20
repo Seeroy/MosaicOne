@@ -1,0 +1,18 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.hubdeny",
+  "slug": "hubdeny",
+  "name": { "ru": "Хаб Acme без прав", "en": "Acme Hub without rights" },
+  "version": "0.1.0",
+  "description": {
+    "ru": "Тот же код без планировщика",
+    "en": "The same code, without the scheduler"
+  },
+  "author": { "name": "Acme" },
+  "license": "MIT",
+  "tile": { "color": "core", "icon": "star" },
+  "engines": { "mosaic": ">=0.0.0" },
+  "permissions": { "notify": true },
+  "events": { "publishes": ["hub.added"] },
+  "backend": { "entry": "backend/index.js" }
+}

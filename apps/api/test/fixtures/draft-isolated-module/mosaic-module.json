@@ -1,0 +1,42 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.draftiso",
+  "slug": "draftiso",
+  "name": {
+    "ru": "Черновики Acme (изолированно)",
+    "en": "Acme Drafts (isolated)"
+  },
+  "version": "0.1.0",
+  "description": {
+    "ru": "Тестовый модуль черновиков",
+    "en": "A test module for drafts"
+  },
+  "author": {
+    "name": "Acme"
+  },
+  "license": "MIT",
+  "tile": {
+    "color": "core",
+    "icon": "star"
+  },
+  "engines": {
+    "mosaic": ">=0.0.0"
+  },
+  "permissions": {
+    "calendar": {
+      "read": true,
+      "write": true
+    }
+  },
+  "backend": {
+    "entry": "backend/index.js"
+  },
+  "errors": {
+    "BOX_FULL": {
+      "status": 409
+    },
+    "ADMIN_REQUIRED": {
+      "status": 403
+    }
+  }
+}

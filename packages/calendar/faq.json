@@ -1,0 +1,124 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Чем событие отличается от напоминания и задачи?",
+        "en": "How is an event different from a reminder and a task?"
+      },
+      "a": {
+        "ru": "Событие - то, куда вы идёте или чем заняты в это время: приём, встреча. Напоминание - сообщение в нужную минуту. Задача - дело, которое надо сделать, со сроком или без. Напоминания события двигаются вместе с ним.",
+        "en": "An event is where you are or what keeps you busy at that time: an appointment, a meeting. A reminder is a message at a given minute. A task is something to get done, with a due day or without. The reminders of an event move with it."
+      }
+    },
+    {
+      "q": {
+        "ru": "Напомнит ли хаб о событии, созданном в чате?",
+        "en": "Will the hub remind me of an event made in the chat?"
+      },
+      "a": {
+        "ru": "Да, так же, как о событии из формы: по напоминанию по умолчанию из настроек календаря (сначала за 10 минут, на весь день - в 9:00). Другое время назовите словами: \"напомни за день и за час\".",
+        "en": "Yes, like one made in the form: by the default reminder of the calendar settings (10 minutes before at first, 9:00 for an all-day event). Name another time in words: \"remind me a day and an hour before\"."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как создать событие?",
+        "en": "How do I create an event?"
+      },
+      "a": {
+        "ru": "Нажмите \"Создать\" в календаре, щёлкните по сетке или протяните по нужным часам (на телефоне после долгого нажатия). Можно и словами в чате: \"поставь встречу в пятницу в 15:00\".",
+        "en": "Press \"Create\" in the calendar, click the grid or drag across the hours (on a phone after a long press). Or say it in the chat: \"put a meeting on Friday at 3 pm\"."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как перенести или удалить событие?",
+        "en": "How do I move or delete an event?"
+      },
+      "a": {
+        "ru": "Перетащите событие (на телефоне после долгого нажатия), длительность меняется за нижний край. С клавиатуры: Alt и стрелки переносят, Alt, Shift и стрелки меняют конец, Delete удаляет. Перенос и удаление жестом можно отменить из всплывающего сообщения.",
+        "en": "Drag the event (on a phone after a long press); its bottom edge changes the length. From the keyboard: Alt with arrows moves it, Alt, Shift and arrows change the end, Delete removes it. A move or a deletion made this way can be undone from the message that appears."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как перейти к нужному периоду?",
+        "en": "How do I jump to a period?"
+      },
+      "a": {
+        "ru": "Напишите его в поле над мини-календарём или в палитре команд: \"следующая неделя\", \"март\", \"15 мая\", \"через 3 дня\". В Telegram то же самое после команды /cal.",
+        "en": "Type it into the field above the small calendar or into the command palette: \"next week\", \"march\", \"15 may\", \"in 3 days\". In Telegram write the same after /cal."
+      }
+    },
+    {
+      "q": {
+        "ru": "Есть ли виджеты \"День\" и \"Неделя\"?",
+        "en": "Are there day and week widgets?"
+      },
+      "a": {
+        "ru": "Да: попросите в чате \"покажи мой день\" или \"покажи неделю\". Придёт карточка с событиями и слоями модулей и их кнопками, в Telegram при включённых виджетах виджетом. Без ИИ то же расписание текстом даёт команда /cal.",
+        "en": "Yes: ask \"show my day\" or \"show my week\". A card arrives with events, the layers of modules and their buttons, as a widget in Telegram when widgets are on. Without AI the /cal command gives the same schedule as text."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что такое слои календаря?",
+        "en": "What are calendar layers?"
+      },
+      "a": {
+        "ru": "Это записи модулей поверх ваших событий: например, задачи со сроком. Каждый слой включается и выключается в боковой панели календаря.",
+        "en": "They are entries modules put on top of your events, such as tasks with a deadline. Each layer is switched on and off in the side panel of the calendar."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно показать второй часовой пояс?",
+        "en": "Can I see a second time zone?"
+      },
+      "a": {
+        "ru": "Да: настройки календаря, \"Второй часовой пояс\". Он появится второй колонкой часов на сетке дня и недели. Там же задаётся шаг, с которым двигаются события.",
+        "en": "Yes: calendar settings, \"Second time zone\". It shows as a second column of hours on the day and week grids. The step events snap to is set there too."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что ассистент может делать с календарём?",
+        "en": "What can the assistant do with the calendar?"
+      },
+      "a": {
+        "ru": "Рассказать, что запланировано, найти свободное время, создать, изменить или удалить событие. Любая запись сначала показывается карточкой на подтверждение. Задания по расписанию календарь только читают.",
+        "en": "Tell what is planned, find free time, create, change or delete an event. Every write is first shown as a card to confirm. Scheduled jobs only read the calendar."
+      }
+    },
+    {
+      "q": {
+        "ru": "Попадают ли события календаря в сводку?",
+        "en": "Do calendar events get into the briefs?"
+      },
+      "a": {
+        "ru": "Да: утренняя сводка начинается с событий дня, вечерняя - с событий завтрашнего. Сначала идут события на весь день, дальше по времени; календари, скрытые в календаре, не входят. Модель не нужна.",
+        "en": "Yes: the morning brief begins with the events of the day, the evening one with those of tomorrow. All-day events come first, then by time; calendars hidden in the calendar are left out. No model is needed."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как поделиться календарём?",
+        "en": "How do I share a calendar?"
+      },
+      "a": {
+        "ru": "В боковой панели календаря наведите на календарь и нажмите значок \"Поделиться\" (основной календарь не открывается). Выберите человека и уровень: только смотреть или ещё и править. Человек получит предложение; закрыть доступ можно в любой момент.",
+        "en": "In the calendar sidebar hover a calendar and press the share icon (the default calendar cannot be shared). Pick a person and a level: view only or edit too. They get an offer, and you can close access at any time."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что я вижу в календаре, которым со мной поделились?",
+        "en": "What do I see in a calendar shared with me?"
+      },
+      "a": {
+        "ru": "События в сетке с именем владельца, в поиске и у ассистента, если владелец его не выключил. Раздел \"Календари других людей\" в боковой панели прячет календарь с сетки, а переключатель \"Учитывать в моём свободном времени\" решает, считается ли его занятое время при поиске окон. Правка доступна, только если владелец разрешил; события, добавленные модулями, менять нельзя.",
+        "en": "Its events on the grid with the owner's name, in search and for the assistant unless the owner switched it off. The \"Other people's calendars\" section hides a calendar from the grid, and the \"Count in my free time\" switch decides whether its busy time counts when looking for a free slot. You can edit only if the owner allowed it; events added by modules cannot be changed."
+      }
+    }
+  ]
+}

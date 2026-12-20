@@ -1,0 +1,77 @@
+// Everything uploaded or created (ADR-0016): bytes in S3, rows, search text and versions here
+model Artifact {
+  id               String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  // document | html | code | table | diagram | image | audio | pdf | file
+  kind             String
+  title            String
+  mime             String
+  // the language of a `code` artifact, e.g. "ts"
+  language         String?
+  // who made it: owner | agent | job | module
+  source           String
+  // the run, job or module the artifact came from, for the link back
+  sourceRef        String?   @map("source_ref")
+  conversationId   String?   @map("conversation_id") @db.Uuid
+  messageId        String?   @map("message_id") @db.Uuid
+  jobRunId         String?   @map("job_run_id") @db.Uuid
+  // the slug of the module that made it
+  moduleId         String?   @map("module_id")
+  tags             String[]  @default([])
+  pinned           Boolean   @default(false)
+  // the latest version; a plain column, a version is never a parent of its artifact
+  currentVersionId String?   @map("current_version_id") @db.Uuid
+  // number of the latest version
+  currentN         Int       @default(0) @map("current_n")
+  // size of the latest version, for lists
+  size             Int       @default(0)
+  // title plus the text of the latest version, what the search looks through
+  searchText       String    @default("") @map("search_text")
+  // set for a file of the Memory collection (ADR-0018): `about-me.md`; such rows are hidden from the library
+  memoryPath       String?   @map("memory_path")
+  // a memory file that goes into every prompt of the hub and memory modes, within the memory budget
+  alwaysInContext  Boolean   @default(false) @map("always_in_context")
+  // soft delete: the trash keeps it for 30 days
+  deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User              @relation(fields: [userId], references: [id])
+  versions ArtifactVersion[]
+  projects ProjectArtifact[]
+  grant    PageGrant?
+  state    PageState[]
+  keptBy   ModuleAttachment[]
+
+  @@unique([userId, memoryPath])
+  @@index([userId, deletedAt, updatedAt(sort: Desc)])
+  @@index([userId, kind])
+  @@index([conversationId])
+  @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@map("artifact")
+}
+
+model ArtifactVersion {
+  id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  artifactId  String   @map("artifact_id") @db.Uuid
+  // 1, 2, 3 in the order the versions were made
+  n           Int
+  // the object in the bucket
+  storageKey  String   @map("storage_key")
+  size        Int
+  sha256      String
+  // the text of a text kind, so reading and comparing need no round trip to S3
+  textContent String?  @map("text_content")
+  // who made this version: owner, agent:run:<id>, module:<slug>, restore
+  createdBy   String   @map("created_by")
+  note        String   @default("")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user     User     @relation(fields: [userId], references: [id])
+  artifact Artifact @relation(fields: [artifactId], references: [id], onDelete: Cascade)
+
+  @@unique([artifactId, n])
+  @@index([userId])
+  @@map("artifact_version")
+}

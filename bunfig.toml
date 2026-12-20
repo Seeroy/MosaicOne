@@ -1,0 +1,5 @@
+[install]
+# exact versions, Renovate bumps them explicitly
+exact = true
+# one copy per version: Nest relies on class identity, isolated installs split @nestjs/core between workspaces
+linker = "hoisted"

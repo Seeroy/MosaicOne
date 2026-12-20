@@ -1,0 +1,40 @@
+{
+  "name": "@mosaic/ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./styles.css": "./src/styles/globals.css",
+    "./components/*": "./src/components/*.tsx",
+    "./modals": "./src/modals/index.ts",
+    "./lib/*": "./src/lib/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@animate-ui/react": "2.4.6",
+    "@base-ui/react": "1.9.0",
+    "@mosaic/renderer": "workspace:*",
+    "@phosphor-icons/react": "2.1.10",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "jsqr": "1.4.0",
+    "motion": "14.14.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "recharts": "3.11.3",
+    "remark-gfm": "4.0.1",
+    "tailwind-merge": "3.7.3",
+    "tailwindcss": "4.3.5",
+    "tw-animate-css": "1.4.0",
+    "uqr": "0.1.3",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@mosaic/config": "workspace:*",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0"
+  }
+}

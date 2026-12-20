@@ -1,0 +1,28 @@
+{
+  "name": "@mosaic/ai",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/fake-openai.ts",
+    "./testing/guards": "./src/testing/guards.ts",
+    "./testing/messages": "./src/testing/fake-messages.ts",
+    "./testing/ogg": "./src/testing/ogg.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.17.0",
+    "@mosaic/core": "workspace:*",
+    "@mosaic/sdk": "workspace:*",
+    "@nestjs/common": "12.6.3",
+    "openai": "7.69.0",
+    "reflect-metadata": "0.2.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@mosaic/config": "workspace:*"
+  }
+}

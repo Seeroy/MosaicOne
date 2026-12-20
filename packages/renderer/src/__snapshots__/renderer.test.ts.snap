@@ -1,0 +1,157 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`text every node degrades to plain lines 1`] = `
+"Today
+3 tasks
+• Send the Acme invoice (10:00, overdue)
+• Call the dentist (12:30)
+• Buy oat milk (evening)
+Open: /m/tasks/today"
+`;
+
+exports[`text every node degrades to plain lines 2`] = `
+"Standup notes
+Acme · yesterday
+Project: Acme
+Owner: alex@acme.test
+Ship the beta on Friday
+Progress: 3 / 5
+
+Day · Hours
+Mon · 6
+Tue · 7
+Trend: min 1, max 3, 3
+No more items
+All caught up"
+`;
+
+exports[`text every node degrades to plain lines 3`] = `"Balance: 12 480 ₽ (+3.2% this week)"`;
+
+exports[`tg-rich a card becomes markdown and a keyboard 1`] = `
+{
+  "keyboard": [
+    [
+      {
+        "action": {
+          "input": {
+            "id": "t1",
+          },
+          "tool": "tasks.complete",
+        },
+        "kind": "action",
+        "label": "Done · Send the Acme i...",
+      },
+      {
+        "action": {
+          "input": {
+            "id": "t1",
+          },
+          "tool": "tasks.snooze",
+        },
+        "kind": "action",
+        "label": "Snooze · Send the Acme i...",
+      },
+    ],
+    [
+      {
+        "kind": "webapp",
+        "label": "Open",
+        "path": "/m/tasks/today",
+      },
+    ],
+  ],
+  "markdown": 
+"**Today**
+_3 tasks_
+
+- 🔴 Send the Acme invoice · 10:00 · 🔴 overdue
+- 🟢 Call the dentist · 12:30
+- Buy oat milk · evening"
+,
+}
+`;
+
+exports[`tg-rich a card becomes markdown and a keyboard 2`] = `
+{
+  "keyboard": [],
+  "markdown": 
+"**Standup notes**
+_Acme · yesterday_
+
+|  |  |
+| --- | --- |
+| Project | Acme |
+| Owner | alex@acme.test |
+
+Ship the **beta** on Friday
+
+Progress: 3 / 5
+
+
+
+| Day | Hours |
+| --- | --- |
+| Mon | 6 |
+| Tue | 7 |
+
+No more items
+All caught up"
+,
+}
+`;
+
+exports[`tg-rich a card becomes markdown and a keyboard 3`] = `
+{
+  "keyboard": [
+    [
+      {
+        "action": {
+          "input": {
+            "id": "d1",
+          },
+          "tool": "draft.save",
+        },
+        "kind": "action",
+        "label": "Save",
+      },
+      {
+        "action": {
+          "open": "reminders.edit",
+          "params": {
+            "id": "d1",
+          },
+        },
+        "kind": "action",
+        "label": "Edit",
+      },
+      {
+        "action": {
+          "input": {
+            "id": "d1",
+          },
+          "tool": "draft.discard",
+        },
+        "kind": "action",
+        "label": "Cancel",
+      },
+    ],
+  ],
+  "markdown": 
+"**Reminder: change the oil**
+_new_
+
+|  |  |
+| --- | --- |
+| When | Fri, 19:00 |
+| Repeat | never |"
+,
+}
+`;
+
+exports[`tg-widget the state of each kind 1`] = `"{"t":"Today","s":"3 tasks","r":[["Send the Acme invoice","10:00","down",[["Done","t45"],["Snooze","t43"]]],["Call the dentist","12:30","up",[]],["Buy oat milk","evening","",[]]]}"`;
+
+exports[`tg-widget the state of each kind 2`] = `"{"t":"Balance","l":"Balance","v":"12 480 ₽","d":"+3.2% this week","k":"up","g":[0,18,9,36,73,64,100]}"`;
+
+exports[`tg-widget the state of each kind 3`] = `"{"t":"Standup notes","s":"Acme · yesterday","r":[["Project","Acme"],["Owner","alex@acme.test"]]}"`;
+
+exports[`tg-widget the state of each kind 4`] = `"{"t":"Reminder: change the oil","s":"new","r":[["When","Fri, 19:00"],["Repeat","never"]],"b":[["Save","t41",1],["Edit","t46"],["Cancel","t44"]]}"`;

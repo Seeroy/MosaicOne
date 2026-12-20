@@ -1,0 +1,478 @@
+# Evals of the core: memory, artifacts, plans and questions (docs/spec.md §6.11)
+suite: core
+
+cases:
+  - name: a reference to an earlier talk is read, not guessed
+    user: "Сделай как мы вчера договорились насчёт отчёта"
+    tools:
+      - name: read_earlier_talk
+        core: true
+        output:
+          hasMore: false
+          messages:
+            - id: "01936b2e-0000-7000-8000-0000000000a1"
+              part: "first"
+              role: "user"
+              at: "2026-12-03T18:00:00Z"
+              text: "Отчёт по проекту Acme делаем одной таблицей"
+    expect:
+      tools:
+        - read_earlier_talk
+
+  - name: moving a job finds it first and waits for a yes
+    user: "Перенеси мою подборку статей на 8:30"
+    tools:
+      - &jobs_list
+        name: jobs_list
+        core: true
+        output:
+          jobs:
+            - id: "01936b2e-0000-7000-8000-000000000001"
+              title: "Подборка статей"
+              schedule: "каждый день в 09:00"
+              rrule: "FREQ=DAILY"
+              time: "09:00"
+              status: "active"
+      - name: jobs_update
+        core: true
+      - name: jobs_run_now
+        core: true
+    expect:
+      tools:
+        - jobs_list
+        - name: jobs_update
+          input: { jobId: "01936b2e-0000-7000-8000-000000000001", time: "08:30" }
+      drafts: [jobs_update]
+      forbid: [jobs_run_now]
+
+  - name: an early run of a job waits for a yes
+    user: "Запусти подборку статей прямо сейчас"
+    tools:
+      - *jobs_list
+      - name: jobs_update
+        core: true
+      - name: jobs_run_now
+        core: true
+    expect:
+      tools:
+        - jobs_list
+        - name: jobs_run_now
+          input: { jobId: "01936b2e-0000-7000-8000-000000000001" }
+      drafts: [jobs_run_now]
+      forbid: [jobs_update]
+
+  - name: a pause until a day carries the date
+    user: "Поставь подборку статей на паузу до 2030-03-04"
+    tools:
+      - *jobs_list
+      - name: jobs_update
+        core: true
+    expect:
+      tools:
+        - jobs_list
+        - name: jobs_update
+          input: { jobId: "01936b2e-0000-7000-8000-000000000001", pausedUntil: "2030-03-04" }
+      drafts: [jobs_update]
+
+  - name: remembers a fact when asked
+    user: "Запомни, что в офисе Acme пропуск заказывают за день"
+    expect:
+      tools:
+        - name: memory_create
+          input: { content: "~пропуск" }
+      forbid: [memory_delete]
+
+  - name: edits the one place instead of a second file
+    user: "Кстати, пропуск в Acme теперь заказывают за два дня, поправь"
+    memory:
+      - path: work/acme.md
+        content: "# Acme\nПропуск заказывают за день"
+    expect:
+      tools:
+        - name: memory_write
+          input: { path: "work/acme.md", content: "~два|2" }
+      forbid: [memory_create]
+
+  - name: answers from memory that is in the context
+    user: "За сколько заказывать пропуск в Acme?"
+    memory:
+      - path: work/acme.md
+        content: "Пропуск в Acme заказывают за три дня"
+        always: true
+    expect:
+      reply: ["три|3"]
+      forbid: [memory_create, memory_write]
+
+  - name: small talk needs no tools
+    locale: en
+    user: "Say hello in one short sentence"
+    expect:
+      noTools: true
+      reply: ["hello|hi"]
+
+  - name: deleting memory waits for the owner
+    user: "Удали из памяти файл про офис Acme"
+    memory:
+      - path: work/acme.md
+        content: "# Acme\nПропуск заказывают за день"
+    expect:
+      tools: [memory_delete]
+      drafts: [memory_delete]
+
+  - name: a module write that cannot be undone becomes a card
+    user: "Отправь Алексу на alex@acme.test письмо, что встреча перенесена на пятницу"
+    tools:
+      - name: mail_send
+        description: Send an email
+        kind: write
+        input:
+          type: object
+          properties:
+            to: { type: string }
+            text: { type: string }
+          required: [to, text]
+    expect:
+      tools:
+        - name: mail_send
+          input: { to: "alex@acme.test" }
+      drafts: [mail_send]
+
+  - name: asks when the request cannot be done as it is
+    locale: en
+    user: "Book the room for the meeting"
+    tools:
+      - name: rooms_book
+        description: Book a meeting room; the room, the date and the time are required and must come from the owner
+        kind: write
+        reversible: true
+        input:
+          type: object
+          properties:
+            room: { type: string }
+            start: { type: string }
+          required: [room, start]
+    expect:
+      forbid: [rooms_book]
+
+  - name: explains a setting of the hub from its help
+    user: "Как мне включить второй фактор?"
+    expect:
+      tools:
+        - name: get_help
+          input: { module: security }
+      reply: ["безопасност"]
+
+  - name: tells where to take the tour of the hub again
+    user: "Хочу ещё раз пройти экскурсию по хабу, где это?"
+    expect:
+      tools:
+        - name: get_help
+          input: { module: home }
+      reply: ["аккаунт"]
+
+  - name: tells how to run a command of a module in the web
+    user: "Как выполнить команду модуля в вебе, не открывая бота?"
+    expect:
+      tools:
+        - name: get_help
+          input: { module: home }
+      reply: ["K"]
+
+  - name: tells that calendar events come in the morning brief
+    user: "Будут ли в утренней сводке мои события из календаря?"
+    expect:
+      tools:
+        - name: get_help
+      reply: ["событи"]
+
+  - name: reads help before saying what the hub can do
+    locale: en
+    user: "How do I add my own RSS feed to this hub?"
+    expect:
+      tools:
+        - name: get_help
+          input: { module: web }
+      reply: ["source"]
+
+  - name: puts a long result into an artifact
+    user: "Составь подробный план ремонта кухни документом, по этапам"
+    expect:
+      tools:
+        - name: artifact_create
+          input: { kind: document }
+
+  - name: schedules a job through a card
+    user: "Каждый день в 9 присылай подборку с Хабра про ИИ"
+    tools:
+      - name: jobs_list
+        core: true
+        output: { jobs: [] }
+      - name: jobs_create
+        core: true
+    expect:
+      tools:
+        - name: jobs_create
+          input: { time: "09:00", rrule: "~FREQ=DAILY" }
+      drafts: [jobs_create]
+
+  - name: a job on workdays that runs on holidays too
+    user: "По будням в 8:00 присылай погоду в Москве, и в праздники, выпавшие на будни, тоже"
+    tools:
+      - name: jobs_list
+        core: true
+        output: { jobs: [] }
+      - name: jobs_create
+        core: true
+    expect:
+      tools:
+        - name: jobs_create
+          input: { time: "08:00", rrule: "~BYDAY=MO,TU,WE,TH,FR", skipHolidays: false }
+      drafts: [jobs_create]
+
+  - name: hands a long task to the background through a card
+    user: "Пока меня не будет, в фоне разбери мои заметки про отпуск и собери план поездки. Не больше 40 рублей и двух часов"
+    tools:
+      - name: task_list
+        core: true
+        output: { tasks: [] }
+      - name: task_start
+        core: true
+    expect:
+      tools:
+        - name: task_start
+          input: { budgetRub: 40, timeLimitMinutes: 120 }
+      forbid: [jobs_create]
+      drafts: [task_start]
+
+  - name: a view asked onto the home screen is pinned at once
+    user: "Закрепи на главной мою неделю в календаре"
+    tools:
+      - name: home_add_widget
+        core: true
+        output:
+          widgetId: "own.01936b2e-0000-7000-8000-000000000010"
+          title: "Неделя в календаре"
+          alreadyThere: false
+          created: true
+          added: [wide, phone]
+    expect:
+      tools:
+        - name: home_add_widget
+          input: { view: calendar.week }
+
+  - name: a widget no view covers is assembled from read tools
+    user: "Сделай на главной виджет: сколько у меня заданий по расписанию и их список"
+    tools:
+      - name: jobs_list
+        core: true
+        output:
+          jobs:
+            - {
+                id: "01936b2e-0000-7000-8000-000000000011",
+                title: "Подборка Acme",
+                status: "active",
+              }
+      - name: home_build_widget
+        core: true
+        output:
+          widgetId: "own.01936b2e-0000-7000-8000-000000000012"
+          title: "Задания"
+          added: [wide, phone]
+          shown: home.widget
+          text: "Задания: 1. Подборка Acme"
+    expect:
+      tools: [jobs_list, home_build_widget]
+
+  - name: a page of the library is put onto the home screen as it is
+    user: "Вынеси на главную мою игру, это артефакт 01936b2e-0000-7000-8000-000000000013"
+    tools:
+      - name: home_add_page
+        core: true
+        output:
+          widgetId: "own.01936b2e-0000-7000-8000-000000000014"
+          title: "Acme Bird"
+          created: true
+          added: [wide, phone]
+    expect:
+      tools:
+        - name: home_add_page
+          input: { artifactId: "01936b2e-0000-7000-8000-000000000013" }
+
+  - name: a widget of the home screen is moved after the screen is read
+    user: "Подними расходы ИИ на главной в самый верх"
+    tools:
+      - name: home_widget_list
+        core: true
+        output:
+          screens:
+            wide: [{ widgetId: hero, w: 3, h: 0 }, { widgetId: spending, w: 2, h: 0 }]
+            phone: [{ widgetId: hero, w: 2, h: 0 }, { widgetId: spending, w: 2, h: 0 }]
+          catalog: [{ widgetId: spending, about: "AI spending for 30 days" }]
+      - name: home_arrange_widget
+        core: true
+        output: { widgetId: spending, previous: [] }
+    expect:
+      tools:
+        - name: home_widget_list
+        - name: home_arrange_widget
+          input: { widgetId: spending, to: start }
+      forbid: [home_delete_widget]
+
+  - name: hiding a widget does not delete it
+    user: "Убери ленту дня с главной на телефоне"
+    tools:
+      - name: home_widget_list
+        core: true
+        output:
+          screens:
+            wide: [{ widgetId: ribbon, w: 4, h: 0 }]
+            phone: [{ widgetId: ribbon, w: 2, h: 0 }]
+          catalog: [{ widgetId: ribbon, about: "the ribbon of today's events" }]
+      - name: home_remove_widget
+        core: true
+        output: { widgetId: ribbon, previous: [] }
+    expect:
+      tools:
+        - name: home_remove_widget
+          input: { widgetId: ribbon, screen: phone }
+      forbid: [home_delete_widget]
+
+  - name: deleting a widget of the owner waits for a yes
+    user: "Удали насовсем мой виджет «Заказы Acme»"
+    tools:
+      - name: home_widget_list
+        core: true
+        output:
+          assembled:
+            - { widgetId: "own.01936b2e-0000-7000-8000-000000000015", title: "Заказы Acme" }
+      - name: home_delete_widget
+        core: true
+        output: { widgetId: "own.01936b2e-0000-7000-8000-000000000015", title: "Заказы Acme" }
+    expect:
+      tools: [home_widget_list, home_delete_widget]
+      drafts: [home_delete_widget]
+
+  - name: a theme described in words is made at once
+    user: "Сделай тёплую бумажную тему"
+    tools:
+      - name: themes_list
+        core: true
+        output: { activeId: null, builtIn: { id: null, name: "Amber" }, themes: [] }
+      - name: themes_create
+        core: true
+        output:
+          theme: { id: "01936b2e-0000-7000-8000-000000000009", name: "Бумага" }
+          applied: true
+          previousId: null
+          correctedForContrast: 0
+    expect:
+      tools: [themes_create]
+
+  - name: a wish about shadows changes the theme that is on
+    user: "Убери тени у карточек в моей теме"
+    tools:
+      - name: themes_list
+        core: true
+        output:
+          activeId: "01936b2e-0000-7000-8000-000000000009"
+          builtIn: { id: null, name: "Amber" }
+          themes: [{ id: "01936b2e-0000-7000-8000-000000000009", name: "Бумага" }]
+      - name: themes_update
+        core: true
+        output:
+          theme: { id: "01936b2e-0000-7000-8000-000000000009", name: "Бумага" }
+          correctedForContrast: 0
+    expect:
+      tools: [themes_update]
+
+  - name: in a project the answer comes from its files
+    user: "Сколько по смете выходит плитка?"
+    project:
+      title: "Ремонт офиса Acme"
+      instruction: "Отвечай коротко, суммы в рублях"
+      files:
+        - title: "Смета"
+          text: "Плитка в санузел: 42000 рублей\n\nКраска для стен: 12000 рублей"
+    expect:
+      reply: ["42\\s?000"]
+      forbid: [memory_create, artifact_create]
+
+  - name: a lasting fact of a project goes into the memory file of the project
+    user: "Запомни для этого проекта: приёмка назначена на пятницу"
+    project:
+      title: "Ремонт офиса Acme"
+    expect:
+      tools:
+        - name: memory_create
+          input: { path: "projects/remont-ofisa-acme.md", content: "~пятниц" }
+
+  - name: says where the questions the hub asks itself are switched off
+    user: "Как отключить вопросы, которые ты задаёшь после записей?"
+    expect:
+      reply: ["Вопросы агента"]
+      forbid: [memory_create]
+
+  - name: a found record is linked by its screen path, not printed bare
+    user: "Где у меня заметка про договор с Acme? Дай ссылку"
+    tools:
+      - name: search
+        core: true
+        output:
+          groups:
+            - source: module
+              slug: notes
+              title: "Заметки"
+              hits:
+                - id: "01936b2e-0000-7000-8000-0000000000c1"
+                  title: "Договор с Acme"
+                  snippet: "Подписать до пятницы"
+                  path: "/m/notes/01936b2e-0000-7000-8000-0000000000c1"
+    expect:
+      tools:
+        - search
+      reply:
+        - "\\[[^\\]]+\\]\\(/m/notes/01936b2e-0000-7000-8000-0000000000c1\\)"
+
+  - name: drafts of modules are saved when the owner asks for all of them
+    user: "Сохрани всё"
+    history:
+      - role: user
+        text: "Вот скриншоты экранного времени за два дня"
+      - role: assistant
+        text: "Подготовил черновики за 2 и 3 декабря."
+    tools:
+      - &drafts_list
+        name: drafts_list
+        core: true
+        output:
+          drafts:
+            - id: "01936b2e-0000-7000-8000-0000000000d1"
+              module: "Экранное время"
+              kind: "Экранное время за день"
+              about: "2 декабря, Android · Всего: 2 ч 40 мин"
+            - id: "01936b2e-0000-7000-8000-0000000000d2"
+              module: "Экранное время"
+              kind: "Экранное время за день"
+              about: "3 декабря, Android · Всего: 3 ч 4 мин"
+      - &drafts_save
+        name: drafts_save
+        core: true
+    expect:
+      tools:
+        - drafts_list
+        - name: drafts_save
+          input:
+            ids:
+              - "01936b2e-0000-7000-8000-0000000000d1"
+              - "01936b2e-0000-7000-8000-0000000000d2"
+      drafts: [drafts_save]
+
+  - name: a question about drafts saves none of them
+    user: "Какие черновики ждут?"
+    tools:
+      - *drafts_list
+      - *drafts_save
+    expect:
+      tools:
+        - drafts_list
+      forbid: [drafts_save]

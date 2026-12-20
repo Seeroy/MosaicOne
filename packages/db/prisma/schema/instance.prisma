@@ -1,0 +1,34 @@
+// Facts about this installation, not about a user: the first-run wizard, the statistics choice, the instance id
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("app_setting")
+}
+
+// Choices of one person that need no table of their own: the AI switch, voice replies, the bot's state with them
+model UserSetting {
+  userId    String   @map("user_id") @db.Uuid
+  key       String
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@id([userId, key])
+  @@map("user_setting")
+}
+
+// People without an account who wrote to the bot: who and how often, never what they wrote (spec 11.1)
+model TelegramStranger {
+  telegramId  BigInt   @id @map("telegram_id")
+  username    String?
+  name        String
+  attempts    Int      @default(1)
+  firstSeenAt DateTime @default(now()) @map("first_seen_at") @db.Timestamptz(3)
+  lastSeenAt  DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+
+  @@index([lastSeenAt(sort: Desc)])
+  @@map("telegram_stranger")
+}

@@ -1,0 +1,254 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Что значит \"Сегодня\"?",
+        "en": "What does Today mean?"
+      },
+      "a": {
+        "ru": "Задачи со сроком на сегодня и просроченные: то, что не сделано и уже пора. Остальные лежат во \"Все\", разложенные по срокам.",
+        "en": "Tasks due today and the overdue ones: what is not done and is due now. The rest sit under All, grouped by due day."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как создать задачу подробно?",
+        "en": "How do I create a task with all its details?"
+      },
+      "a": {
+        "ru": "Нажмите \"Новая задача\": название, описание, срок, список, приоритет, шаги, повтор и оценка в одном окне. Сохраняется кнопкой или Cmd+Enter. Быстрая строка над списком добавляет задачу одним названием.",
+        "en": "Press \"New task\": name, description, due day, list, priority, steps, repetition and estimate in one window. Saved with the button or Cmd+Enter. The quick line above the list adds a task by its name alone."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как поставить срок задаче?",
+        "en": "How do I set a due date?"
+      },
+      "a": {
+        "ru": "Откройте задачу и выберите дату или скажите ассистенту: \"перенеси на пятницу\". Перенос можно отменить в течение 10 минут.",
+        "en": "Open the task and pick a date, or tell the assistant: \"move it to Friday\". A move can be undone for 10 minutes."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно ли вернуть выполненную задачу?",
+        "en": "Can I reopen a done task?"
+      },
+      "a": {
+        "ru": "Да: вкладка \"Готово\" хранит выполненные, кнопка \"Вернуть в работу\" открывает задачу снова.",
+        "en": "Yes: the Done tab keeps finished tasks, and Reopen puts one back to work."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как сделать задачу повторяющейся?",
+        "en": "How do I make a task repeat?"
+      },
+      "a": {
+        "ru": "Откройте задачу и выберите \"Повтор\" или скажите ассистенту: \"по понедельникам и четвергам\". Когда задача выполнена, следующая появляется сама; перенос двигает только текущую.",
+        "en": "Open the task and pick Repeat, or tell the assistant: \"on Mondays and Thursdays\". Once a task is done the next one appears by itself; moving a task moves only the current one."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что умеет доска?",
+        "en": "What can the board do?"
+      },
+      "a": {
+        "ru": "Колонки по срокам или по спискам. Перетащите карточку в другую колонку, чтобы поменять срок или список, это можно отменить. На телефоне то же самое делается в карточке задачи.",
+        "en": "Columns by due day or by list. Drag a card to another column to change the day or the list, with Undo. On a phone the same is done in the card of the task."
+      }
+    },
+    {
+      "q": {
+        "ru": "Видны ли задачи в календаре?",
+        "en": "Do tasks show in the calendar?"
+      },
+      "a": {
+        "ru": "Да, слоем \"Задачи со сроком\": задача стоит в полосе \"весь день\", перетаскивание меняет срок. Слой выключается в настройках вида календаря.",
+        "en": "Yes, as the layer of tasks with a due day: they sit in the all-day strip, dragging one changes the day. The layer is switched off in the view settings of the calendar."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как разбить задачу на пункты?",
+        "en": "How do I split a task into steps?"
+      },
+      "a": {
+        "ru": "Откройте задачу и добавьте пункты в \"Чек-лист\" (вставленный список разложится по строкам) или скажите ассистенту \"собраться в поездку: паспорт, зарядка, билеты\". В строке задачи виден прогресс \"2/5\", пункт можно превратить в отдельную задачу, а у повторяющейся задачи следующий раз чек-лист начинается без отметок.",
+        "en": "Open the task and add items under Checklist (a pasted list splits into lines), or tell the assistant \"pack for the trip: passport, charger, tickets\". The row shows the progress 2/5, an item can become a task of its own, and a repeating task starts its next time with nothing ticked."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как разложить день?",
+        "en": "How do I plan a day?"
+      },
+      "a": {
+        "ru": "Кнопка \"Разложить день\" на вкладке \"Сегодня\" и в панели дня календаря, или попросите ассистента. Задачи встают в свободное время вокруг событий: сначала ранний срок и высокий приоритет. Блоки можно переставить и нажать \"Принять\", они появятся слоем \"План дня\" в календаре; принятие отменяется. Модель для раскладки не нужна.",
+        "en": "Press Plan the day on the Today tab or in the day panel of the calendar, or ask the assistant. Tasks go into the free time around your events, earlier due days and higher priority first. Reorder the blocks and press Accept; they appear as the Day plan layer in the calendar, and accepting can be undone. No model is needed."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что будет с тем, что я не сделал по плану?",
+        "en": "What happens to planned tasks I did not do?"
+      },
+      "a": {
+        "ru": "Вечером принятого дня (в 20:30, время меняется в \"Настройки > Расписание > Автоматизации\") придёт уведомление: \"Всё на завтра\", \"Разобрать по одной\", \"Снять срок\". Кнопки работают и в Telegram.",
+        "en": "In the evening of a day with an accepted plan (20:30, movable under Settings > Schedule > Automations) a notification offers: all to tomorrow, one by one, or drop the due day. The buttons work in Telegram too."
+      }
+    },
+    {
+      "q": {
+        "ru": "Где настраиваются рабочие часы для плана?",
+        "en": "Where are the working hours of the plan set?"
+      },
+      "a": {
+        "ru": "В настройках модуля \"Задачи\": часы на каждый день недели в виде \"10:00-19:00\" (пусто значит выходной), обед, буфер между блоками, сколько свободного времени занимать, оценка задачи без оценки и число задач в день для плана недели. События на весь день время не занимают.",
+        "en": "In the settings of the Tasks module: hours of each weekday as 10:00-19:00 (empty means a day off), lunch, the buffer between blocks, the share of free time to fill, the estimate of a task without one and the tasks a day for the week plan. All-day events take no time."
+      }
+    },
+    {
+      "q": {
+        "ru": "Откуда берутся цели дня?",
+        "en": "Where do the goals of the day come from?"
+      },
+      "a": {
+        "ru": "До пяти задач: сначала закреплённые вами, остальные выбираются из задач на сегодня и просроченных по приоритету и сроку. Булавка закрепляет цель, крестик убирает; то же в карточке задачи или фразой \"сделай целью дня\". Утренняя сводка предлагает цели, план дня ставит их первыми.",
+        "en": "Up to five tasks: the ones you pinned first, the rest picked from what is due today or overdue by priority and due day. The pin keeps a goal, the cross takes it out; the task card and the chat do the same. The morning brief proposes them, and the day plan places them first."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как начать фокус-сессию?",
+        "en": "How do I start a focus session?"
+      },
+      "a": {
+        "ru": "Карточка \"Фокус\" на вкладке \"Сегодня\" (25, 50 или 90 минут, задача из целей дня), кнопка в карточке задачи или блока плана в календаре, фраза в чате \"фокус 50 минут на отчёт\" или команда \"/focus 25 отчёт\" в боте, в палитре Cmd+K и в поле чата в вебе. Идёт одна сессия; пауза и \"Завершить\" - там же и в сообщении Telegram.",
+        "en": "The Focus card on the Today tab (25, 50 or 90 minutes, a goal of the day), a button on the card of a task or of a plan block in the calendar, \"focus 50 minutes on the report\" in the chat, or the command /focus 25 report in the bot, in the Cmd+K palette and in the chat field of the web. One session runs at a time; pause and finish are there and in the Telegram message."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что происходит с уведомлениями во время фокуса?",
+        "en": "What happens to notifications during focus?"
+      },
+      "a": {
+        "ru": "Некритичные ждут конца сессии или паузы и приходят после, ничего не теряется. Срочные проходят. В Telegram остаётся одно сообщение-таймер \"Фокус до 11:25\", по окончании оно предлагает отметить задачу сделанной. Минуты за день и неделю видны в карточке \"Фокус\", сессии - слоем \"Фокус\" в календаре.",
+        "en": "The ordinary ones wait for the end of the session or a pause and arrive afterwards, nothing is lost. Urgent ones pass. Telegram keeps one timer message, and at the end it offers to mark the task done. Minutes of the day and week show on the Focus card, sessions as the Focus layer of the calendar."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что задачи показывают на \"Главной\"?",
+        "en": "What do tasks show on the main screen?"
+      },
+      "a": {
+        "ru": "В герое - цели дня \"n из 5\" с отметкой, закреплением и кнопкой \"Разложить день\" (после принятия плана - \"План: блоков N, до HH:MM\"). Справа - \"Фокус\": таймер или старт на 25, 50, 90 минут. Задачу можно отметить сделанной прямо в ленте дня и в плитке \"Сегодня\", с \"Отменить\".",
+        "en": "The hero holds the goals of the day with ticks, pins and the button that lays the day out. Beside it is Focus: the running timer, or a start for 25, 50 or 90 minutes. A task can be ticked right in the day ribbon and in the Today tile, with Undo."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как поставить напоминание о задаче?",
+        "en": "How do I set a reminder about a task?"
+      },
+      "a": {
+        "ru": "Откройте задачу, в блоке \"Напоминания\" выберите время и нажмите \"Напомнить\", или скажите ассистенту: \"напомни про отчёт в пятницу в 10\". Уведомление ведёт к задаче. Когда задача выполнена или удалена, разовое напоминание закрывается само. Нужен модуль \"Напоминания\".",
+        "en": "Open the task, pick a time under Reminders and press \"Remind me\", or tell the assistant: \"remind me about the report on Friday at 10\". The notification leads to the task. Once the task is done or deleted, a one-off reminder closes itself. The Reminders module is needed."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что приходит в вечерней сводке по задачам?",
+        "en": "What does the evening brief say about tasks?"
+      },
+      "a": {
+        "ru": "Что осталось открытым на сегодня, сколько сделано и минуты фокуса. Если принят план дня, под сводкой кнопки \"Всё на завтра\", \"Разобрать по одной\", \"Снять срок\", а отдельный вечерний вопрос не приходит. Сводка выключена, пока вы не включите её в \"Настройки > Расписание > Автоматизации\".",
+        "en": "What is still open today, how much got done and the focus minutes. With an accepted day plan the brief carries the buttons \"All to tomorrow\", \"One by one\" and \"Drop the due day\", and no separate evening question comes. The brief is off until you turn it on in Settings > Schedule > Automations."
+      }
+    },
+    {
+      "q": {
+        "ru": "Переносится ли напоминание у повторяющейся задачи?",
+        "en": "Do reminders of a repeating task carry over?"
+      },
+      "a": {
+        "ru": "Да: при выполнении разовые напоминания копируются на следующий экземпляр, на столько же дней позже, на сколько позже его срок. Если вернуть задачу в работу и следующий экземпляр исчезнет, копии исчезнут вместе с ним.",
+        "en": "Yes: completing it copies the one-off reminders to the next instance, as many days later as that one is due. Reopening the task takes the next instance back together with the copies."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что за число рядом с \"Задачами\" в меню?",
+        "en": "What is the number beside Tasks in the menu?"
+      },
+      "a": {
+        "ru": "Сколько задач просрочено: не закрыты, а срок раньше сегодняшнего. У \"Сегодня\" в верхней части меню - сумма таких счётчиков всех модулей. Когда \"Задачи\" раскрыты, число стоит у их подраздела \"Сегодня\".",
+        "en": "How many tasks are overdue: open, with a due day before today. Today at the top of the menu shows the sum of these numbers of all modules. With Tasks open, the number stands beside its sub-section Today."
+      }
+    },
+    {
+      "q": {
+        "ru": "Где доска и фокус в меню?",
+        "en": "Where are the board and focus in the menu?"
+      },
+      "a": {
+        "ru": "Раскройте \"Задачи\" в боковом меню стрелкой у названия: там \"Сегодня\", \"Доска\" и \"Фокус\". В свёрнутом меню нажмите на значок модуля, на телефоне подразделы лежат в \"Ещё\". Их находит и поиск по Cmd+K.",
+        "en": "Open Tasks in the side menu with the caret beside its name: Today, Board and Focus are there. In the collapsed menu press the icon of the module, on a phone they are listed under More. The Cmd+K search finds them too."
+      }
+    },
+    {
+      "q": {
+        "ru": "Почему после новой задачи приходит вопрос?",
+        "en": "Why does a question follow a new task?"
+      },
+      "a": {
+        "ru": "Если у задачи нет срока, хаб один раз спросит, когда её сделать; если срок впереди, предложит напоминание. Задача уже сохранена, на вопрос можно не отвечать. \"Больше не предлагать\" выключает такой вопрос, всё остальное в \"Настройки > ИИ > Поведение\".",
+        "en": "If a task has no due day, the hub asks once when it is due; if the day is ahead, it offers a reminder. The task is saved already and the question may be ignored. \"Never offer this\" switches that question off, the rest is in \"Settings > AI > Behaviour\"."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как связать задачу с заметкой или другой записью?",
+        "en": "How do I link a task to a note or another record?"
+      },
+      "a": {
+        "ru": "Откройте задачу и в блоке \"Связанное\" нажмите \"Связать с...\". Связать можно с записью любого модуля, который это поддерживает.",
+        "en": "Open the task and press \"Link with...\" in the \"Linked\" block. Any record of a module that supports links can be picked."
+      }
+    },
+    {
+      "q": {
+        "ru": "Откуда взялась задача, которую я не создавал?",
+        "en": "Where did a task I never made come from?"
+      },
+      "a": {
+        "ru": "Её ведёт другой модуль для своей записи, например лабораторную из «Учёбы». Отметка и срок совпадают в обоих местах, а кнопка в карточке задачи открывает запись. Удалённая вами задача заново не создаётся",
+        "en": "Another module keeps it for a record of its own, such as a lab of Study. The tick and the due day match in both places, and a button on the task card opens the record. A task you delete is not made again"
+      }
+    },
+    {
+      "q": {
+        "ru": "Как поделиться списком задач?",
+        "en": "How do I share a task list?"
+      },
+      "a": {
+        "ru": "Откройте список, нажмите «Поделиться», выберите человека и что ему можно: только читать или ещё и менять. Он получит предложение и увидит список, только когда примет его. Тот, кому вы разрешили менять, добавляет, отмечает, правит и удаляет задачи только в этом списке; переименовать список, удалить его и поделиться дальше он не может, остальные ваши списки не видит. Задачи, которые он добавил, ваши, и в журнале у обоих записано, кто что сделал. Уровень можно поменять и доступ закрыть в любой момент: в окне «Поделиться» или в «Настройки → Общий доступ». Ассистент человека читает список, только если вы это включили (по умолчанию выключено), и любая его правка ждёт подтверждения.",
+        "en": "Open the list, press Share, choose a person and what they may do: only read, or read and edit. They get an offer and see the list only after accepting it. Someone who may edit adds, ticks, changes and deletes tasks in this list only; they cannot rename or delete the list or share it further, and they never see your other lists. The tasks they add are yours, and the log of both of you says who did what. You can change the level or close the access at any time, in the Share window or in Settings, Shared access. Their assistant reads the list only if you switched that on (off by default), and every change it proposes waits for confirmation."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что делать, если в общем списке нельзя ничего менять?",
+        "en": "What if I cannot change anything in a shared list?"
+      },
+      "a": {
+        "ru": "Значит, владелец открыл список только на чтение. Попросите его в «Поделиться» выбрать «Читать и менять». Если доступ закончился, список никто не удалял: владелец закрыл его или приостановил.",
+        "en": "The owner opened the list for reading only. Ask them to choose \"Read and edit\" in Share. If the access has ended, nobody deleted the list: the owner closed or paused it."
+      }
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+enum SessionMethod {
+  telegram
+  miniapp
+
+  @@map("session_method")
+}
+
+enum LoginChallengeStatus {
+  pending
+  confirmed
+  denied
+  consumed
+
+  @@map("login_challenge_status")
+}
+
+// Only the sha256 of the token is stored; the token itself lives in the browser cookie
+model Session {
+  id          String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId      String        @map("user_id") @db.Uuid
+  tokenHash   String        @unique @map("token_hash")
+  method      SessionMethod
+  ip          String?
+  userAgent   String?       @map("user_agent")
+  lastSeenAt  DateTime      @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  expiresAt   DateTime      @map("expires_at") @db.Timestamptz(3)
+  revokedAt   DateTime?     @map("revoked_at") @db.Timestamptz(3)
+  // a dangerous action is allowed until this moment after the owner entered a second-factor code (spec 11.1)
+  stepUpUntil DateTime?     @map("step_up_until") @db.Timestamptz(3)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  pushSubscriptions PushSubscription[]
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("session")
+}
+
+// A browser asks to sign in, the person opens its link in the bot and types its code there; the secret proves the browser is the asker
+model LoginChallenge {
+  id         String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  // empty until somebody opens the link of the request in the bot: only then it has an owner
+  userId     String?              @map("user_id") @db.Uuid
+  secretHash String               @map("secret_hash")
+  // what the bot is opened with, kept as a hash like the secret
+  linkHash   String               @unique @map("link_hash")
+  // shown by the browser only: typing it in the bot proves the person sees that page
+  code       String
+  // wrong codes typed so far
+  attempts   Int                  @default(0)
+  status     LoginChallengeStatus @default(pending)
+  ip         String?
+  userAgent  String?              @map("user_agent")
+  expiresAt  DateTime             @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("login_challenge")
+}
+
+// A way into the hub the administrator hands out; the code is shown once and kept as a hash
+model Invite {
+  id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  // the administrator who made it
+  userId    String    @map("user_id") @db.Uuid
+  // who it is meant for, in the words of the administrator
+  label     String    @default("")
+  // the first characters of the code, to tell invitations apart in the list
+  prefix    String
+  codeHash  String    @unique @map("code_hash")
+  maxUses   Int       @map("max_uses")
+  uses      Int       @default(0)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  // what the account made with it may do, copied from the profile when the invitation was made (ADR-0077)
+  rights      Json?
+  // the name of that profile as it was then; null: the least a new account gets
+  profileName String? @map("profile_name")
+
+  user     User   @relation("InviteAuthor", fields: [userId], references: [id])
+  accounts User[] @relation("InviteUse")
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("invite")
+}
+
+// What the administrator lets an account do; no row reads as the least a new account gets (ADR-0077)
+model AccountRights {
+  userId    String   @id @map("user_id") @db.Uuid
+  rights    Json
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("account_rights")
+}
+
+// A named set of rights an invitation can be made with
+model RightsProfile {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  // the administrator who made it
+  userId    String   @map("user_id") @db.Uuid
+  name      String
+  rights    Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("rights_profile")
+}
+
+// One-time codes for when the authenticator is lost; kept as hashes, spent once
+model RecoveryCode {
+  id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  codeHash  String    @map("code_hash")
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("recovery_code")
+}

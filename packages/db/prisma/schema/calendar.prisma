@@ -1,0 +1,102 @@
+enum CalendarExceptionKind {
+  // an occurrence of a repeating event that does not happen (EXDATE)
+  cancelled
+  // an occurrence that was moved or changed on its own
+  modified
+
+  @@map("calendar_exception_kind")
+}
+
+// One of the owner's calendars ("Personal", "Work"); events belong to exactly one (ADR-0019)
+model Calendar {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String
+  // a token of the theme ("amber", "sky", ...), never a raw colour
+  color     String   @default("amber")
+  // new events land here when none is named; exactly one calendar per owner has it
+  isDefault Boolean  @default(false) @map("is_default")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user   User            @relation(fields: [userId], references: [id])
+  events CalendarEvent[]
+
+  @@index([userId, createdAt])
+  @@map("calendar")
+}
+
+// The wall clock in `timeZone` is the truth and repeats count on it; `startsAt`/`endsAt` serve range queries
+model CalendarEvent {
+  id           String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  calendarId   String    @map("calendar_id") @db.Uuid
+  title        String
+  notes        String    @default("")
+  location     String    @default("")
+  // all-day events start at 00:00 of their first day and end at 00:00 after their last (exclusive)
+  allDay       Boolean   @default(false) @map("all_day")
+  startLocal   String    @map("start_local")
+  endLocal     String    @map("end_local")
+  timeZone     String    @map("time_zone")
+  startsAt     DateTime  @map("starts_at") @db.Timestamptz(3)
+  endsAt       DateTime  @map("ends_at") @db.Timestamptz(3)
+  // RRULE (module-sdk 3.1) counted from `startLocal`
+  rrule        String?
+  // when the last occurrence ends; null while the repeat never ends
+  seriesEndsAt DateTime? @map("series_ends_at") @db.Timestamptz(3)
+  // free events do not block time in `calendar_find_free`
+  busy         Boolean   @default(true)
+  // minutes before the start, from 00:00 for all-day events, so a negative one is "that morning"
+  reminders    Int[]     @default([])
+  // the entity this event is about, opaque to the calendar: { type: "tasks.task", id: "..." }
+  ref          Json?
+  // `mod:<slug>` when a module created the event (`ctx.calendar.createEvent`); null for the owner's own
+  source       String?
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user       User                     @relation(fields: [userId], references: [id])
+  calendar   Calendar                 @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+  exceptions CalendarEventException[]
+
+  @@index([userId, startsAt])
+  @@index([calendarId])
+  @@map("calendar_event")
+}
+
+// One occurrence of a repeating event that was cancelled or changed; `originalLocal` is where the rule put it
+model CalendarEventException {
+  id            String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId        String                @map("user_id") @db.Uuid
+  eventId       String                @map("event_id") @db.Uuid
+  originalLocal String                @map("original_local")
+  kind          CalendarExceptionKind
+  // for `modified`: what differs, null keeps the series value; the new time is a wall clock in the event's zone
+  title         String?
+  notes         String?
+  location      String?
+  startLocal    String?               @map("start_local")
+  endLocal      String?               @map("end_local")
+  startsAt      DateTime?             @map("starts_at") @db.Timestamptz(3)
+  endsAt        DateTime?             @map("ends_at") @db.Timestamptz(3)
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user  User          @relation(fields: [userId], references: [id])
+  event CalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, originalLocal])
+  @@map("calendar_event_exception")
+}
+
+// How the owner wants the calendar to look (spec 3.5); one row, the shape is checked by the api
+model CalendarSetting {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  data      Json
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("calendar_setting")
+}

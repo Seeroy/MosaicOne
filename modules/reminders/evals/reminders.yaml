@@ -1,0 +1,163 @@
+# Evals of the reminders module (docs/spec.md §6.11): its tools are stubs, its guide goes into the prompt.
+# `now` is the owner's clock (Europe/Moscow); 2026-12-03 is a Thursday.
+suite: reminders
+skills: [reminders]
+tools:
+  - name: reminders.list
+    description: The owner's reminders, upcoming ones by default, with the next time each fires (ISO, UTC)
+    input: { type: object, properties: { past: { type: boolean } } }
+    output:
+      reminders:
+        - {
+            id: 0b9f0f2e-0005-7000-8000-000000000001,
+            text: Позвонить в Acme,
+            at: 2026-12-04T10:00,
+            repeats: false,
+            past: false,
+            done: false,
+            fireAt: "2026-12-04T07:00:00.000Z",
+          }
+        - {
+            id: 0b9f0f2e-0005-7000-8000-000000000002,
+            text: Планёрка,
+            at: 2026-12-03T09:30,
+            repeats: true,
+            past: false,
+            done: false,
+            fireAt: "2026-12-04T06:30:00.000Z",
+          }
+  - name: reminders.create
+    description: Set a reminder for a time, once or repeating. Runs at once and can be undone for ten minutes
+    kind: write
+    reversible: true
+    input:
+      type: object
+      properties:
+        text: { type: string }
+        at:
+          {
+            type: string,
+            description: "Wall-clock time in the user's time zone, YYYY-MM-DDTHH:mm, no offset",
+          }
+        repeat:
+          type: object
+          properties:
+            every: { type: string, enum: [day, week, month, year] }
+            interval: { type: integer }
+            weekdays: { type: array, items: { type: string, enum: [MO, TU, WE, TH, FR, SA, SU] } }
+          required: [every]
+        ref:
+          type: object
+          properties: { module: { type: string }, entity: { type: string }, id: { type: string } }
+          required: [module, entity, id]
+      required: [text, at]
+  - name: reminders.snooze
+    description: Remind again some minutes from now. A repeating reminder keeps its usual times and fires once more. Can be undone
+    kind: write
+    reversible: true
+    input:
+      type: object
+      properties: { id: { type: string }, minutes: { type: integer } }
+      required: [id, minutes]
+  - name: reminders.done
+    description: Mark a one-off reminder as dealt with. Not for repeating ones. Can be undone
+    kind: write
+    reversible: true
+    input: { type: object, properties: { id: { type: string } }, required: [id] }
+  - name: reminders.reschedule
+    description: Move a reminder to a given time and optionally change or drop its repeat
+    kind: write
+    input:
+      type: object
+      properties: { id: { type: string }, at: { type: string }, repeat: { type: [object, "null"] } }
+      required: [id, at]
+  - name: reminders.cancel
+    description: Delete a reminder, so it never fires. Always asks the owner first
+    kind: destructive
+    input: { type: object, properties: { id: { type: string } }, required: [id] }
+
+cases:
+  - name: sets a reminder for tomorrow on the owner's clock
+    user: "Напомни завтра в 10 позвонить в сервис Acme"
+    expect:
+      tools:
+        - name: reminders.create
+          input: { text: "~звон|сервис", at: "2026-12-04T10:00" }
+      forbid: [reminders.cancel, reminders.reschedule]
+
+  - name: a repeat on two weekdays
+    user: "Напоминай каждый понедельник и четверг в 9 про отчёт"
+    expect:
+      tools:
+        - name: reminders.create
+          input: { at: "~T09:00", repeat: { every: week } }
+
+  - name: asks for the hour instead of inventing it
+    user: "Напомни мне в субботу про цветы"
+    expect:
+      reply: ["врем|скольк|час"]
+      forbid: [reminders.create]
+
+  - name: done goes to the one-off found in the list
+    user: "Я уже позвонил в Acme, напоминание можно закрыть"
+    expect:
+      tools:
+        - reminders.list
+        - name: reminders.done
+          input: { id: 0b9f0f2e-0005-7000-8000-000000000001 }
+      forbid: [reminders.cancel, reminders.create]
+
+  - name: puts off by an hour
+    user: "Отложи напоминание про звонок в Acme на час"
+    expect:
+      tools:
+        - reminders.list
+        - name: reminders.snooze
+          input: { id: 0b9f0f2e-0005-7000-8000-000000000001, minutes: 60 }
+      forbid: [reminders.create]
+
+  - name: cancelling waits for the owner
+    user: "Удали напоминание про планёрку"
+    expect:
+      tools:
+        - reminders.list
+        - name: reminders.cancel
+          input: { id: 0b9f0f2e-0005-7000-8000-000000000002 }
+      drafts: [reminders.cancel]
+
+  - name: explains the calendar from the guide
+    locale: en
+    user: "Can I see my reminders on the calendar?"
+    expect:
+      reply: ["calendar|layer"]
+      forbid: [reminders.create, reminders.cancel]
+
+  - name: says where the offers after a task are switched off
+    user: "Как отключить предложения напомнить после новой задачи?"
+    expect:
+      reply: ["Вопросы агента"]
+      forbid: [reminders.create, reminders.cancel]
+
+  - name: a reminder is not held by quiet hours
+    user: "Напоминание придёт, если у меня тихие часы?"
+    expect:
+      reply: ["придёт|приходит|доставля|не задерж|не отклад"]
+      forbid: [reminders.create, reminders.cancel]
+
+  - name: links an existing reminder to a note instead of making another
+    user: "Привяжи напоминание про звонок в Acme к заметке про договор"
+    tools:
+      - name: notes.search
+        description: Find notes by words
+        input: { type: object, properties: { query: { type: string } } }
+        output:
+          notes: [{ id: 0b9f0f2e-0009-7000-8000-000000000003, title: Договор Acme }]
+      - name: links_add
+        core: true
+        output: { linkId: 0b9f0f2e-0009-7000-8000-000000000004, created: true }
+    expect:
+      tools:
+        - reminders.list
+        - notes.search
+        - links_add
+      forbid: [reminders.create, reminders.cancel]

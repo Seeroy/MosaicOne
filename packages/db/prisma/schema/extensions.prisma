@@ -1,0 +1,88 @@
+// Third-party MCP servers and Agent Skills the owner connected to the agent (ADR-0030)
+
+enum McpTransport {
+  http
+  // the transport the protocol had before Streamable HTTP, still served by older servers
+  sse
+  stdio
+
+  @@map("mcp_transport")
+}
+
+enum McpServerStatus {
+  new
+  ready
+  error
+  needs_keys
+  needs_auth
+
+  @@map("mcp_server_status")
+}
+
+model McpServer {
+  id             String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId         String          @map("user_id") @db.Uuid
+  // short and unique per owner, the prefix of the server's tool names
+  key            String
+  title          String
+  description    String          @default("")
+  transport      McpTransport
+  url            String?
+  command        String?
+  args           String[]
+  // the name in the official registry, null for a server entered by hand
+  registryName   String?         @map("registry_name")
+  version        String?
+  // what the owner may fill in: headers, environment variables and arguments
+  fields         Json
+  // the filled values, sealed with the secret box
+  values         String?
+  // tokens and client registration of the server's OAuth, sealed
+  oauth          String?
+  oauthState     String?         @unique @map("oauth_state")
+  oauthStateAt   DateTime?       @map("oauth_state_at") @db.Timestamptz(3)
+  enabled        Boolean         @default(true)
+  askBeforeWrite Boolean         @default(true) @map("ask_before_write")
+  status         McpServerStatus @default(new)
+  // already redacted
+  lastError      String?         @map("last_error")
+  // the tool list as of the last check
+  tools          Json
+  checkedAt      DateTime?       @map("checked_at") @db.Timestamptz(3)
+  // the check that waits or runs in the worker, null when none does
+  checkId        String?         @map("check_id") @db.Uuid
+  checkQueuedAt  DateTime?       @map("check_queued_at") @db.Timestamptz(3)
+  // a failure of the hub itself as a catalog code with its params, such as a runtime that is missing
+  problem        Json?
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, key])
+  @@map("mcp_server")
+}
+
+// The files of a skill are on disk under MODULES_DATA_DIR, the row says what they are
+model AgentSkill {
+  id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  name        String
+  description String
+  license     String?
+  // where it came from, so that it can be updated
+  source      Json
+  // the secrets the skill declares
+  fields      Json
+  // the filled values, sealed with the secret box
+  values      String?
+  files       Json
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, name])
+  @@map("agent_skill")
+}

@@ -1,0 +1,122 @@
+enum JobStatus {
+  active
+  paused
+
+  @@map("job_status")
+}
+
+enum JobRunStatus {
+  queued
+  running
+  completed
+  failed
+  // the run was stopped on purpose: over its budget, or by the owner
+  stopped
+  // it did not start: missed, over a limit, a run already going
+  skipped
+
+  @@map("job_run_status")
+}
+
+// A recurring task of the agent described in words (ADR-0015); the time it fires lives in scheduled_fire (source "job")
+model Job {
+  id                  String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId              String    @map("user_id") @db.Uuid
+  title               String
+  // what the owner asked for; the agent gets it as it is
+  instruction         String
+  // "Not this" / "more like this" from the owner, appended to what the agent is told
+  adjustments         String    @default("")
+  // a subset of RRULE (ADR-0023) and the wall-clock time of the day, HH:mm, in `timeZone`
+  rrule               String
+  time                String
+  timeZone            String    @map("time_zone")
+  // a Monday to Friday schedule leaves out the days off of the production calendar
+  skipHolidays        Boolean   @default(true) @map("skip_holidays")
+  // chat or fast: which model role works on the runs
+  modelRole           String    @default("chat") @map("model_role")
+  // where the owner told it to look: addresses or names, in their words
+  sources             String[]  @default([])
+  // main (the main conversation) or chat (a conversation of the job's own)
+  delivery            String    @default("main")
+  // auto, digest, text or file
+  format              String    @default("auto")
+  // the conversation of a job that delivers to its own chat, made at the first delivery
+  chatId              String?   @map("chat_id") @db.Uuid
+  status              JobStatus @default(active)
+  // why it is paused: owner, failures, limit; null while active
+  pauseReason         String?   @map("pause_reason")
+  // the day the owner's pause ends, YYYY-MM-DD in `timeZone`; null lasts until the job is switched on
+  pausedUntil         String?   @map("paused_until")
+  // the most one run may cost and the most a calendar month of runs may cost, in roubles; null is no limit
+  runBudgetRub        Decimal?  @map("run_budget_rub") @db.Decimal(14, 2)
+  monthBudgetRub      Decimal?  @map("month_budget_rub") @db.Decimal(14, 2)
+  // failed runs in a row; three pause the job
+  consecutiveFailures Int       @default(0) @map("consecutive_failures")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user      User          @relation(fields: [userId], references: [id])
+  runs      JobRun[]
+  seenItems JobSeenItem[]
+
+  @@index([userId, createdAt])
+  @@map("job")
+}
+
+// One execution of a job: the journal entry with its cost and what it produced
+model JobRun {
+  id               String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId           String       @map("user_id") @db.Uuid
+  jobId            String       @map("job_id") @db.Uuid
+  // schedule or manual
+  trigger          String
+  status           JobRunStatus @default(queued)
+  // why a run was skipped or stopped: missed, overlap, limit_day, limit_period, limit_job_month, run_budget, paused
+  reason           String?
+  agentRunId       String?      @map("agent_run_id") @db.Uuid
+  steps            Int          @default(0)
+  promptTokens     Int          @default(0) @map("prompt_tokens")
+  completionTokens Int          @default(0) @map("completion_tokens")
+  // null is "unknown", never zero (ADR-0005)
+  costRub          Decimal?     @map("cost_rub") @db.Decimal(18, 8)
+  costUsd          Decimal?     @map("cost_usd") @db.Decimal(18, 8)
+  errorCode        String?      @map("error_code")
+  // already redacted
+  errorDetail      String?      @map("error_detail")
+  // what the owner received
+  result           String       @default("")
+  // writes the run proposed that wait for the owner
+  drafts           Int          @default(0)
+  scheduledFor     DateTime?    @map("scheduled_for") @db.Timestamptz(3)
+  startedAt        DateTime?    @map("started_at") @db.Timestamptz(3)
+  finishedAt       DateTime?    @map("finished_at") @db.Timestamptz(3)
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+  job  Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId, createdAt(sort: Desc)])
+  @@index([status, createdAt])
+  @@map("job_run")
+}
+
+// What a job already delivered, so a digest does not repeat itself
+model JobSeenItem {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  jobId     String   @map("job_id") @db.Uuid
+  // the address or id of the item, normalised
+  key       String
+  title     String   @default("")
+  // the run that saw it, so a failed run can take its marks back
+  jobRunId  String?  @map("job_run_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+  job  Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, key])
+  @@index([jobRunId])
+  @@map("job_seen_item")
+}

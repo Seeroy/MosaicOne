@@ -1,0 +1,30 @@
+// Rows are written in the same transaction as the change, the worker relay moves them into queues
+
+enum ActorType {
+  user
+  token
+  system
+
+  @@map("actor_type")
+}
+
+model OutboxEvent {
+  id          String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  type        String
+  version     Int
+  // "core" or "mod:<slug>"
+  source      String
+  actorType   ActorType @map("actor_type")
+  actorId     String?   @map("actor_id") @db.Uuid
+  payload     Json
+  occurredAt  DateTime  @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  publishedAt DateTime? @map("published_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  // the relay scans unpublished rows in id order
+  @@index([publishedAt, id])
+  @@index([userId, id])
+  @@map("outbox_event")
+}

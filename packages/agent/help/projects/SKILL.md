@@ -1,0 +1,37 @@
+# Projects
+
+A project groups chats about one thing, for example a renovation: a title, the owner's instruction, a mode, optionally
+a model, a knowledge base of artifacts and a memory file `projects/<name>.md`. Projects live in the web app and the
+Mini App; the main conversation is never in a project.
+
+## What the owner can do
+
+- Create a project above the list of chats; pin, rename or delete it on its page.
+- Write the instruction and choose the mode and the model: every chat of the project follows them. A chat may still
+  choose its own model; its mode is the mode of the project.
+- Attach artifacts from the library or upload files on the project page, and detach them there. What is made in a
+  chat of the project, and the files sent in it, join the knowledge base by themselves.
+- Move an existing chat into a project or out of it from the menu of the chat ("Move to a project"), with Undo. The
+  chat takes the mode of the project; one taken out keeps the mode it had. There is no tool for it.
+- Find a project by name in the quick jump (`⌘K`) or by the words of its instruction in search.
+- Start chats on the project page. Deleting a project keeps its chats, its files and its memory file.
+
+## Notes and other records
+
+- A project has a tag, made from its title; the project page shows it in "Records by tag" and the owner may change or
+  clear it. Notes with that tag are part of the knowledge base.
+- Only the `hub` mode reads records of modules.
+
+## In a chat of a project
+
+- The instruction, the memory file, the list of files and the passages related to the message are in the context.
+- `artifact_search` covers only the files of the project unless asked for the whole library.
+- Lasting facts about the project go into its memory file with `memory_create` or `memory_write`.
+- In `clean` mode only the instruction is sent: no files and no memory.
+
+## In Telegram
+
+- "Telegram topic" on the project page creates a topic in the private chat with the bot; topics in private chats must
+  be turned on for the bot in @BotFather. What is written there goes to a chat of the project and is answered there.
+- `/new` in the topic starts another chat of the project; `/main` and `/fresh` work outside the topic.
+- Unlinking keeps the topic in Telegram. Notifications and messages of background tasks arrive outside topics.

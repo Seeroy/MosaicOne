@@ -1,0 +1,74 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "promise"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "typescript/ban-ts-comment": [
+      "error",
+      {
+        "ts-expect-error": "allow-with-description"
+      }
+    ],
+    "typescript/consistent-type-imports": "off",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
+    "import/no-cycle": "error",
+    "import/no-unassigned-import": [
+      "warn",
+      {
+        "allow": ["reflect-metadata", "**/*.css"]
+      }
+    ],
+    "no-console": [
+      "warn",
+      {
+        "allow": ["error", "warn"]
+      }
+    ],
+    "no-underscore-dangle": [
+      "warn",
+      {
+        "allow": ["_zod", "_count", "_all", "_sum", "_avg", "_min", "_max"]
+      }
+    ],
+    "typescript/no-extraneous-class": [
+      "warn",
+      {
+        "allowWithDecorator": true,
+        "allowStaticOnly": false
+      }
+    ]
+  },
+  "ignorePatterns": [
+    "**/.next/**",
+    "**/generated/**",
+    "**/migrations/**",
+    "**/next-env.d.ts",
+    "docs/design/**"
+  ],
+  "env": {
+    "builtin": true
+  },
+  "overrides": [
+    {
+      // glue over untyped JSON Schema, Nest metadata and ioredis replies: each assertion follows a runtime check or has no typed alternative
+      "files": [
+        "packages/core/src/contract/**",
+        "packages/core/src/errors/error-catalog.ts",
+        "packages/core/src/redis/rate-limiter.ts",
+        "packages/core/src/events/event-routes.ts"
+      ],
+      "rules": { "typescript/consistent-type-assertions": "off" }
+    },
+    {
+      "files": ["**/scripts/**", "**/e2e/**", "packages/module-pack/src/cli.ts"],
+      "rules": {
+        "no-console": "off"
+      }
+    }
+  ]
+}

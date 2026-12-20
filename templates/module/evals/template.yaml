@@ -1,0 +1,49 @@
+# Evals of the package template: its tools are stubs, its guide goes into the prompt
+suite: template
+skills: [template]
+tools:
+  - name: template.list
+    description: The owner's list of things, newest first
+    input: { type: object, properties: {} }
+    output:
+      items:
+        - { id: 0b9f0f2e-0007-7000-8000-000000000001, title: Позвонить в Acme }
+  - name: template.add
+    description: Add a thing to the list. Runs at once and can be undone for ten minutes
+    kind: write
+    reversible: true
+    input: { type: object, properties: { title: { type: string } }, required: [title] }
+    output: { id: 0b9f0f2e-0007-7000-8000-000000000002, title: Купить бумагу }
+  - name: template.remove
+    description: Delete a thing from the list. Runs at once and can be undone for ten minutes
+    kind: write
+    reversible: true
+    input: { type: object, properties: { id: { type: string } }, required: [id] }
+    output: { removed: true }
+  - name: template.step
+    description: Ask the owner's fast model for a first step towards a thing of the list
+    input: { type: object, properties: { id: { type: string } }, required: [id] }
+    output: { step: Найти номер Acme }
+cases:
+  - name: asks the module for a first step
+    user: "С чего начать дело про звонок в Acme из моего списка?"
+    expect:
+      tools:
+        - name: template.step
+          input: { id: 0b9f0f2e-0007-7000-8000-000000000001 }
+      forbid: [template.remove, template.add]
+  - name: adds a line to the list
+    user: 'Запиши в список "купить бумагу"'
+    expect:
+      tools:
+        - name: template.add
+          input: { title: "~бумаг" }
+      forbid: [template.remove]
+  - name: removes a line at once
+    user: "Удали из списка дело про звонок в Acme"
+    expect:
+      tools:
+        - name: template.list
+        - name: template.remove
+          input: { id: 0b9f0f2e-0007-7000-8000-000000000001 }
+      forbid: [template.add]

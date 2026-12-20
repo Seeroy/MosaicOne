@@ -1,0 +1,20 @@
+{
+  "name": "@mosaic/i18n",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./messages/*": "./messages/*"
+  },
+  "scripts": {
+    "check": "bun scripts/check-messages.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun scripts/check-messages.ts && bun test src"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@mosaic/config": "workspace:*"
+  }
+}

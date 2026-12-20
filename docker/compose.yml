@@ -1,0 +1,291 @@
+# The whole hub on one machine (docs/adr/0007-deploy-docker-compose.md)
+#   cp .env.example .env    fill it in, or `bun run setup --docker` from the repository root
+#   docker compose up -d    from this folder; the hub answers on http://127.0.0.1:${WEB_PORT}
+# Secrets live in docker/.env only, this file is in git
+name: mosaic
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+# The name of the machine the containers run on, so that a local Ollama can be reached from Linux too (ADR-0058)
+x-host-gateway: &host-gateway
+  - "host.docker.internal:host-gateway"
+
+# No capability, no way to gain a privilege; a service adds back only what its image provably needs
+x-hardened: &hardened
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+# DATABASE_URL points at the service, not at localhost
+x-database-url: &database-url postgresql://mosaic:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in docker/.env}@postgres:5432/mosaic
+
+# What api and worker share
+x-server-env: &server-env
+  NODE_ENV: production
+  DATABASE_URL: *database-url
+  # the password is hex, so it needs no escaping inside the address
+  REDIS_URL: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD in docker/.env, `bun run setup --docker` adds it}@redis:6379
+  PUBLIC_URL: ${PUBLIC_URL:-http://localhost:${WEB_PORT:-3000}}
+  # proxies between the internet and the api: 1 for one reverse proxy, whether it sends /api to the api or through web
+  TRUSTED_PROXIES: ${TRUSTED_PROXIES:-1}
+  SECRETS_ENCRYPTION_KEY: ${SECRETS_ENCRYPTION_KEY:?set SECRETS_ENCRYPTION_KEY in docker/.env}
+  SECRETS_ENCRYPTION_KEY_PREVIOUS: ${SECRETS_ENCRYPTION_KEY_PREVIOUS:-}
+  TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+  TELEGRAM_MODE: ${TELEGRAM_MODE:-polling}
+  MODULES_DATA_DIR: /data/modules
+  # the bundled RustFS unless docker/.env names another S3 (ADR-0053)
+  S3_ENDPOINT: ${S3_ENDPOINT:-http://s3:9000}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:-mosaic}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:-${RUSTFS_SECRET_KEY:?set RUSTFS_SECRET_KEY in docker/.env, `bun run setup --docker` adds it}}
+  S3_BUCKET: ${S3_BUCKET:-mosaic-artifacts}
+  S3_REGION: ${S3_REGION:-}
+  ARTIFACT_QUOTA_GB: ${ARTIFACT_QUOTA_GB:-10}
+  # empty: the author's catalog of modules; off hides it (ADR-0085)
+  MODULE_CATALOG_URL: ${MODULE_CATALOG_URL:-}
+  UPDATE_CHECKS: ${UPDATE_CHECKS:-}
+  MOSAIC_INSTALL: docker
+  MOSAIC_TELEMETRY: ${MOSAIC_TELEMETRY:-}
+  # empty: the worker sends to the author's collector (spec 11.8)
+  MOSAIC_TELEMETRY_URL: ${MOSAIC_TELEMETRY_URL:-}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    restart: unless-stopped
+    <<: *hardened
+    # the entrypoint starts as root, fixes the data folder and drops to the postgres user
+    cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE, FOWNER]
+    mem_limit: ${POSTGRES_MEM_LIMIT:-2g}
+    pids_limit: ${POSTGRES_PIDS_LIMIT:-512}
+    networks: [backend]
+    environment:
+      POSTGRES_USER: mosaic
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in docker/.env}
+      POSTGRES_DB: mosaic
+    volumes:
+      # pg18 keeps its data in a versioned folder under this path
+      - postgres:/var/lib/postgresql
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/10-extensions.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mosaic -d mosaic"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    environment:
+      # never empty: Redis would accept anyone from the compose network
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in docker/.env, `bun run setup --docker` adds it}
+    <<: *hardened
+    # the entrypoint drops to the redis user only when the command starts with redis-server, so no `sh -c`
+    cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE, FOWNER]
+    mem_limit: ${REDIS_MEM_LIMIT:-1g}
+    pids_limit: ${REDIS_PIDS_LIMIT:-128}
+    networks: [backend]
+    # queues and the outbox relay must survive a restart and are never evicted: at the ceiling Redis refuses
+    # writes, which is loud, instead of dropping jobs; no port is published, only this network reaches Redis
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${REDIS_PASSWORD:?set REDIS_PASSWORD in docker/.env, `bun run setup --docker` adds it}
+      - --maxmemory
+      - ${REDIS_MAXMEMORY:-512mb}
+      - --maxmemory-policy
+      - noeviction
+    volumes:
+      - redis:/data
+    healthcheck:
+      # REDISCLI_AUTH keeps the password out of the arguments and silences the warning
+      test: ["CMD-SHELL", 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  # Metasearch for web_search, reachable only inside this network (ADR-0014)
+  searxng:
+    # the build the hub was tested with; the digest is what pins it
+    image: searxng/searxng:2026.12.3-44427d4a8@sha256:86536739a79dcc0dfd2d5be129b241333ed0a3134cf393959957ab4f3b3c065d
+    restart: unless-stopped
+    <<: *hardened
+    mem_limit: ${SEARXNG_MEM_LIMIT:-512m}
+    pids_limit: ${SEARXNG_PIDS_LIMIT:-512}
+    # it has to reach the search engines, and nothing else of the hub reaches it but the worker
+    networks: [search]
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?set SEARXNG_SECRET in docker/.env}
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    logging: *logging
+
+  # The bundled S3 for the artifact library, reachable only inside this network; BUNDLED_S3=0 leaves it out
+  s3:
+    image: rustfs/rustfs:1.0.7
+    restart: unless-stopped
+    <<: *hardened
+    mem_limit: ${S3_MEM_LIMIT:-1g}
+    pids_limit: ${S3_PIDS_LIMIT:-512}
+    networks: [backend]
+    deploy:
+      replicas: ${BUNDLED_S3:-1}
+    environment:
+      RUSTFS_ACCESS_KEY: mosaic
+      # never empty: RustFS would fall back to its public default password
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?set RUSTFS_SECRET_KEY in docker/.env, `bun run setup --docker` adds it}
+    volumes:
+      - s3:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  # One-shot: core migrations, then api and worker start; module schemas are migrated by the hub itself
+  migrate:
+    image: ghcr.io/seeroy/mosaicone-api:${MOSAIC_VERSION:-latest}
+    # the api image; the build section only lets a local build skip pulling it
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: api
+    working_dir: /app/packages/db
+    command: ["bun", "x", "prisma", "migrate", "deploy"]
+    # the database address and nothing else: no key, no token, no password of anything but Postgres
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: *database-url
+    <<: *hardened
+    mem_limit: ${MIGRATE_MEM_LIMIT:-512m}
+    pids_limit: ${MIGRATE_PIDS_LIMIT:-256}
+    networks: [backend]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    logging: *logging
+
+  api:
+    image: ghcr.io/seeroy/mosaicone-api:${MOSAIC_VERSION:-latest}
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: api
+    restart: unless-stopped
+    stop_grace_period: 30s
+    extra_hosts: *host-gateway
+    <<: *hardened
+    mem_limit: ${API_MEM_LIMIT:-2g}
+    pids_limit: ${API_PIDS_LIMIT:-1024}
+    # web reaches it on the front, the stores on the back; AI providers and Telegram through the front
+    networks: [frontend, backend]
+    environment:
+      <<: *server-env
+      OWNER_TELEGRAM_ID: ${OWNER_TELEGRAM_ID:?set OWNER_TELEGRAM_ID in docker/.env}
+    volumes:
+      - data:/data
+    # published for a reverse proxy on the host that sends /api here directly; the web service proxies it too
+    ports:
+      - "127.0.0.1:${API_PORT:-4000}:4000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      s3:
+        condition: service_healthy
+        # an external S3 runs without the bundled one
+        required: false
+      redis:
+        condition: service_healthy
+    logging: *logging
+
+  worker:
+    image: ghcr.io/seeroy/mosaicone-worker:${MOSAIC_VERSION:-latest}
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: worker
+    restart: unless-stopped
+    stop_grace_period: 30s
+    extra_hosts: *host-gateway
+    <<: *hardened
+    mem_limit: ${WORKER_MEM_LIMIT:-4g}
+    pids_limit: ${WORKER_PIDS_LIMIT:-2048}
+    # the stores on the back, the metasearch and the outside world on the search network
+    networks: [backend, search]
+    environment:
+      <<: *server-env
+      SEARXNG_URL: http://searxng:8080
+    # the same volume as the api: the api reaches the module hosts the worker starts through sockets in it
+    volumes:
+      - data:/data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      s3:
+        condition: service_healthy
+        # an external S3 runs without the bundled one
+        required: false
+      redis:
+        condition: service_healthy
+    logging: *logging
+
+  web:
+    image: ghcr.io/seeroy/mosaicone-web:${MOSAIC_VERSION:-latest}
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: web
+      args:
+        # baked into the rewrites of /api; the service has to stay named `api`
+        API_ORIGIN: http://api:4000
+        VERSION: ${MOSAIC_VERSION:-local}
+    restart: unless-stopped
+    <<: *hardened
+    # Next writes its image cache and the temporary files here and nowhere else
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/apps/web/.next/cache
+    mem_limit: ${WEB_MEM_LIMIT:-1g}
+    pids_limit: ${WEB_PIDS_LIMIT:-256}
+    # it reaches the api and nothing behind it
+    networks: [frontend]
+    environment:
+      API_ORIGIN: http://api:4000
+    # 127.0.0.1 by default: docker bypasses the host firewall, a reverse proxy publishes the hub
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    logging: *logging
+
+networks:
+  # web and api; the api is also published on the host
+  frontend:
+  # the stores: no route out of it and none into it from web or searxng
+  backend:
+    internal: true
+  # the worker and the metasearch, which has to reach the search engines
+  search:
+
+volumes:
+  postgres:
+  redis:
+  # unpacked module packages, skills, drafts and host sockets: code that runs from disk
+  data:
+  # the artifact library in the bundled RustFS
+  s3:

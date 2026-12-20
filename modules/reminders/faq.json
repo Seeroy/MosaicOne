@@ -1,0 +1,134 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Куда приходят напоминания?",
+        "en": "Where do reminders arrive?"
+      },
+      "a": {
+        "ru": "В Telegram от бота и в приложение (колокольчик). Если бот выключен, они остаются только в приложении.",
+        "en": "In Telegram from the bot and in the app (the bell). If the bot is off, they stay in the app only."
+      }
+    },
+    {
+      "q": {
+        "ru": "Придёт ли напоминание в тихие часы или во время фокуса?",
+        "en": "Does a reminder arrive during quiet hours or focus?"
+      },
+      "a": {
+        "ru": "Да, в своё время: вы назвали его сами. Тихие часы и фокус откладывают сводки, задания и подборки, но не напоминания. Если Telegram не принял напоминание, оно придёт Web Push в подписанный браузер.",
+        "en": "Yes, at its time: you named it yourself. Quiet hours and focus put off briefs, jobs and digests, not reminders. If Telegram does not take it, it comes as Web Push to a subscribed browser."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что будет, если хаб был выключен в нужное время?",
+        "en": "What if the hub was off at the time?"
+      },
+      "a": {
+        "ru": "При запуске напоминание придёт с пометкой \"опоздало на N мин\". Если прошло больше 12 часов, придёт одна сводка пропущенного.",
+        "en": "It arrives on start with a note \"late by N min\". Past 12 hours you get one summary of what was missed."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как настроить повторение?",
+        "en": "How do I set a repeat?"
+      },
+      "a": {
+        "ru": "Выберите \"Каждый день\", \"неделю\", \"месяц\" или \"год\" в окне напоминания, либо скажите ассистенту: \"каждый понедельник и четверг в 9\".",
+        "en": "Pick every day, week, month or year in the window of the reminder, or tell the assistant: \"every Monday and Thursday at 9\"."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно ли напомнить про задачу или заметку?",
+        "en": "Can a reminder be about a task or a note?"
+      },
+      "a": {
+        "ru": "Да: у напоминания может быть ссылка на вещь из модуля. В уведомлении, в календаре и в самом напоминании тогда есть переход к ней, если её модуль включён и показывает такие вещи.",
+        "en": "Yes: a reminder can point at a thing of a module. The notification, the calendar and the reminder itself then lead to it, when that module is on and has a screen for it."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что делает \"Отложить\" у повторяющегося напоминания?",
+        "en": "What does putting off a repeating reminder do?"
+      },
+      "a": {
+        "ru": "Напомнит ещё один раз позже. Расписание повторов не сдвигается; чтобы изменить его, перенесите напоминание.",
+        "en": "It reminds once more later. The times of the series stay; reschedule the reminder to change them."
+      }
+    },
+    {
+      "q": {
+        "ru": "Видны ли напоминания в календаре?",
+        "en": "Do reminders show on the calendar?"
+      },
+      "a": {
+        "ru": "Да, слоем \"Напоминания\", его можно выключить в настройках вида. Разовое напоминание можно перетащить на другое время, повторы и сделанные не двигаются.",
+        "en": "Yes, as the layer \"Напоминания\", which the view settings can switch off. A one-off can be dragged to another time; repeats and done ones stay put."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как вынести напоминания в другой календарь?",
+        "en": "How do I take reminders to another calendar?"
+      },
+      "a": {
+        "ru": "В экспорте всех данных (настройки, раздел с экспортом) у модуля есть файл calendar.ics: разовые и повторяющиеся - события с сигналом, сделанные - выполненные дела.",
+        "en": "The export of all data holds a calendar.ics of the module: one-off and repeating reminders as events with an alarm, done ones as completed to-dos."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что напоминания пишут в сводке?",
+        "en": "What do reminders put in the brief?"
+      },
+      "a": {
+        "ru": "Утром - напоминания на сегодня. Вечером - те, что сработали и не отмечены сделанными, и напоминания на завтра. Вечерняя сводка выключена, пока вы не включите её в \"Настройки > Расписание > Автоматизации\".",
+        "en": "In the morning, today's reminders. In the evening, those that fired and were not marked done, and tomorrow's. The evening brief is off until you turn it on in Settings > Schedule > Automations."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что за число рядом с \"Напоминаниями\" в меню?",
+        "en": "What is the number beside Reminders in the menu?"
+      },
+      "a": {
+        "ru": "Сколько напоминаний уже сработало и не отмечено сделанным. Отметьте или перенесите их, и число пропадёт.",
+        "en": "How many reminders have fired and are not marked done. Mark or move them and the number goes away."
+      }
+    },
+    {
+      "q": {
+        "ru": "Может ли хаб сам предложить напоминание?",
+        "en": "Can the hub offer a reminder by itself?"
+      },
+      "a": {
+        "ru": "Да: после задачи со сроком впереди он может спросить, напомнить ли в 10:00 того дня. Напоминание появится только после \"Да\". Выключается в \"Настройки > ИИ > Поведение\".",
+        "en": "Yes: after a task due later it may ask whether to remind you at 10:00 that day. The reminder appears only after \"Yes\". Switch it off in \"Settings > AI > Behaviour\"."
+      }
+    },
+    {
+      "q": {
+        "ru": "Чем связь отличается от того, о чём напоминание?",
+        "en": "How is a link different from what a reminder is about?"
+      },
+      "a": {
+        "ru": "То, о чём напоминание, задаётся при создании, и уведомление ведёт туда. Связи в блоке \"Связанное\" открытого напоминания можно добавлять и убирать когда угодно, на уведомление они не влияют.",
+        "en": "What a reminder is about is set when it is made, and the notification leads there. Links in the \"Linked\" block of an open reminder can be added and removed at any time and do not change the notification."
+      }
+    },
+    {
+      "q": {
+        "ru": "Где напоминания, которые поставили модули?",
+        "en": "Where are the reminders modules made?"
+      },
+      "a": {
+        "ru": "На экране «Напоминания» во вкладке «От модулей»: сроки полисов, обслуживание машины, абонементы. В ваших вкладках «Скоро» и «Прошли» только то, что просили вы.",
+        "en": "On the Reminders screen in the tab \"From modules\": policy dates, car maintenance, memberships. \"Upcoming\" and \"Past\" hold only what you asked for."
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Как поменять цвета хаба?",
+        "en": "How do I change the colours of the hub?"
+      },
+      "a": {
+        "ru": "\"Настройки > Оформление\": продублируйте \"Янтарь\", нажмите \"Изменить\", поправьте цвета, скругления и тени, сохраните и нажмите \"Включить\". Вернуться можно, включив \"Янтарь\".",
+        "en": "Settings > Appearance: duplicate Amber, press edit, change colours, corners and shadows, save and put it on. Putting Amber on takes you back."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как убрать или смягчить тени?",
+        "en": "How do I remove or soften the shadows?"
+      },
+      "a": {
+        "ru": "В своей теме (\"Настройки > Оформление\", \"Изменить\") два ползунка: \"Тени карточек\" и \"Тени окон и меню\", 0 убирает тень. Цвет тени задаётся отдельно для тёмного и светлого вида, его прозрачность (две последние цифры hex) делает тень карточек мягче. Можно и попросить в чате: \"сделай тему без теней\".",
+        "en": "Your own theme (Settings > Appearance, press edit) has two sliders: shadows of cards and of windows and menus, 0 removes them. The colour of the shadow is set for the dark and the light look, its transparency (the last two hex digits) softens the shadow of cards. You can also ask in the chat: \"make a theme without shadows\"."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как перенести тему на другой хаб?",
+        "en": "How do I move a theme to another hub?"
+      },
+      "a": {
+        "ru": "\"Настройки > Оформление\": \"Экспорт\" у темы сохранит JSON-файл, на другом хабе загрузите его кнопкой \"Импорт\".",
+        "en": "Settings > Appearance: export saves a theme as a JSON file, import on the other hub reads it."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно ли попросить ассистента сделать тему?",
+        "en": "Can the assistant make a theme?"
+      },
+      "a": {
+        "ru": "Да: напишите в чате, например \"сделай тёплую бумажную тему\". Тема создаётся и включается сразу, под ответом есть \"Отменить\".",
+        "en": "Yes: ask in the chat, for example \"make a warm paper theme\". It is made and put on at once, with Undo under the answer."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как перенести всплывающие сообщения в другое место экрана?",
+        "en": "How do I move the pop-up messages elsewhere on the screen?"
+      },
+      "a": {
+        "ru": "\"Настройки > Оформление\", блок \"Тосты\": нажмите место на маленьком экране, там же появится пример. Место запоминается на этом устройстве.",
+        "en": "Settings > Appearance, Toasts: press a place on the small screen and a sample appears there. The place is kept on this device."
+      }
+    }
+  ]
+}

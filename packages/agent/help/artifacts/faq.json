@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Где лежат созданные документы и загруженные файлы?",
+        "en": "Where are the documents and files?"
+      },
+      "a": {
+        "ru": "В разделе \"Артефакты\": сетка или список, фильтры по виду, источнику, модулю, чату и периоду (в том числе своему), поиск по названию и тексту, теги и закреплённые. Из чата артефакт открывается панелью справа.",
+        "en": "In the Artifacts section: grid or list, filters by kind, source, module, chat and period (a custom one too), search in titles and text, tags and pins. From a chat an artifact opens in a panel on the right."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как вернуть удалённое или прежнюю версию?",
+        "en": "How do I get back a deleted or older one?"
+      },
+      "a": {
+        "ru": "Удалённое 30 дней лежит в корзине. Прежнюю версию откройте в панели артефакта и нажмите \"Вернуть эту версию\": она станет новой версией.",
+        "en": "Deleted artifacts stay in the trash for 30 days. Open an older version in the panel and restore it: it becomes the newest one."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно поделиться ссылкой?",
+        "en": "Can I share a link?"
+      },
+      "a": {
+        "ru": "Нет, публичных ссылок нет. Артефакт можно скачать в исходном формате или несколько сразу одним zip.",
+        "en": "No, there are no public links. Download an artifact in its original format, or several as one zip."
+      }
+    },
+    {
+      "q": {
+        "ru": "Сохраняет ли страница рекорды и настройки?",
+        "en": "Does a page keep records and settings?"
+      },
+      "a": {
+        "ru": "Да, если написана под память хаба (`window.mosaic.storage`): обычные localStorage и cookie в песочнице не работают, поэтому старую страницу попросите ассистента переделать. Памяти у страницы немного (64 КБ), она работает в панели и в виджете главной. Страница с доступом к данным хранит своё отдельно. Стирает всё кнопка \"Очистить память страницы\" в панели артефакта.",
+        "en": "Yes, if it is written for the storage of the hub (`window.mosaic.storage`): the usual localStorage and cookies do not work in the sandbox, so ask the assistant to rework an older page. A page has little room (64 KB), in the panel and in the widget of the home screen. A page with access to data keeps its things apart. Clear what the page saved in the artifact panel wipes it all."
+      }
+    }
+  ]
+}

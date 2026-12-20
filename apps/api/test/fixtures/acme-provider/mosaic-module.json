@@ -1,0 +1,14 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.ai",
+  "slug": "acme",
+  "name": { "ru": "Acme ИИ", "en": "Acme AI" },
+  "version": "0.1.0",
+  "description": { "ru": "Тестовый провайдер ИИ", "en": "A test AI provider" },
+  "author": { "name": "Acme" },
+  "license": "MIT",
+  "tile": { "color": "core", "icon": "plug" },
+  "engines": { "mosaic": ">=0.0.0" },
+  "permissions": { "aiProvider": true },
+  "backend": { "entry": "backend/index.js" }
+}

@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Сколько я трачу на ИИ?",
+        "en": "How much do I spend on AI?"
+      },
+      "a": {
+        "ru": "\"Настройки > Расходы\": сегодня, период, прогноз, балансы провайдеров, график по дням и разбивка по моделям, ролям, провайдерам и источникам. Под каждым ответом в чате тоже есть цена.",
+        "en": "Settings > Spending: today, the period, a forecast, provider balances, a chart by day and a breakdown by model, role, provider and source. Each answer in a chat also shows its cost."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как ограничить расход?",
+        "en": "How do I cap spending?"
+      },
+      "a": {
+        "ru": "Там же задаются лимиты в день и за период. На 80% придёт уведомление, на 100% ИИ-задания и автоматизации остановятся, а чат спросит подтверждение.",
+        "en": "Set daily and period limits there. At 80% you get a notification; at 100% AI jobs and automations stop and the chat asks to confirm."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно посмотреть расход в валюте провайдера?",
+        "en": "Can I see the spending in the provider's own currency?"
+      },
+      "a": {
+        "ru": "Да: рядом с RUB и USD в \"Расходах\" появляется переключатель на каждую единицу, в которой провайдер присылал сумму (например, кредиты). В этом виде считаются только вызовы, оплаченные в этой единице; лимиты всегда в рублях.",
+        "en": "Yes: next to RUB and USD the Spending screen offers every unit a provider billed in, such as credits. That view counts only the calls billed in it; the limits are always in roubles."
+      }
+    }
+  ]
+}

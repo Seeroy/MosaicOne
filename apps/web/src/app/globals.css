@@ -1,0 +1,201 @@
+@import "@mosaic/ui/styles.css";
+
+/* module packages bring their own sheets, written into this layer: it stands above the utilities of the hub */
+@layer mosaic-packages;
+
+/* a quick page never shows the bar: it waits a moment before it appears */
+.top-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  pointer-events: none;
+  animation: top-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) 120ms both;
+}
+
+@keyframes top-progress {
+  from {
+    opacity: 1;
+    transform: scaleX(0.05);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(0.95);
+  }
+}
+
+/* placeholders appear after a delay, so fast loads do not flash */
+.late {
+  animation:
+    appear 0s 250ms both,
+    pulse 2s 250ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+/* endless loops stand still under a window, as the ones of the theme do; the first keeps a late placeholder appearing */
+html:has([data-slot="dialog-overlay"]) main {
+  .late {
+    animation-play-state: running, paused;
+  }
+
+  .thinking-shimmer,
+  .thinking-spark {
+    animation-play-state: paused;
+  }
+}
+
+/* only the content cross-fades, the frame stays still */
+::view-transition-group(.page-fade) {
+  animation-duration: 160ms;
+}
+
+@supports not (view-transition-class: page-fade) {
+  @media (prefers-reduced-motion: no-preference) {
+    .miniapp-page {
+      animation: miniapp-fade-in 160ms ease-out both;
+    }
+  }
+}
+
+@keyframes miniapp-fade-in {
+  from {
+    opacity: 0.25;
+  }
+}
+
+/* a page changing under the tab bar must not paint over it; a window and its growth stay above the bar */
+html:not([data-growing], :has([data-slot="dialog-overlay"])) [data-tabbar] {
+  view-transition-name: tabbar;
+}
+
+::view-transition-group(tabbar) {
+  z-index: 1;
+  animation: none;
+}
+
+::view-transition-old(tabbar) {
+  display: none;
+}
+
+::view-transition-new(tabbar) {
+  animation: none;
+}
+
+/* deeper or next period moves left, back moves right */
+::view-transition-old(.nav-forward) {
+  animation: 140ms ease-in both slide-out-left;
+}
+
+::view-transition-new(.nav-forward) {
+  animation: 220ms 60ms ease-out both slide-in-right;
+}
+
+::view-transition-old(.nav-back) {
+  animation: 140ms ease-in both slide-out-right;
+}
+
+::view-transition-new(.nav-back) {
+  animation: 220ms 60ms ease-out both slide-in-left;
+}
+
+@keyframes slide-out-left {
+  to {
+    opacity: 0;
+    translate: -32px 0;
+  }
+}
+
+@keyframes slide-out-right {
+  to {
+    opacity: 0;
+    translate: 32px 0;
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    translate: 32px 0;
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    opacity: 0;
+    translate: -32px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .late {
+    animation: appear 0s 250ms both;
+  }
+
+  .top-progress {
+    animation: top-progress 0s 120ms both;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* shimmer over the word "Thinking" */
+.thinking-shimmer {
+  background: linear-gradient(90deg, var(--muted) 35%, var(--fg) 50%, var(--muted) 65%) 0 0 / 250%
+    100%;
+  background-clip: text;
+  color: transparent;
+  animation: thinking-gleam 1.8s linear infinite;
+}
+
+.thinking-spark {
+  animation: thinking-breath 1.8s ease-in-out infinite;
+}
+
+@keyframes thinking-gleam {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+
+@keyframes thinking-breath {
+  0%,
+  100% {
+    opacity: 0.55;
+    scale: 0.85;
+    rotate: 0deg;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.1;
+    rotate: 90deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thinking-shimmer {
+    animation: none;
+    background: none;
+    color: var(--muted);
+  }
+
+  .thinking-spark {
+    animation: none;
+  }
+}

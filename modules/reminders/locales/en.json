@@ -1,0 +1,64 @@
+{
+  "title": "Reminders",
+  "textLabel": "What to remind about",
+  "whenLabel": "When",
+  "repeatLabel": "Repeat",
+  "repeatNone": "Do not repeat",
+  "repeatDay": "Every day",
+  "repeatWeek": "Every week",
+  "repeatMonth": "Every month",
+  "repeatYear": "Every year",
+  "upcoming": "Upcoming",
+  "past": "Past",
+  "fromModules": "From modules",
+  "fromModulesHint": "Modules set these themselves: policy dates, maintenance, memberships. They follow the records of the module.",
+  "emptyModules": "No module reminds of anything yet",
+  "emptyUpcoming": "No reminders",
+  "emptyUpcomingHint": "Press \"New reminder\" or tell the assistant: \"remind me to call tomorrow at 10\"",
+  "emptyPast": "Reminders that have fired will show up here",
+  "snooze10": "+10 min",
+  "snooze60": "+1 hour",
+  "snoozeDay": "Tomorrow",
+  "delete": "Delete",
+  "repeats": "repeats",
+  "loadFailed": "Could not load the reminders",
+  "loadFailedWhy": "The reminders module did not answer. Nothing is lost, try once more.",
+  "retry": "Try again",
+  "saveFailed": "Could not save",
+  "done": "Done",
+  "reopen": "Reopen",
+  "doneMark": "done",
+  "snoozed": "put off",
+  "openLinked": "Open what it is about",
+  "reminder": "Reminder",
+  "notFound": "There is no such reminder: it may have been deleted",
+  "view": {
+    "upcoming": {
+      "title": "Reminders",
+      "empty": "Nothing ahead"
+    },
+    "done": "Done",
+    "later": "Put off an hour",
+    "open": "Open reminders"
+  },
+  "subtitle": "I will say it in time, here and in Telegram",
+  "newReminder": "New reminder",
+  "repeatKeep": "Keep the repetition",
+  "confirmDelete": "Delete the reminder?",
+  "deleted": "Reminder deleted",
+  "saved": "Saved",
+  "asks.text": "What to remind of",
+  "asks.at": "When (YYYY-MM-DDTHH:mm)",
+  "errors": {
+    "REMINDER_NOT_FOUND": {
+      "title": "Reminder not found",
+      "explanation": "It was deleted or belongs to another account",
+      "action": "Refresh the list of reminders"
+    },
+    "REMINDER_REPEATS": {
+      "title": "A repeating reminder is not marked done",
+      "explanation": "It moves on to its next time by itself, so it cannot be done",
+      "action": "Move it or delete it if it is no longer needed"
+    }
+  }
+}

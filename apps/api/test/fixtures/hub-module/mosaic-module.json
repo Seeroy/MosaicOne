@@ -1,0 +1,21 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.hub",
+  "slug": "hub",
+  "name": { "ru": "Хаб Acme", "en": "Acme Hub" },
+  "version": "0.1.0",
+  "description": {
+    "ru": "Тестовый модуль контракта ctx",
+    "en": "A test module for the ctx contract"
+  },
+  "author": { "name": "Acme" },
+  "license": "MIT",
+  "tile": { "color": "core", "icon": "star" },
+  "engines": { "mosaic": ">=0.0.0" },
+  "permissions": { "notify": true, "secrets": ["apiKey"] },
+  "settingsSchema": [
+    { "key": "limit", "type": "number", "label": { "ru": "Лимит", "en": "Limit" }, "default": 5 }
+  ],
+  "events": { "publishes": ["hub.added"] },
+  "backend": { "entry": "backend/index.js" }
+}

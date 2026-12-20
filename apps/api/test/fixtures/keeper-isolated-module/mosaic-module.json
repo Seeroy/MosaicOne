@@ -1,0 +1,17 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.keeperiso",
+  "slug": "keeperiso",
+  "name": { "ru": "Хранитель Acme изолированный", "en": "Acme Keeper isolated" },
+  "version": "0.1.0",
+  "description": {
+    "ru": "Тестовый модуль секретов и вложений",
+    "en": "A test module for secrets and attachments"
+  },
+  "author": { "name": "Acme" },
+  "license": "MIT",
+  "tile": { "color": "core", "icon": "star" },
+  "engines": { "mosaic": ">=0.0.0" },
+  "permissions": { "vault": true, "attachments": true },
+  "backend": { "entry": "backend/index.js" }
+}

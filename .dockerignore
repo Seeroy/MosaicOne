@@ -1,0 +1,41 @@
+# Build context of docker/Dockerfile (the repository root)
+
+# Secrets never reach an image layer
+**/.env
+**/.env.*
+!**/.env.example
+
+# Installed and built inside the image from the lockfile
+**/node_modules
+**/.next
+**/.turbo
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/next-env.d.ts
+# The Prisma client is generated in the image
+packages/db/src/generated
+
+# Runtime data of a local hub
+.data
+**/*.log
+
+# Optional local packages are excluded from the core image
+external/**
+
+# Not needed to build or run
+.git
+.github
+.claude
+.codegraph
+**/.DS_Store
+docs
+evals
+modules/*/evals
+apps/api/test
+README*.md
+AGENTS.md
+docker
+
+# The development helper that confirms a sign-in without the bot never ships
+apps/api/scripts/dev-confirm.ts

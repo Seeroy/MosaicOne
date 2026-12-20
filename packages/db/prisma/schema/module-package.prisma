@@ -1,0 +1,114 @@
+enum ModuleTrust {
+  builtin
+  trusted
+  isolated
+
+  @@map("module_trust")
+}
+
+enum ModuleStatus {
+  installed
+  active
+  disabled
+  error
+
+  @@map("module_status")
+}
+
+enum ModuleSignature {
+  signed
+  unsigned
+  invalid
+
+  @@map("module_signature")
+}
+
+// Installed packages; one row per module, not per user, so it carries no user_id
+model ModulePackage {
+  id           String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  moduleId     String          @unique @map("module_id")
+  slug         String          @unique
+  version      String
+  manifest     Json
+  sha256       String
+  trust        ModuleTrust
+  status       ModuleStatus    @default(installed)
+  lastError    String?         @map("last_error")
+  // what the Ed25519 check said when this build was installed, and who signed it (sha256 of the public key)
+  signature    ModuleSignature @default(unsigned)
+  publisherKey String?         @map("publisher_key")
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  grants ModuleGrant[]
+
+  @@map("module_package")
+}
+
+// A right the owner gave an isolated package by hand, on top of declaring it in the manifest (ADR-0039)
+model ModuleGrant {
+  packageId    String   @map("package_id") @db.Uuid
+  // "artifacts" or "aiProvider"
+  permission   String
+  // what the owner agreed to: who had signed the package and which hosts it listed then
+  publisherKey String?  @map("publisher_key")
+  hosts        String[] @default([])
+  grantedAt    DateTime @default(now()) @map("granted_at") @db.Timestamptz(3)
+
+  package ModulePackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+
+  @@id([packageId, permission])
+  @@map("module_grant")
+}
+
+enum ModuleInstallSource {
+  agent
+  cli
+
+  @@map("module_install_source")
+}
+
+enum ModuleInstallState {
+  pending
+  approved
+  declined
+  expired
+  failed
+  superseded
+  withdrawn
+
+  @@map("module_install_state")
+}
+
+// An install or update started where the administrator is not looking: nothing runs until they confirm (ADR-0083)
+model ModuleInstallRequest {
+  id                String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  // the administrator who has to answer
+  userId            String              @map("user_id") @db.Uuid
+  source            ModuleInstallSource
+  // the draft a build of the agent came from
+  draftName         String?             @map("draft_name")
+  moduleId          String              @map("module_id")
+  // the localized name of the package, for the outcome once the file is dropped
+  name              Json
+  version           String
+  sha256            String
+  // the installed build the rights were compared with; another one by the answer voids the request
+  baseSha256        String?             @map("base_sha256")
+  // the file until the request is answered, then dropped
+  archive           Bytes?
+  state             ModuleInstallState  @default(pending)
+  // api has taken the request up: asked in Telegram and written to the audit, once
+  announcedAt       DateTime?           @map("announced_at") @db.Timestamptz(3)
+  // the question in the administrator's Telegram chat; closed once it shows the outcome
+  telegramMessageId Int?                @map("telegram_message_id")
+  messageClosed     Boolean             @default(false) @map("message_closed")
+  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt         DateTime            @map("expires_at") @db.Timestamptz(3)
+  resolvedAt        DateTime?           @map("resolved_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, state])
+  @@map("module_install_request")
+}

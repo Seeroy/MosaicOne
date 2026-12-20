@@ -1,0 +1,204 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Как записать заметку?",
+        "en": "How do I save a note?"
+      },
+      "a": {
+        "ru": "Нажмите \"Новая заметка\" на экране \"Заметки\" или скажите ассистенту: \"запиши заметку про полку на кухне\".",
+        "en": "Press \"New note\" on the Notes screen or tell the assistant: \"save a note about the kitchen shelf\"."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как оформить текст заметки?",
+        "en": "How do I format a note?"
+      },
+      "a": {
+        "ru": "Текст заметки - Markdown: заголовки, списки, чек-листы, жирный и курсив, цитаты, ссылки и код. Кнопки над полем расставляют разметку, вкладка \"Предпросмотр\" показывает результат. Сохраняется заметка кнопкой \"Сохранить\" или Cmd+Enter.",
+        "en": "The text of a note is Markdown: headings, lists, checklists, bold and italic, quotes, links and code. The buttons above the field add the marks, the \"Preview\" tab shows the result. A note is saved with \"Save\" or Cmd+Enter."
+      }
+    },
+    {
+      "q": {
+        "ru": "Чем заметка отличается от памяти?",
+        "en": "How is a note different from memory?"
+      },
+      "a": {
+        "ru": "Память - это факты о вас, которые ассистент учитывает в каждом разговоре. Заметка - обычный текст, который вы ищете и читаете сами.",
+        "en": "Memory holds facts about you that the assistant takes into account in every conversation. A note is plain text you search and read yourself."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно ли вернуть удалённую заметку?",
+        "en": "Can I bring back a deleted note?"
+      },
+      "a": {
+        "ru": "Удаление окончательное и всегда спрашивает подтверждение. Если не уверены, отправьте заметку в архив: оттуда её можно вернуть.",
+        "en": "Deleting is final and always asks first. If unsure, archive the note: it can be restored from there."
+      }
+    },
+    {
+      "q": {
+        "ru": "Где увидеть заметки в календаре?",
+        "en": "Where are the notes in the calendar?"
+      },
+      "a": {
+        "ru": "В панели \"Решить сегодня\" дневного вида: там строка для быстрой заметки, закреплённые и две последние. Нажмите на заметку, чтобы открыть и поправить её.",
+        "en": "In the \"to decide today\" panel of the day view: a line for a quick note, the pinned notes and the two newest. Press a note to open and edit it."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как показать заметки прямо в чате?",
+        "en": "Can the notes be shown right in the chat?"
+      },
+      "a": {
+        "ru": "Да, попросите \"покажи закреплённые заметки\" или \"покажи заметки про полку\": появится карточка со списком и кнопками.",
+        "en": "Yes: ask \"show my pinned notes\" or \"show the notes about the shelf\" and a card with the list and its buttons appears."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как перенести заметки из Google Keep или \"Избранного\" Telegram?",
+        "en": "How do I move notes from Google Keep or Telegram Saved Messages?"
+      },
+      "a": {
+        "ru": "На экране \"Заметки\" нажмите \"Импорт\" (или на шаге \"Импорт\" мастера первого запуска), выберите источник и файл: zip из Google Takeout или result.json из Telegram Desktop. Хаб покажет, что нашлось, и добавит заметки только после вашего согласия.",
+        "en": "On the Notes screen press \"Import\" (or use the \"Import\" step of the first-run wizard), pick the source and the file: the zip of Google Takeout or result.json of Telegram Desktop. The hub shows what it found and adds the notes only after you say yes."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что будет, если импортировать тот же файл ещё раз?",
+        "en": "What if I import the same file again?"
+      },
+      "a": {
+        "ru": "Дубликатов не появится: добавятся только заметки, которых ещё не переносили. Удалённые после импорта заметки тоже не вернутся.",
+        "en": "No duplicates appear: only notes that were never imported are added. Notes you deleted after an import do not come back either."
+      }
+    },
+    {
+      "q": {
+        "ru": "Переносятся ли картинки и файлы из заметок?",
+        "en": "Are pictures and files of notes imported?"
+      },
+      "a": {
+        "ru": "Да, если вы загружаете zip с файлами внутри: они попадут в \"Артефакты\", а в окне заметки появятся ссылки на них. Файл до 20 МБ, программы и установщики не берутся. Из одного JSON-файла переносится только текст.",
+        "en": "Yes, when you upload a zip that holds them: they go to Artifacts and the note shows links to them. A file may be 20 MB at most, programs and installers are left out. A single JSON file carries text only."
+      }
+    },
+    {
+      "q": {
+        "ru": "Попадают ли заметки в сводку?",
+        "en": "Do notes appear in the brief?"
+      },
+      "a": {
+        "ru": "В вечернюю: названия заметок, записанных за день. Вечерняя сводка выключена, пока вы не включите её в \"Настройки > Расписание > Автоматизации\".",
+        "en": "In the evening one: the titles of the notes written that day. The evening brief is off until you turn it on in Settings > Schedule > Automations."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как разложить заметки по темам?",
+        "en": "How do I sort notes by topic?"
+      },
+      "a": {
+        "ru": "Добавьте теги в окне заметки (Enter или запятая) и нажмите тег над списком, чтобы оставить только такие заметки. Ассистент тоже ставит и ищет по тегам.",
+        "en": "Add tags in the window of a note (Enter or a comma) and press a tag over the list to keep only those notes. The assistant sets and searches tags too."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как быстро открыть закреплённые заметки или теги?",
+        "en": "How do I get to pinned notes or tags quickly?"
+      },
+      "a": {
+        "ru": "Раскройте \"Заметки\" в боковом меню стрелкой у названия: там \"Все\", \"Закреплённые\" и \"Теги\". В свёрнутом меню нажмите на значок модуля, на телефоне подразделы лежат в \"Ещё\". Их находит и поиск по Cmd+K.",
+        "en": "Open Notes in the side menu with the caret beside its name: All, Pinned and Tags are there. In the collapsed menu press the icon of the module, on a phone they are listed under More. The Cmd+K search finds them too."
+      }
+    },
+    {
+      "q": {
+        "ru": "Можно ли сделать заметку ответом на вечерний вопрос?",
+        "en": "Can an answer to the evening question become a note?"
+      },
+      "a": {
+        "ru": "Да. Включите вечерний разговор в \"Настройки > ИИ > Поведение\": хаб спросит о дне, а из ответа соберёт карточку \"Вот что запишу\". Заметка появится после вашего подтверждения.",
+        "en": "Yes. Turn the evening talk on in \"Settings > AI > Behaviour\": the hub asks about the day and makes a card of what it will save. The note appears after you confirm it."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как добавить заметку в проект чатов?",
+        "en": "How do I add a note to a chat project?"
+      },
+      "a": {
+        "ru": "Поставьте заметке тег проекта: он виден на странице проекта в блоке \"Записи по тегу\". Такие заметки входят в базу знаний, пока проект в режиме \"Хаб\"; архивные не учитываются.",
+        "en": "Give the note the tag of the project: the project page shows it in the \"Records by tag\" block. Such notes are part of the knowledge base while the project is in the Hub mode; archived ones are left out."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как сохранить сообщение из чата в заметку?",
+        "en": "How do I save a chat message as a note?"
+      },
+      "a": {
+        "ru": "Под сообщением в вебе и Mini App нажмите \"Сохранить в заметки\": текст станет заметкой с названием по первой строке, сразу и с \"Отменить\". Работает и без ИИ. Кнопки нет, пока модуль \"Заметки\" выключен.",
+        "en": "Press \"Save to notes\" under a message on the web or in the Mini App: the text becomes a note named after its first line, at once and with Undo. It works without AI. The button is gone while the Notes module is off."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как связать заметку с задачей или напоминанием?",
+        "en": "How do I link a note to a task or a reminder?"
+      },
+      "a": {
+        "ru": "Откройте заметку и в блоке \"Связанное\" нажмите \"Связать с...\". Связь видна с обеих сторон, убрать её можно крестиком. Можно попросить ассистента.",
+        "en": "Open the note and press \"Link with...\" in the \"Linked\" block. The link shows on both sides and the cross removes it. You can also ask the assistant."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что за кнопка \"Открыть\" в заметке?",
+        "en": "What is the Open button on a note?"
+      },
+      "a": {
+        "ru": "Такая заметка создана из записи другого модуля, например из лабораторной в «Учёбе». Кнопка возвращает к этой записи, а сама заметка остаётся обычной: её можно менять, архивировать и удалять",
+        "en": "The note was made from a record of another module, such as a lab in Study. The button leads back to it, and the note stays an ordinary one: change, archive or delete it"
+      }
+    },
+    {
+      "q": {
+        "ru": "Как поделиться заметкой?",
+        "en": "How do I share a note?"
+      },
+      "a": {
+        "ru": "Откройте заметку и нажмите \"Поделиться\". Выберите человека и право: только читать или читать и править. Он получит предложение и увидит заметку после согласия. Ваши остальные заметки, файлы и память ему недоступны, доступ можно закрыть в любой момент.",
+        "en": "Open the note and press \"Share\". Pick a person and the right: read only, or read and edit. They get an offer and see the note once they accept. Your other notes, files and memory stay out of reach, and you can close the access at any time."
+      }
+    },
+    {
+      "q": {
+        "ru": "Что может тот, кому дали править заметку?",
+        "en": "What can a person who may edit a note do?"
+      },
+      "a": {
+        "ru": "Менять название и текст. Закрепление, теги, архив и файлы остаются за владельцем, удалить заметку или поделиться ею дальше нельзя. Правки попадают в журнал обоих.",
+        "en": "Change the title and the text. The pin, tags, archive and files stay with the owner, and they cannot delete the note or share it further. The edits appear in the log of both."
+      }
+    },
+    {
+      "q": {
+        "ru": "Где заметки, которыми со мной поделились?",
+        "en": "Where are the notes shared with me?"
+      },
+      "a": {
+        "ru": "На экране \"Заметки\" появляется кнопка \"Поделились со мной\", если такие есть; сначала нужно принять предложение в \"Настройки → Общий доступ\" или в уведомлении. Эти заметки находит поиск ⌘K, с именем владельца. Ассистент читает их, только если владелец это разрешил.",
+        "en": "The Notes screen shows a \"Shared with me\" button when there are any; first accept the offer in \"Settings → Shared access\" or in the notification. ⌘K search finds these notes with the owner's name. The assistant reads them only if the owner allowed it."
+      }
+    }
+  ]
+}

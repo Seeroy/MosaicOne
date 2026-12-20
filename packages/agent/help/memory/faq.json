@@ -1,0 +1,64 @@
+{
+  "items": [
+    {
+      "q": {
+        "ru": "Что такое память и где она?",
+        "en": "What is memory and where is it?"
+      },
+      "a": {
+        "ru": "Это Markdown-файлы о вас, которые ассистент читает и правит. Экран \"Память\": список файлов, редактор, переключатель \"Всегда в контексте\", история версий со сравнением и возвратом.",
+        "en": "Markdown files about you that the assistant reads and edits. The Memory screen has the files, an editor, the always-in-context switch and the version history with compare and restore."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как удалить или вернуть факт?",
+        "en": "How do I delete or bring back a fact?"
+      },
+      "a": {
+        "ru": "Отредактируйте файл или удалите его на экране \"Память\"; ассистент удаляет только после подтверждения. История версий сохраняется, а правку ассистента можно отменить кнопкой \"Отменить\" в чате.",
+        "en": "Edit or delete the file on the Memory screen; the assistant deletes only after you confirm. The history is kept, and a change the assistant made can be undone in the chat."
+      }
+    },
+    {
+      "q": {
+        "ru": "Как забрать память с собой?",
+        "en": "How do I take my memory with me?"
+      },
+      "a": {
+        "ru": "\"Настройки > Аккаунт > Мои данные\", экспорт: файлы памяти лежат в архиве в папке memory/ как обычный Markdown.",
+        "en": "Settings > Account > My data, export: the archive holds the memory files as plain Markdown in memory/."
+      }
+    },
+    {
+      "q": {
+        "ru": "Может ли ассистент сам расспросить меня?",
+        "en": "Can the assistant interview me?"
+      },
+      "a": {
+        "ru": "В мастере первого запуска на шаге \"Память\", когда модель настроена, после сохранения есть кнопка \"Пусть ассистент задаст вопросы\". Позже то же можно попросить в любом чате с памятью.",
+        "en": "In the first-run wizard, on the Memory step, once a model is set up there is a button after saving. Later you can ask for the same in any chat with memory."
+      }
+    },
+    {
+      "q": {
+        "ru": "Где посмотреть, что изменилось в памяти?",
+        "en": "Where do I see what changed in the memory?"
+      },
+      "a": {
+        "ru": "Под строкой об изменении памяти в чате и на карточке есть \"Показать изменения\". В боте команда /memory показывает файлы и последние изменения, полная история версий на экране \"Память\".",
+        "en": "Under the line about a memory change in the chat, and on its card, there is Show changes. /memory in the bot lists the files and the latest changes; the whole version history is on the Memory screen."
+      }
+    },
+    {
+      "q": {
+        "ru": "Может ли память прибираться сама?",
+        "en": "Can the memory tidy itself?"
+      },
+      "a": {
+        "ru": "Включите \"Порядок в памяти\" в \"Настройки > Расписание > Автоматизации\". Ночью быстрая модель предложит слить дубли и убрать устаревшее карточками в главном разговоре и в Telegram. Без вашего подтверждения ничего не меняется; без ИИ автоматизация пропускается.",
+        "en": "Switch on Memory tidy in Settings, Schedule, Automations. At night the fast model proposes to merge duplicates and remove outdated facts, as cards in the main conversation and in Telegram. Nothing changes without your yes; without AI the run is skipped."
+      }
+    }
+  ]
+}

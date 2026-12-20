@@ -1,0 +1,24 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.caller",
+  "slug": "caller",
+  "name": { "ru": "Вещи Acme", "en": "Acme things" },
+  "version": "0.1.0",
+  "description": {
+    "ru": "Тестовый модуль: ставит напоминания о своих вещах",
+    "en": "A test module that sets reminders about its things"
+  },
+  "author": { "name": "Acme" },
+  "license": "MIT",
+  "tile": { "color": "core", "icon": "list" },
+  "engines": { "mosaic": ">=0.0.0" },
+  "dependencies": { "mosaic.reminders": ">=0.2.0" },
+  "permissions": { "modules": { "call": ["mosaic.reminders/createFor"] } },
+  "backend": { "entry": "backend/index.js" },
+  "frontend": {
+    "contributes": {
+      "screens": [{ "path": "/:id", "view": "caller.thing" }],
+      "entityLinks": [{ "entity": "thing", "path": "/:id" }]
+    }
+  }
+}

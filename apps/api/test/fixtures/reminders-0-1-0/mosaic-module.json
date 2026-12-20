@@ -1,0 +1,31 @@
+{
+  "manifestVersion": 1,
+  "id": "mosaic.reminders",
+  "slug": "reminders",
+  "name": {
+    "ru": "Напоминания",
+    "en": "Reminders"
+  },
+  "version": "0.1.0",
+  "description": {
+    "ru": "Как установлен у владельца",
+    "en": "As the owner has it installed"
+  },
+  "author": {
+    "name": "MosaicOne"
+  },
+  "license": "MIT",
+  "tile": {
+    "color": "core",
+    "icon": "bell"
+  },
+  "engines": {
+    "mosaic": ">=0.0.0"
+  },
+  "permissions": {
+    "scheduler": true
+  },
+  "backend": {
+    "entry": "backend/index.js"
+  }
+}

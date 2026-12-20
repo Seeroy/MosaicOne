@@ -1,0 +1,7 @@
+# The rules of gitleaks; the keys in tests are made up, the hub has to recognise and hide them
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "made up keys of the tests"
+paths = ['''\.test\.tsx?$''']

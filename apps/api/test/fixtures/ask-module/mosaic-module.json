@@ -1,0 +1,29 @@
+{
+  "manifestVersion": 1,
+  "id": "acme.wishbox",
+  "slug": "wishbox",
+  "name": {
+    "ru": "Желания Acme",
+    "en": "Acme Wishes"
+  },
+  "version": "0.1.0",
+  "description": {
+    "ru": "Тестовый модуль вопросов после черновика",
+    "en": "A test module for questions after a draft"
+  },
+  "author": {
+    "name": "Acme"
+  },
+  "license": "MIT",
+  "tile": {
+    "color": "core",
+    "icon": "star"
+  },
+  "engines": {
+    "mosaic": ">=0.0.0"
+  },
+  "permissions": {},
+  "backend": {
+    "entry": "backend/index.js"
+  }
+}

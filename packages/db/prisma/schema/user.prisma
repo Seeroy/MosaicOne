@@ -1,0 +1,155 @@
+enum UserRole {
+  administrator
+  user
+
+  @@map("user_role")
+}
+
+enum PlanApproval {
+  soft
+  always
+
+  @@map("plan_approval")
+}
+
+// A person of the hub; the administrator also looks after the installation (ADR-0074)
+model User {
+  id            String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  telegramId    BigInt    @unique @map("telegram_id")
+  role          UserRole  @default(user)
+  language      String    @default("ru")
+  timezone      String    @default("Europe/Moscow")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  // switched off by the administrator: nothing signs in, runs or is delivered for it (ADR-0076)
+  blockedAt     DateTime? @map("blocked_at") @db.Timestamptz(3)
+  // how Telegram names the person, taken when the account was made, to tell accounts apart
+  displayName   String?   @map("display_name")
+  username      String?
+  firstName     String?   @map("first_name")
+  lastName      String?   @map("last_name")
+  // the person typed the name themselves: Telegram no longer overwrites it
+  nameEdited    Boolean   @default(false) @map("name_edited")
+  // switched off by the person: the hub keeps what it has and stops asking Telegram
+  profileFromTelegram Boolean @default(true) @map("profile_from_telegram")
+  profileSyncedAt     DateTime? @map("profile_synced_at") @db.Timestamptz(3)
+  // the small picture kept in storage under avatars/<id>/<hash>; null: initials are shown
+  avatarHash    String?   @map("avatar_hash")
+  avatarMime    String?   @map("avatar_mime")
+  // the invitation the account was made with
+  inviteId      String?   @map("invite_id") @db.Uuid
+  // the TOTP secret, sealed; `totpPending` holds one that is shown but not yet confirmed with a code
+  totpSecret    String?   @map("totp_secret")
+  totpPending   String?   @map("totp_pending")
+  totpEnabledAt DateTime? @map("totp_enabled_at") @db.Timestamptz(3)
+  // the last accepted time step, so one code cannot be used twice
+  totpLastStep  Int?      @map("totp_last_step")
+  // hours of silence after which a message starts a new part of the main conversation; null: never (ADR-0048)
+  newPartAfterHours Int? @default(10) @map("new_part_after_hours")
+  // the size of the text of chats, the same on every device
+  chatTextSize      String @default("medium") @map("chat_text_size")
+  // every write of the agent waits for a card, reversible ones too (ADR-0066)
+  askBeforeWrite    Boolean @default(false) @map("ask_before_write")
+  // which plans of the agent wait for "Yes" before it starts them (spec 6.5)
+  planApproval      PlanApproval @default(soft) @map("plan_approval")
+
+  outboxEvents        OutboxEvent[]
+  sessions            Session[]
+  loginChallenges     LoginChallenge[]
+  conversations       Conversation[]
+  messages            Message[]
+  agentRuns           AgentRun[]
+  toolCalls           ToolCall[]
+  widgetInstances     WidgetInstance[]
+  conversationParts   ConversationPart[]
+  telegramRunMessages TelegramRunMessage[]
+  aiProviders         AiProvider[]
+  aiAssignments       AiAssignment[]
+  aiFallbacks         AiFallback[]
+  aiUsage             AiUsage[]
+  scheduledFires      ScheduledFire[]
+  moduleKv            ModuleKv[]
+  moduleVault         ModuleVault[]
+  moduleAttachments   ModuleAttachment[]
+  moduleUserSettings  ModuleUserSetting[]
+  moduleUserSecrets   ModuleUserSecret[]
+  userSettings        UserSetting[]
+  notificationHolds NotificationHold[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+  budgetLimit         BudgetLimit?
+  spendingLimits      SpendingLimit[]
+  searchSetting       SearchSetting?
+  webSources          WebSource[]
+  apiTokens           ApiToken[]
+  notificationSetting NotificationSetting?
+  recoveryCodes       RecoveryCode[]
+  artifacts           Artifact[]
+  artifactVersions    ArtifactVersion[]
+  automationRuns      AutomationRun[]
+  dataExports         DataExport[]
+  jobs                Job[]
+  jobRuns             JobRun[]
+  jobSeenItems        JobSeenItem[]
+  backgroundTasks     BackgroundTask[]
+  calendars           Calendar[]
+  calendarEvents      CalendarEvent[]
+  calendarExceptions  CalendarEventException[]
+  calendarSettings    CalendarSetting[]
+  recordLinks         RecordLink[]
+  sharesGiven         ShareGrant[]             @relation("ShareOwner")
+  sharesReceived      ShareGrant[]             @relation("ShareRecipient")
+  sharesMuted         ShareMute[]              @relation("ShareMuteRecipient")
+  sharesMutedBy       ShareMute[]              @relation("ShareMuteSender")
+  homeSetting         HomeSetting?
+  tourProgress        TourProgress?
+  pageGrants          PageGrant[]
+  pageStates          PageState[]
+  themes              Theme[]
+  themeSetting        ThemeSetting?
+  mcpServers          McpServer[]
+  agentSkills         AgentSkill[]
+  moduleDrafts        ModuleDraft[]
+  moduleInstallRequests ModuleInstallRequest[]
+  agentAsks           AgentAsk[]
+  askSetting          AskSetting?
+  projects            Project[]
+  projectArtifacts    ProjectArtifact[]
+
+  pushSubscriptions PushSubscription[]
+  invites           Invite[]           @relation("InviteAuthor")
+  invite            Invite?            @relation("InviteUse", fields: [inviteId], references: [id])
+  rights            AccountRights?
+  rightsProfiles    RightsProfile[]
+  aiSharedCharges   AiSharedCharge[]
+  storageHolds      StorageHold[]
+  storage           AccountStorage?
+
+  @@map("user")
+}
+
+// A key for programs (the MCP server, scripts): shown once, kept as a hash, with a level and the modules it may reach
+model ApiToken {
+  id         String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  name       String
+  // the first characters of the token, to tell tokens apart in the list; never enough to use one
+  prefix     String
+  tokenHash  String    @unique @map("token_hash")
+  // section to level (read or write); what is not named is not granted (ADR-0026)
+  permissions Json     @default("{}")
+  // module slugs the token is limited to; empty means all
+  modules    String[]
+  // a token for the MCP server: its actions are logged with the source "mcp"
+  mcp        Boolean   @default(false)
+  expiresAt  DateTime? @map("expires_at") @db.Timestamptz(3)
+  lastUsedAt DateTime? @map("last_used_at") @db.Timestamptz(3)
+  lastIp     String?   @map("last_ip")
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("api_token")
+}
