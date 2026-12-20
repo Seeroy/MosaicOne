@@ -5231,7 +5231,7 @@
       "blockText": "Sessions, API keys, push and the bot close at once, waiting runs stop. The data stays, and you can unblock at any time.",
       "delete": "Delete",
       "deleteTitle": "Delete {name} with all its data?",
-      "deleteText": "The data, files, schedules, API keys and sessions of this account go for good, and access it gave or received closes. This cannot be undone. To confirm, type the name of the account: {name}.",
+      "deleteText": "The data, files, schedules, API keys and sessions of this account go for good, and access it gave or received closes. This cannot be undone. To confirm, type the name of the account: {word}.",
       "deleteLabel": "Name of the account",
       "deleteConfirm": "Delete the account",
       "deletedToast": "{name}: account deleted"

@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { StepUpGate } from "@/features/modules/StepUpGate";
 import { INLINE_ERROR } from "@/shared/api/mutation-feedback";
-import { accountName } from "./account-name.ts";
+import { accountName, deleteWord } from "./account-name.ts";
 import { useRefreshAccounts } from "./useRefreshAccounts";
 
 /** The administrator removes an account: its name is typed in a window, then the second-factor code if it is on */
@@ -28,7 +28,7 @@ export function DeleteAccountButton({ account }: { account: ManagedAccount }) {
   const ask = async (): Promise<void> => {
     const answer = await promptDialog({
       title: t("deleteTitle", { name }),
-      label: t("deleteText", { name }),
+      label: t("deleteText", { word: deleteWord(account) }),
       placeholder: t("deleteLabel"),
       confirmLabel: t("deleteConfirm"),
     });
