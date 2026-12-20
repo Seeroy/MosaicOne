@@ -39,7 +39,8 @@ describe("blocks of a Markdown text", () => {
         const shown = answer.slice(0, length);
         expect(html(markdownBlocks(shown))).toBe(html([shown]));
       }
-  });
+    // about a thousand renders: well under a second here, but slow on a loaded CI runner
+  }, 30_000);
 
   test("a growing answer keeps the blocks above its tail", () => {
     const blocks = markdownBlocks("One.\n\n```\na\n\nb\n```\n\nTwo.\n\nThr");
