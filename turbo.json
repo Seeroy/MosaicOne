@@ -7,19 +7,19 @@
       "outputs": ["src/generated/**"]
     },
     "typecheck": {
-      "dependsOn": ["^generate", "generate"]
+      "dependsOn": ["@mosaic/db#generate"]
     },
     "test": {
-      "dependsOn": ["^generate", "generate"],
+      "dependsOn": ["@mosaic/db#generate"],
       "cache": false,
       "passThroughEnv": ["MOSAIC_TEST_*", "DOCKER_*"]
     },
     "build": {
-      "dependsOn": ["^build", "^generate", "generate"],
+      "dependsOn": ["^build", "@mosaic/db#generate"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/vendor/**"]
     },
     "dev": {
-      "dependsOn": ["^generate"],
+      "dependsOn": ["@mosaic/db#generate"],
       "cache": false,
       "persistent": true
     }
