@@ -68,7 +68,9 @@ describe("web_fetch", () => {
     fake.route("/closed/page", () => html(article("Closed")));
     fake.route("/open/page", () => html(article("Open")));
     const web = service();
-    expect(web.fetchPage(`${fake.url}/closed/page`)).rejects.toMatchObject({ failure: "robots" });
+    await expect(web.fetchPage(`${fake.url}/closed/page`)).rejects.toMatchObject({
+      failure: "robots",
+    });
     expect((await web.fetchPage(`${fake.url}/open/page`)).title).toBe("Open");
     expect(fake.count("/closed/page")).toBe(0);
     // the rules are cached, robots.txt is asked once per origin

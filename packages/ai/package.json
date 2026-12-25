@@ -14,11 +14,11 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.17.0",
+    "@anthropic-ai/sdk": "1.25.0",
     "@mosaic/core": "workspace:*",
     "@mosaic/sdk": "workspace:*",
-    "@nestjs/common": "12.6.3",
-    "openai": "7.69.0",
+    "@nestjs/common": "12.7.6",
+    "openai": "7.82.1",
     "reflect-metadata": "0.2.2",
     "zod": "4.6.7"
   },

@@ -15,8 +15,8 @@
   "dependencies": {
     "@mosaic/core": "workspace:*",
     "@mozilla/readability": "0.6.0",
-    "fast-xml-parser": "5.12.1",
-    "ioredis": "6.1.1",
+    "fast-xml-parser": "5.12.2",
+    "ioredis": "6.2.0",
     "linkedom": "0.18.15",
     "turndown": "7.2.5",
     "zod": "4.6.7"
