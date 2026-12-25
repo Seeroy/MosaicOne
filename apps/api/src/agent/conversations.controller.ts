@@ -4,6 +4,7 @@ import { attachmentsOf } from "@mosaic/media";
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -120,6 +121,19 @@ export class ConversationsController {
   ): Promise<z.output<typeof PlanViewSchema>> {
     await this.conversations.messages(conversationId, 1);
     return { steps: (await this.toolCalls.plan(conversationId))?.steps ?? null };
+  }
+
+  @Audit({ action: "conversation.plan.dismiss", category: "data", resourceType: "conversation" })
+  @Delete("conversations/:id/plan")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Endpoint({
+    operationId: "dismissConversationPlan",
+    summary: "Put away the plan of a conversation",
+    status: HttpStatus.NO_CONTENT,
+  })
+  async dismissPlan(@Param("id", { schema: idParam }) conversationId: string): Promise<void> {
+    await this.conversations.messages(conversationId, 1);
+    await this.toolCalls.dismissPlan(conversationId);
   }
 
   @Get("conversations")

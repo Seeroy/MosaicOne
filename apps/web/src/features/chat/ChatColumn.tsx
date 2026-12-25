@@ -129,7 +129,9 @@ export function ChatColumn({ conversationId, screen }: ChatProps) {
           {drop.over && <FileDropOverlay title={t("attach.drop")} hint={t("attach.dropHint")} />}
           <ChatHeader conversationId={conversationId} />
           <div className="relative flex min-h-0 flex-1 flex-col">
-            {chat.plan && !pendingPlan && <PlanFloat steps={chat.plan} running={chat.running} />}
+            {chat.plan && !pendingPlan && (
+              <PlanFloat steps={chat.plan} running={chat.running} onDismiss={chat.dismissPlan} />
+            )}
             <div
               ref={scroller}
               onScroll={onScroll}

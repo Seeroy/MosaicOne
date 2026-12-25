@@ -1,5 +1,6 @@
 import { withCalendarViews } from "@mosaic/calendar";
 import { PrismaPlans } from "@mosaic/agent/plans";
+import { Prisma } from "@mosaic/db";
 import { PrismaToolCalls } from "@mosaic/agent/tool-calls";
 import {
   answerQuestion,
@@ -146,6 +147,14 @@ export class ToolCallsService {
 
   async plan(conversationId: string) {
     return new PrismaPlans(this.prisma).current(conversationId);
+  }
+
+  /** the owner puts the checklist away; a run that goes on may write it anew */
+  async dismissPlan(conversationId: string): Promise<void> {
+    await this.prisma.conversation.update({
+      where: { id: conversationId },
+      data: { plan: Prisma.DbNull },
+    });
   }
 
   /** the run carries on in the same conversation, as a message of the owner */

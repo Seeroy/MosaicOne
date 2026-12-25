@@ -9595,7 +9595,7 @@
         },
         "responses": {
           "200": {
-            "description": "Set up to five mobile tabs in display order and choose whether to show labels",
+            "description": "Set up to five mobile tabs in display order and choose whether to show labels and where the Mini App opens",
             "content": {
               "application/json": {
                 "schema": {
@@ -9627,7 +9627,7 @@
             }
           }
         },
-        "summary": "Set up to five mobile tabs in display order and choose whether to show labels",
+        "summary": "Set up to five mobile tabs in display order and choose whether to show labels and where the Mini App opens",
         "tags": ["MobileNavigation"]
       }
     },
@@ -14937,6 +14937,49 @@
           }
         },
         "summary": "The plan of the task in progress, if any",
+        "tags": ["Conversations"]
+      },
+      "delete": {
+        "operationId": "dismissConversationPlan",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Put away the plan of a conversation"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "x-error-codes": ["VALIDATION_FAILED"],
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "x-error-codes": ["INTERNAL"],
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Put away the plan of a conversation",
         "tags": ["Conversations"]
       }
     },
@@ -32742,9 +32785,39 @@
           },
           "showLabels": {
             "type": "boolean"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "home",
+                      "chat",
+                      "chats",
+                      "today",
+                      "calendar",
+                      "notifications",
+                      "artifacts",
+                      "memory",
+                      "settings"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "maxLength": 160,
+                    "pattern": "^(?:module|section):[a-z][a-z0-9-]{0,62}(?:\\/[a-zA-Z0-9_-]+)*$"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
-        "required": ["tabs", "showLabels"],
+        "required": ["tabs", "showLabels", "start"],
         "additionalProperties": false
       },
       "MobileNavigationInput": {
@@ -32787,6 +32860,36 @@
           },
           "showLabels": {
             "type": "boolean"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "home",
+                      "chat",
+                      "chats",
+                      "today",
+                      "calendar",
+                      "notifications",
+                      "artifacts",
+                      "memory",
+                      "settings"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "maxLength": 160,
+                    "pattern": "^(?:module|section):[a-z][a-z0-9-]{0,62}(?:\\/[a-zA-Z0-9_-]+)*$"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": ["tabs"]

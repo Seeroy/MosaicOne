@@ -2,6 +2,7 @@
 
 import {
   type AnswerQuestionBody,
+  dismissConversationPlanMutation,
   getConversationPlanOptions,
   getConversationPlanQueryKey,
   listMessagesOptions,
@@ -51,6 +52,7 @@ export interface ChatApi {
   /** live and stored pending cards, without duplicates */
   cards: CardView[];
   plan: PlanStepView[] | null;
+  dismissPlan(): void;
   /** error of an owner request (send, decide), not of a run */
   problem: Problem | null;
   busy: ReadonlySet<string>;
@@ -102,6 +104,7 @@ export function useChat(conversationId: string): ChatApi {
   const interruptedRunId = messagesQuery.data?.interruptedRunId ?? null;
   const pendingQuery = useQuery(listPendingToolCallsOptions({ path }));
   const planQuery = useQuery(getConversationPlanOptions({ path }));
+  const dismissPlanMutation = useMutation(dismissConversationPlanMutation());
 
   const refresh = useCallback(async (): Promise<void> => {
     await Promise.all([
@@ -257,6 +260,17 @@ export function useChat(conversationId: string): ChatApi {
     showLatest: leave,
     cards,
     plan: live?.plan ?? planQuery.data?.steps ?? null,
+    dismissPlan: () => {
+      dismissPlanMutation.mutate(
+        { path },
+        {
+          onSuccess: () => {
+            dispatch({ type: "plan.dismissed" });
+            queryClient.setQueryData(getConversationPlanQueryKey({ path }), { steps: null });
+          },
+        },
+      );
+    },
     problem,
     busy: actions.busy,
     overLimit,

@@ -17,6 +17,11 @@ test("the Mini App opens the hub home from its first tab", () => {
   expect(activeMobileTab(tabs, "/chat", null)).toBe(1);
 });
 
+test("More is not taken for the chat it is nested under", () => {
+  const tabs = shownTabs(core, null, MINI_DEFAULTS);
+  expect(activeMobileTab(tabs, "/tma/more", null)).toBe(-1);
+});
+
 test("saved tabs stay ordered when a module disappears, with Home as an empty fallback", () => {
   expect(
     shownTabs(core, ["notifications", "module:acme", "home"], MINI_DEFAULTS).map(({ id }) => id),

@@ -301,6 +301,10 @@ Same layout, density and token roles as dark. Dark foreground on amber, adjusted
 
 Use mobile header, solid bottom tab bar, accessible touch targets and safe-area spacing. More opens remaining sections. Avoid duplicate navigation and desktop sidebar. Content should remain usable with keyboard open.
 
+The Mini App opens at the chat unless another start section is chosen in Appearance; later presses on the chat tab still open the chat. A route that takes time shows a skeleton at once, so the previous screen never looks frozen or takes a second tap.
+
+A plan can be dismissed once its run is over. Plans with no run and cards with no answer for 24 hours are dropped; background tasks and nightly memory cards keep their own windows.
+
 ### 9.2 Mini App
 
 Use Telegram `colorScheme`, safe areas, BackButton and MainButton where appropriate. Avoid conflicting navigation controls. Keep the same module views and theme tokens; reduce background opacity. No separate sign-in screen when `initData` is valid.

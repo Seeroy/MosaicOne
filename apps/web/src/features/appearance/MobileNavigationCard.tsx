@@ -35,6 +35,7 @@ export function MobileNavigationCard() {
   } = useMobileTabs(miniApp ? "miniapp" : "web", useModuleNav());
   const [draft, setDraft] = useState<string[]>();
   const [draftLabels, setDraftLabels] = useState<boolean>();
+  const [draftStart, setDraftStart] = useState<string>();
   const save = useMutation({
     ...setMobileNavigationMutation(),
     meta: OWN_FEEDBACK,
@@ -42,6 +43,7 @@ export function MobileNavigationCard() {
       client.setQueryData(getMobileNavigationQueryKey(), value);
       setDraft(undefined);
       setDraftLabels(undefined);
+      setDraftStart(undefined);
     },
   });
   const chosen = draft ?? tabs.map((tab) => tab.id);
@@ -52,7 +54,12 @@ export function MobileNavigationCard() {
   const remaining = available.filter(({ id }) => !chosen.includes(id));
   const pending = preference.isPending || save.isPending;
   const showLabels = draftLabels ?? savedLabels;
-  const changed = draft !== undefined || showLabels !== savedLabels;
+  const savedStart = preference.data?.start ?? "chat";
+  // a section of a removed module opens the chat, and reads as it
+  const known = (id: string): string => (available.some((tab) => tab.id === id) ? id : "chat");
+  const start = known(draftStart ?? savedStart);
+  const changed = draft !== undefined || showLabels !== savedLabels || start !== known(savedStart);
+  const starts = available.map(({ id, label }) => ({ value: id, label }));
 
   return (
     <section
@@ -105,6 +112,31 @@ export function MobileNavigationCard() {
                 disabled={pending}
                 onCheckedChange={setDraftLabels}
               />
+            </div>
+            <div className="flex max-w-lg flex-col gap-1.5">
+              <span className="text-sm" aria-hidden="true">
+                {t("start")}
+              </span>
+              <Select
+                items={starts}
+                value={start}
+                disabled={pending}
+                onValueChange={(value) => {
+                  if (value) setDraftStart(value);
+                }}
+              >
+                <SelectTrigger aria-label={t("start")} className="min-h-11 w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent alignItemWithTrigger={false}>
+                  {available.map(({ id, label, icon: Icon }) => (
+                    <SelectItem key={id} value={id} label={label}>
+                      <Icon weight="duotone" aria-hidden="true" />
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <ol className="divide-border max-w-lg divide-y" aria-label={t("title")}>
               {items.map(({ id, label, icon: Icon }, index) => (
@@ -202,6 +234,7 @@ export function MobileNavigationCard() {
                     body: {
                       tabs: draft ? items.map((item) => item.id) : preference.data.tabs,
                       showLabels,
+                      start: start === "chat" ? null : start,
                     },
                   })
                 }
@@ -211,13 +244,24 @@ export function MobileNavigationCard() {
               <Button
                 type="button"
                 variant="outline"
-                disabled={pending || (!changed && preference.data.tabs === null && savedLabels)}
+                disabled={
+                  pending ||
+                  (!changed &&
+                    preference.data.tabs === null &&
+                    preference.data.start === null &&
+                    savedLabels)
+                }
                 onClick={() => {
-                  if (preference.data.tabs !== null || !savedLabels) {
-                    save.mutate({ body: { tabs: null, showLabels: true } });
+                  if (
+                    preference.data.tabs !== null ||
+                    preference.data.start !== null ||
+                    !savedLabels
+                  ) {
+                    save.mutate({ body: { tabs: null, showLabels: true, start: null } });
                   } else {
                     setDraft(undefined);
                     setDraftLabels(undefined);
+                    setDraftStart(undefined);
                   }
                 }}
               >

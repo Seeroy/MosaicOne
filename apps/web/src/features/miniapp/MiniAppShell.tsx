@@ -4,7 +4,8 @@ import { DotsThreeOutline } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { type ReactNode, useEffect, ViewTransition } from "react";
+import { type ReactNode, Suspense, useEffect, ViewTransition } from "react";
+import { markOpened } from "@/features/miniapp/launch.ts";
 import { useFirstRun } from "@/features/onboarding/useFirstRun.ts";
 import { ThemeReport } from "@/features/privacy/ThemeReport";
 import { useIsAdministrator } from "@/shared/access/useIsAdministrator.ts";
@@ -18,6 +19,7 @@ import { isMiniAppRoot } from "@/shared/telegram/paths.ts";
 import { FloatingTabBar } from "@/shared/tabbar/FloatingTabBar";
 import { tabClass } from "@/shared/tabbar/tab-class.ts";
 import { UpdateMark } from "@/shared/updates/UpdateMark";
+import { TopProgress } from "@/shared/navigation/TopProgress";
 import { PAGE_CHANGE, PAGE_LINK } from "@/shared/navigation/transitions";
 import { useBackButton } from "@/shared/telegram/useMiniApp";
 
@@ -37,6 +39,10 @@ export function MiniAppShell({ children }: { children: ReactNode }) {
   const moreActive = active < 0;
   const root = isMiniAppRoot(pathname) || tabs.some(({ href }) => href === pathname);
   useBackButton(root ? null : router.back);
+  // a launch that lands elsewhere must not redirect a later press on the chat
+  useEffect(() => {
+    if (pathname !== "/tma") markOpened();
+  }, [pathname]);
   // somebody who just joined starts with their first run; the wizard of the installation stays on the web
   const administrator = useIsAdministrator();
   const firstRunDone = useFirstRun();
@@ -97,6 +103,9 @@ export function MiniAppShell({ children }: { children: ReactNode }) {
         </Link>
       </FloatingTabBar>
       <TourHost />
+      <Suspense>
+        <TopProgress />
+      </Suspense>
     </div>
   );
 }

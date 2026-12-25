@@ -1534,6 +1534,7 @@
     },
     "plan": {
       "overline": "Plan",
+      "dismiss": "Dismiss the plan",
       "title": "Plan",
       "progress": "Steps: {done} of {total}",
       "finished": "All steps done",
@@ -4610,6 +4611,7 @@
     "mobileNavigation": {
       "title": "Bottom navigation",
       "hint": "Choose up to five sections and arrange them in order. More always stays on the bar. This layout is shared between the mobile site and Telegram.",
+      "start": "Mini App opens at",
       "showLabels": "Show labels",
       "moveUp": "Move “{name}” up",
       "moveDown": "Move “{name}” down",

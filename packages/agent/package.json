@@ -22,6 +22,7 @@
     "./model-cache": "./src/prisma/model-cache.ts",
     "./executor": "./src/prisma/executor.ts",
     "./plans": "./src/prisma/plans.ts",
+    "./stale": "./src/prisma/stale.ts",
     "./parts": "./src/prisma/parts.ts",
     "./run-watch": "./src/prisma/run-watch.ts",
     "./run-queue": "./src/prisma/run-queue.ts",

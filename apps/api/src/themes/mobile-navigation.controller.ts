@@ -36,15 +36,17 @@ const Tabs = z
   .max(5)
   .refine((value) => new Set(value).size === value.length, "Each tab appears once")
   .nullable();
+const Start = TabId.nullable();
 const MobileNavigation = z
-  .object({ tabs: Tabs, showLabels: z.boolean() })
+  .object({ tabs: Tabs, showLabels: z.boolean(), start: Start })
   .meta({ id: "MobileNavigation" });
-const MobileNavigationInput = MobileNavigation.partial({ showLabels: true }).meta({
+const MobileNavigationInput = MobileNavigation.partial({ showLabels: true, start: true }).meta({
   id: "MobileNavigationInput",
 });
-const DEFAULT_NAVIGATION = { tabs: null, showLabels: true };
+const DEFAULT_NAVIGATION = { tabs: null, showLabels: true, start: null };
 const StoredNavigation = z.union([
-  MobileNavigation,
+  // saved before there was a start section
+  MobileNavigation.extend({ start: Start.default(null) }),
   Tabs.transform((tabs) => ({ ...DEFAULT_NAVIGATION, tabs })),
 ]);
 
@@ -71,16 +73,21 @@ export class MobileNavigationController {
   @Put()
   @Endpoint({
     operationId: "setMobileNavigation",
-    summary: "Set up to five mobile tabs in display order and choose whether to show labels",
+    summary:
+      "Set up to five mobile tabs in display order and choose whether to show labels and where the Mini App opens",
     response: MobileNavigation,
   })
   async save(
     @Body({ schema: MobileNavigationInput }) body: z.output<typeof MobileNavigationInput>,
   ) {
     const userId = RequestContext.userId();
-    const showLabels = body.showLabels ?? (await this.readFor(userId)).showLabels;
-    const value = { tabs: body.tabs, showLabels };
-    if (value.tabs === null && showLabels) await removeUserSetting(this.prisma, userId, KEY);
+    const saved = await this.readFor(userId);
+    const showLabels = body.showLabels ?? saved.showLabels;
+    // null is a choice of its own: back to the chat
+    const start = body.start === undefined ? saved.start : body.start;
+    const value = { tabs: body.tabs, showLabels, start };
+    if (value.tabs === null && showLabels && start === null)
+      await removeUserSetting(this.prisma, userId, KEY);
     else await writeUserSetting(this.prisma, userId, KEY, value);
     return value;
   }

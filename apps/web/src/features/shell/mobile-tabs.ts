@@ -64,6 +64,8 @@ export function activeMobileTab(
 ): number {
   const matches = (id: string) => tabs.findIndex((tab) => tab.id === id);
   const known = tabOf(pathname);
+  // "More" lives under /tma, which would otherwise read as the chat
+  if (known === "/tma/more") return -1;
   if (known === "/") return matches("home");
   if (known === "/tma") return matches("chat");
   if (known === "/chats") return matches("chats");

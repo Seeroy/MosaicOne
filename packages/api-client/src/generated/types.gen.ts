@@ -2820,11 +2820,13 @@ export type MiniAppSignInBody = {
 export type MobileNavigation = {
     tabs: Array<'home' | 'chat' | 'chats' | 'today' | 'calendar' | 'notifications' | 'artifacts' | 'memory' | 'settings' | string> | null;
     showLabels: boolean;
+    start: 'home' | 'chat' | 'chats' | 'today' | 'calendar' | 'notifications' | 'artifacts' | 'memory' | 'settings' | string | null;
 };
 
 export type MobileNavigationInput = {
     tabs: Array<'home' | 'chat' | 'chats' | 'today' | 'calendar' | 'notifications' | 'artifacts' | 'memory' | 'settings' | string> | null;
     showLabels?: boolean;
+    start?: 'home' | 'chat' | 'chats' | 'today' | 'calendar' | 'notifications' | 'artifacts' | 'memory' | 'settings' | string | null;
 };
 
 export type ModelChoice = {
@@ -10006,7 +10008,7 @@ export type SetMobileNavigationError = SetMobileNavigationErrors[keyof SetMobile
 
 export type SetMobileNavigationResponses = {
     /**
-     * Set up to five mobile tabs in display order and choose whether to show labels
+     * Set up to five mobile tabs in display order and choose whether to show labels and where the Mini App opens
      */
     200: MobileNavigation;
 };
@@ -13042,6 +13044,37 @@ export type ListPendingToolCallsResponses = {
 };
 
 export type ListPendingToolCallsResponse = ListPendingToolCallsResponses[keyof ListPendingToolCallsResponses];
+
+export type DismissConversationPlanData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/conversations/{id}/plan';
+};
+
+export type DismissConversationPlanErrors = {
+    /**
+     * VALIDATION_FAILED
+     */
+    400: ProblemDetails;
+    /**
+     * INTERNAL
+     */
+    500: ProblemDetails;
+};
+
+export type DismissConversationPlanError = DismissConversationPlanErrors[keyof DismissConversationPlanErrors];
+
+export type DismissConversationPlanResponses = {
+    /**
+     * Put away the plan of a conversation
+     */
+    204: void;
+};
+
+export type DismissConversationPlanResponse = DismissConversationPlanResponses[keyof DismissConversationPlanResponses];
 
 export type GetConversationPlanData = {
     body?: never;

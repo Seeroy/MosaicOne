@@ -12,6 +12,7 @@ import {
 } from "@mosaic/core";
 import { checkBudgets } from "@mosaic/agent";
 import { EVENING_JOB } from "@mosaic/agent/asks";
+import { expireStale } from "@mosaic/agent/stale";
 import { noteBotReach } from "@mosaic/instance";
 import { ModuleManager, measureModuleData } from "@mosaic/module-runtime";
 import { jobFireHandler } from "@mosaic/jobs";
@@ -215,7 +216,7 @@ class SchedulerWorker implements OnModuleInit, OnApplicationShutdown {
     }
   }
 
-  /** Old audit and log entries and ended sessions; hourly is often enough */
+  /** Old audit and log entries, ended sessions, left plans and cards; hourly is often enough */
   private async sweep(): Promise<void> {
     const now = Date.now();
     if (now - this.lastSweep < SWEEP_EVERY_MS) return;
@@ -225,6 +226,9 @@ class SchedulerWorker implements OnModuleInit, OnApplicationShutdown {
     if (removed > 0) this.logger.log(`removed ${removed} old audit entries`);
     await purgeLogs(this.prisma, LOG_RETENTION_DAYS);
     await purgeSessions(this.prisma);
+    const stale = await expireStale(this.prisma);
+    if (stale.cards + stale.plans > 0)
+      this.logger.log(`dropped ${stale.cards} unanswered card(s), ${stale.plans} left plan(s)`);
     this.measure();
   }
 

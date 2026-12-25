@@ -90,5 +90,5 @@ test("settings archives require a fresh code and reseal secrets after import", a
   );
   expect(dest.open(found.rows[0]?.sealed ?? "").plain).toBe("example-secret");
   const layout = await call("GET", layoutPath);
-  expect(await layout.json()).toEqual({ tabs, showLabels: false });
+  expect(await layout.json()).toEqual({ tabs, showLabels: false, start: null });
 });

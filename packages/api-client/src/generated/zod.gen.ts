@@ -3711,7 +3711,21 @@ export const zMobileNavigation = z.object({
             'memory',
             'settings'
         ]), z.string().max(160).regex(/^(?:module|section):[a-z][a-z0-9-]{0,62}(?:\/[a-zA-Z0-9_-]+)*$/)])).min(1).max(5).nullable(),
-    showLabels: z.boolean()
+    showLabels: z.boolean(),
+    start: z.union([
+        z.enum([
+            'home',
+            'chat',
+            'chats',
+            'today',
+            'calendar',
+            'notifications',
+            'artifacts',
+            'memory',
+            'settings'
+        ]),
+        z.string().max(160).regex(/^(?:module|section):[a-z][a-z0-9-]{0,62}(?:\/[a-zA-Z0-9_-]+)*$/)
+    ]).nullable()
 });
 
 export const zMobileNavigationInput = z.object({
@@ -3726,7 +3740,21 @@ export const zMobileNavigationInput = z.object({
             'memory',
             'settings'
         ]), z.string().max(160).regex(/^(?:module|section):[a-z][a-z0-9-]{0,62}(?:\/[a-zA-Z0-9_-]+)*$/)])).min(1).max(5).nullable(),
-    showLabels: z.boolean().optional()
+    showLabels: z.boolean().optional(),
+    start: z.union([
+        z.enum([
+            'home',
+            'chat',
+            'chats',
+            'today',
+            'calendar',
+            'notifications',
+            'artifacts',
+            'memory',
+            'settings'
+        ]),
+        z.string().max(160).regex(/^(?:module|section):[a-z][a-z0-9-]{0,62}(?:\/[a-zA-Z0-9_-]+)*$/)
+    ]).nullish()
 });
 
 export const zModelChoice = z.object({
@@ -7998,7 +8026,7 @@ export const zGetMobileNavigationResponse = zMobileNavigation;
 export const zSetMobileNavigationBody = zMobileNavigationInput;
 
 /**
- * Set up to five mobile tabs in display order and choose whether to show labels
+ * Set up to five mobile tabs in display order and choose whether to show labels and where the Mini App opens
  */
 export const zSetMobileNavigationResponse = zMobileNavigation;
 
@@ -8749,6 +8777,15 @@ export const zListPendingToolCallsPath = z.object({
  * Cards still waiting for the owner in a conversation
  */
 export const zListPendingToolCallsResponse = zPendingToolCalls;
+
+export const zDismissConversationPlanPath = z.object({
+    id: z.uuid()
+});
+
+/**
+ * Put away the plan of a conversation
+ */
+export const zDismissConversationPlanResponse = z.void();
 
 export const zGetConversationPlanPath = z.object({
     id: z.uuid()

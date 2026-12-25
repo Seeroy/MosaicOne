@@ -73,6 +73,7 @@ export type ChatAction =
   | { type: "attach"; runId: string }
   | { type: "event"; event: AgentEventView }
   | { type: "undone"; toolCallId: string }
+  | { type: "plan.dismissed" }
   | { type: "clear" };
 
 const initialLiveRun = (runId: string): LiveRun => ({
@@ -210,6 +211,8 @@ export function chatReducer(state: LiveRun | null, action: ChatAction): LiveRun 
             ),
           }
         : state;
+    case "plan.dismissed":
+      return state ? { ...state, plan: null } : state;
     case "clear":
       return null;
     default:
