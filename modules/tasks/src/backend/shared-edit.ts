@@ -2,7 +2,7 @@ import type { ModuleShares, OpenedShare } from "@mosaic/sdk";
 import { ModuleError, todayIn } from "@mosaic/sdk";
 import type { SharedAdd, SharedPatch } from "./shared-edit-schemas.ts";
 import type { SharedTask } from "./shared-lists.ts";
-import type { TaskRow } from "./task-row.ts";
+import { TaskHidden, type TaskRow } from "./task-row.ts";
 import { createTasksStore } from "./tasks-store.ts";
 import type { TasksDb } from "./tasks-db.ts";
 
@@ -79,7 +79,7 @@ const guarded = async <T>(work: () => Promise<T>): Promise<T> => {
   try {
     return await work();
   } catch (error: unknown) {
-    if (refusedByPolicy(error)) throw new ListNotEditable();
+    if (refusedByPolicy(error) || error instanceof TaskHidden) throw new ListNotEditable();
     throw error;
   }
 };

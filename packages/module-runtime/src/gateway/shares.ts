@@ -16,8 +16,25 @@ function requireKind(grants: ModuleGrants, kind: string): void {
   }
 }
 
-/** a grant to write that holds now, in a call the core bound as one that may write */
-async function writableGrant(
+const REPORT_WINDOW_MS = 30_000;
+
+/** grants just opened to write: a revoke deletes the row while the write it allowed may still be unreported */
+const justOpened = new Map<string, { share: LiveShare; until: number }>();
+
+const openedKey = (slug: string, userId: string, grantId: string): string =>
+  `${slug}:${userId}:${grantId}`;
+
+function rememberOpened(slug: string, userId: string, share: LiveShare): void {
+  const now = Date.now();
+  for (const [key, entry] of justOpened) if (entry.until <= now) justOpened.delete(key);
+  justOpened.set(openedKey(slug, userId, share.grantId), { share, until: now + REPORT_WINDOW_MS });
+}
+
+/**
+ * The grant a finished write is reported under, in a call the core bound as one that may write.
+ * It opens no data: every statement is still checked against the grant by the database
+ */
+async function reportableGrant(
   grants: ModuleGrants,
   services: GatewayServices,
   userId: string,
@@ -28,8 +45,10 @@ async function writableGrant(
   const found = (await services.shares.live(userId, { space: grants.slug })).find(
     (share) => share.grantId === grantId && share.level === "write",
   );
-  if (!found) throw new PermissionDenied(`${grants.slug}: no such grant`);
-  return found;
+  if (found) return found;
+  const opened = justOpened.get(openedKey(grants.slug, userId, grantId));
+  if (opened && opened.until > Date.now()) return opened.share;
+  throw new PermissionDenied(`${grants.slug}: no such grant`);
 }
 
 // whether this entry may open anything is read from the call the core itself bound, never from the parameters
@@ -72,7 +91,10 @@ export const SHARE_HANDLERS = {
       }
       const { grantId, ownerId, ownerName } = found;
       // each opening to write counts, so one editor cannot flood the events and notices of an owner
-      if (level === "write") await services.shares.takeWrite(grantId);
+      if (level === "write") {
+        await services.shares.takeWrite(grantId);
+        rememberOpened(grants.slug, userId, found);
+      }
       return { grantId, ownerId, ownerName, level: found.level };
     },
   ),
@@ -93,7 +115,7 @@ export const SHARE_HANDLERS = {
       details: JsonObjectSchema.optional(),
     }),
     async ({ grants, services }, { userId, grantId, action, details }) => {
-      const found = await writableGrant(grants, services, userId, grantId);
+      const found = await reportableGrant(grants, services, userId, grantId);
       const line = { action: `${grants.slug}.${action}`, details: { ...details, grant: grantId } };
       await services.audit.note(grants.slug, grants.id, {
         userId,
@@ -123,7 +145,7 @@ export const SHARE_HANDLERS = {
       if (!grants.publishes.includes(type)) {
         throw new PermissionDenied(`${grants.slug} does not list ${type} in events.publishes`);
       }
-      const found = await writableGrant(grants, services, userId, grantId);
+      const found = await reportableGrant(grants, services, userId, grantId);
       await services.shares.emit(grants.slug, {
         ownerId: found.ownerId,
         actorId: userId,

@@ -2,7 +2,7 @@ import type { Kysely } from "kysely";
 import { appendItems } from "./checklist-store.ts";
 import { normalizeRule } from "./repeat.ts";
 import { setTaskDone } from "./task-completion.ts";
-import { findTask, type TaskRow } from "./task-row.ts";
+import { findTask, findWritten, type TaskRow } from "./task-row.ts";
 import type { TasksDb } from "./tasks-db.ts";
 
 export interface TaskChanges {
@@ -42,7 +42,7 @@ export function taskWrites(db: Kysely<TasksDb>) {
       },
     ): Promise<TaskRow> {
       const rrule = input.repeat ? normalizeRule(input.repeat) : null;
-      const created = await db.transaction().execute(async (tx) => {
+      return db.transaction().execute(async (tx) => {
         const inserted = await tx
           .insertInto("task")
           .values({
@@ -59,33 +59,32 @@ export function taskWrites(db: Kysely<TasksDb>) {
           .returning("id")
           .executeTakeFirstOrThrow();
         await appendItems(tx, userId, inserted.id, input.items ?? []);
-        return inserted;
+        return findWritten(tx, userId, inserted.id);
       });
-      const row = await findTask(db, userId, created.id);
-      if (!row) throw new Error("The task vanished right after it was created");
-      return row;
     },
 
     async update(userId: string, id: string, changes: TaskChanges): Promise<TaskRow | null> {
       const repeat = changes.repeat;
-      const result = await db
-        .updateTable("task")
-        .set(changeSet(changes))
-        .$if(repeat !== undefined, (query) =>
-          query.set((eb) =>
-            repeat?.rule
-              ? {
-                  rrule: normalizeRule(repeat.rule),
-                  due_on: eb.fn.coalesce("due_on", eb.val(repeat.today)),
-                  series_start: eb.fn.coalesce("due_on", eb.val(repeat.today)),
-                }
-              : { rrule: null, series_start: null },
-          ),
-        )
-        .where("user_id", "=", userId)
-        .where("id", "=", id)
-        .executeTakeFirst();
-      return result.numUpdatedRows > 0n ? findTask(db, userId, id) : null;
+      return db.transaction().execute(async (tx) => {
+        const result = await tx
+          .updateTable("task")
+          .set(changeSet(changes))
+          .$if(repeat !== undefined, (query) =>
+            query.set((eb) =>
+              repeat?.rule
+                ? {
+                    rrule: normalizeRule(repeat.rule),
+                    due_on: eb.fn.coalesce("due_on", eb.val(repeat.today)),
+                    series_start: eb.fn.coalesce("due_on", eb.val(repeat.today)),
+                  }
+                : { rrule: null, series_start: null },
+            ),
+          )
+          .where("user_id", "=", userId)
+          .where("id", "=", id)
+          .executeTakeFirst();
+        return result.numUpdatedRows > 0n ? findWritten(tx, userId, id) : null;
+      });
     },
 
     setDone: (userId: string, id: string, done: boolean, today: string): Promise<TaskRow | null> =>

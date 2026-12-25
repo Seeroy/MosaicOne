@@ -3,7 +3,7 @@
   "id": "mosaic.tasks",
   "slug": "tasks",
   "name": { "ru": "Задачи", "en": "Tasks" },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": {
     "ru": "Задачи со сроками, приоритетом и списками, экран «Сегодня»",
     "en": "Tasks with due dates, priorities and lists, a Today view"

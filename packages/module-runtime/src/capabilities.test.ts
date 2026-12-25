@@ -1,8 +1,8 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, setSystemTime, test } from "bun:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { AppError, RightsErrors } from "@mosaic/core";
+import { AppError, type LiveShare, PERSON_SHARES, RightsErrors } from "@mosaic/core";
 import { ManifestSchema } from "@mosaic/sdk";
 import { CoreGateway } from "./capabilities.ts";
 import type { CoreMethod } from "./capabilities.ts";
@@ -346,5 +346,70 @@ describe("registration in activate", () => {
   test("two providers or views of one id are a mistake, not a silent override", async () => {
     const body = `export default { activate(ctx) { const p = { id: "x", title: "X", search: async () => [] }; ctx.search.register(p); ctx.search.register(p); } };`;
     await expect(activate(body)).rejects.toThrow("Activation of demo failed");
+  });
+});
+
+// a revoke that lands between a write and its report must not fail the write that already happened
+describe("reporting a write into something shared", () => {
+  const grant: LiveShare = {
+    grantId: "018f0000-0000-7000-8000-000000000301",
+    ownerId: OTHER,
+    ownerName: "Alex",
+    recipientName: "Sam",
+    space: "demo",
+    kind: "list",
+    resourceId: "list1",
+    level: "write",
+    inBrief: false,
+  };
+  const manifest = {
+    events: { publishes: ["demo.changed"] },
+    shares: [
+      {
+        kind: "list",
+        title: { ru: "Список", en: "List" },
+        entity: "list",
+        root: { table: "list", key: "id" },
+      },
+    ],
+  };
+
+  const opened = async () => {
+    let revoked = false;
+    const emitted: string[] = [];
+    const real = unboundGateway(manifest, {
+      shares: {
+        ...services.shares,
+        live: async () => (revoked ? [] : [grant]),
+        emit: async (_slug, event) => {
+          emitted.push(event.type);
+        },
+      },
+    });
+    const call = (name: CoreMethod, params: object) =>
+      bindUser(OWNER, () => real.call(name, { userId: OWNER, ...params }), {
+        share: PERSON_SHARES,
+      });
+    await call("shares.open", { kind: "list", id: "list1", level: "write" });
+    revoked = true;
+    const report = () =>
+      call("shares.emit", { grantId: grant.grantId, type: "demo.changed", payload: {} });
+    return { emitted, report };
+  };
+
+  test("still reaches the owner when the grant was revoked right after it was opened", async () => {
+    const { emitted, report } = await opened();
+    await report();
+    expect(emitted).toEqual(["demo.changed"]);
+  });
+
+  test("is refused once the opening is old", async () => {
+    const { report } = await opened();
+    setSystemTime(new Date(Date.now() + 31_000));
+    try {
+      await expect(report()).rejects.toThrow("no such grant");
+    } finally {
+      setSystemTime();
+    }
   });
 });

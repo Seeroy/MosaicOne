@@ -113,3 +113,19 @@ export async function findTask(
   const stored = await selectTasks(db, userId).where("task.id", "=", id).executeTakeFirst();
   return stored ? toRow(stored) : null;
 }
+
+/** A row just written cannot be read back: what opened it, a share, is gone */
+export class TaskHidden extends Error {
+  override readonly name = "TaskHidden";
+}
+
+/** Read inside the writing transaction, so a write nobody may see any more is rolled back */
+export async function findWritten(
+  tx: Kysely<TasksDb>,
+  userId: string,
+  id: string,
+): Promise<TaskRow> {
+  const row = await findTask(tx, userId, id);
+  if (!row) throw new TaskHidden();
+  return row;
+}

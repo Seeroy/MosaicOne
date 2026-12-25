@@ -1,7 +1,7 @@
 import type { Kysely, Selectable } from "kysely";
 import { copyChecklist } from "./checklist-store.ts";
 import { nextDue } from "./repeat.ts";
-import { findTask, type TaskRow } from "./task-row.ts";
+import { findTask, findWritten, type TaskRow } from "./task-row.ts";
 import type { TasksDb } from "./tasks-db.ts";
 
 /** The next instance of a repeating task; null when it does not repeat or the series is over */
@@ -71,6 +71,6 @@ export function setTaskDone(
       .set({ done_at: done ? new Date() : null, spawned_id: spawned, updated_at: new Date() })
       .where("id", "=", id)
       .execute();
-    return findTask(tx, userId, id);
+    return findWritten(tx, userId, id);
   });
 }
