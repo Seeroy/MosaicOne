@@ -1107,6 +1107,7 @@
       "unknown": "Error {code}. Details are on the web, in agent runs."
     },
     "notification": {
+      "chosen": "Selected: “{label}”",
       "done": "Done",
       "undo": "Undo",
       "undone": "Undone",

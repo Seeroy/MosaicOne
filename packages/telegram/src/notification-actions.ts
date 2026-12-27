@@ -8,11 +8,20 @@ import type { DraftPort } from "./ports/drafts.ts";
 import type { NotificationActionPort } from "./ports/notifications.ts";
 import { sendNotification } from "./sender.ts";
 import { settleMessage } from "./settle.ts";
-import { botTexts } from "./texts.ts";
+import { botTexts, format } from "./texts.ts";
 
 /** `na:<notification id>:<index>` runs a stored button, `nu:<action id>` takes the run back */
 const RUN_CALLBACK = /^na:([0-9a-f-]{36}):([0-3])$/;
 const UNDO_CALLBACK = /^nu:([0-9a-f-]{36})$/;
+
+function pressedLabel(ctx: Context): string | undefined {
+  const message = ctx.callbackQuery?.message;
+  const markup = message && "reply_markup" in message ? message.reply_markup : undefined;
+  return markup?.inline_keyboard
+    .flat()
+    .find((button) => "callback_data" in button && button.callback_data === ctx.callbackQuery?.data)
+    ?.text;
+}
 
 export function registerNotificationActions(
   bot: Composer<Context>,
@@ -48,10 +57,16 @@ export function registerNotificationActions(
       }
       case "done": {
         await ctx.answerCallbackQuery(texts.notification.done);
+        // the title still tells what happened before the press, so the outcome names the button
+        const label = pressedLabel(ctx);
         const keyboard = new InlineKeyboard();
         if (result.undoId !== undefined)
           keyboard.text(texts.notification.undo, `nu:${result.undoId}`);
-        await settleMessage(ctx, marked("done", texts.notification.done), keyboard);
+        const status =
+          label === undefined
+            ? texts.notification.done
+            : format(texts.notification.chosen, { label });
+        await settleMessage(ctx, marked("done", status), keyboard);
         return;
       }
       case "confirm": {
