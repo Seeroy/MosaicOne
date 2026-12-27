@@ -1,4 +1,5 @@
 import { mkdir, readdir, writeFile } from "node:fs/promises";
+import { connect } from "node:net";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { type Database, PRISMA } from "@mosaic/core";
@@ -29,41 +30,50 @@ afterAll(async () => {
   await api.stop();
 });
 
-const open = async (cookie: string): Promise<{ response: Response; abort: AbortController }> => {
-  const abort = new AbortController();
-  const response = await fetch(`${api.base}/api/module-ui/changes`, {
-    headers: { cookie },
-    signal: abort.signal,
+const PATH = "/api/module-ui/changes";
+
+/** A plain socket, since aborting a fetch does not promise that its connection is closed */
+const open = (cookie: string): Promise<{ status: number; close: () => void }> => {
+  const { hostname, port, host } = new URL(api.base);
+  return new Promise((resolve, reject) => {
+    // a URL keeps the brackets of an IPv6 address, a socket does not take them
+    const socket = connect(Number(port), hostname.replace(/^\[|\]$/g, ""), () => {
+      socket.write(`GET ${PATH} HTTP/1.1\r\nHost: ${host}\r\nCookie: ${cookie}\r\n\r\n`);
+    });
+    socket.once("error", reject);
+    socket.once("data", (chunk) => {
+      const status = Number(chunk.toString().split(" ")[1]);
+      resolve({ status, close: () => socket.destroy() });
+    });
   });
-  return { response, abort };
 };
 
 describe("open live streams", () => {
   test("an account holds a few, the next is refused and a closed one frees its place", async () => {
     const slots = api.app.get(StreamSlots);
-    const held: AbortController[] = [];
+    const held: Array<() => void> = [];
     for (let index = 0; index < 8; index += 1) {
       const stream = await open(owner);
-      expect(stream.response.status).toBe(200);
-      held.push(stream.abort);
+      expect(stream.status).toBe(200);
+      held.push(stream.close);
     }
     await until(() => slots.openOf(ownerId) === 8, "eight open streams");
-    const refused = await open(owner);
-    expect(refused.response.status).toBe(429);
-    expect(z.object({ code: z.string() }).parse(await refused.response.json()).code).toBe(
+    const refused = await fetch(`${api.base}${PATH}`, { headers: { cookie: owner } });
+    expect(refused.status).toBe(429);
+    expect(z.object({ code: z.string() }).parse(await refused.json()).code).toBe(
       "STREAM_LIMIT_REACHED",
     );
 
     // another account is not affected by the first
     const other = await open(second);
-    expect(other.response.status).toBe(200);
+    expect(other.status).toBe(200);
     expect(slots.openOf(secondId)).toBe(1);
 
-    held[0]?.abort();
+    held[0]?.();
     await until(() => slots.openOf(ownerId) === 7, "a freed place");
     const again = await open(owner);
-    expect(again.response.status).toBe(200);
-    for (const abort of [...held, again.abort, other.abort]) abort.abort();
+    expect(again.status).toBe(200);
+    for (const close of [...held, again.close, other.close]) close();
     await until(() => slots.openOf(ownerId) === 0 && slots.openOf(secondId) === 0, "all released");
   });
 });
