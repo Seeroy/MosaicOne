@@ -3,7 +3,7 @@ import { noteBotReach } from "@mosaic/instance";
 import { ASK_REF } from "@mosaic/agent/asks";
 import { BACKGROUND_SOURCE, JOB_SOURCE } from "@mosaic/jobs";
 import { claimUndelivered, markDelivered, type PendingNotification } from "@mosaic/scheduler";
-import { type InteractiveDelivery, isBotBlocked } from "@mosaic/telegram";
+import { hasMarkdownBody, type InteractiveDelivery, isBotBlocked } from "@mosaic/telegram";
 import {
   Inject,
   Injectable,
@@ -33,6 +33,7 @@ const plain = (item: PendingNotification): Extract<InteractiveDelivery, { kind: 
   message: {
     title: item.title,
     body: item.body,
+    ...(hasMarkdownBody(item.ref) && { markdown: true }),
     ...(!item.critical && { notificationId: item.id }),
   },
   views: [],
@@ -151,7 +152,13 @@ export class TelegramDeliveryService implements OnApplicationBootstrap, OnApplic
     return {
       ...fallback,
       // with a digest drawn below, its plain lines in the text would say everything twice
-      ...(result.views.length > 0 && { message: { ...fallback.message, body: result.reply } }),
+      ...(result.views.length > 0 && {
+        // the message in the chat opens with the title the notification already has
+        message: {
+          ...fallback.message,
+          body: result.reply.replace(`**${item.title}**`, "").trim(),
+        },
+      }),
       views,
       cards,
       artifactIds,

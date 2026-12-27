@@ -24,7 +24,7 @@ import {
   tick,
 } from "@mosaic/scheduler";
 import { PushFallback, type PushOptions } from "./push.ts";
-import { isBotBlocked } from "@mosaic/telegram";
+import { isBotBlocked, hasMarkdownBody } from "@mosaic/telegram";
 import { TelegramOutbox, type TelegramOutboxOptions } from "./telegram-outbox.ts";
 import { collectDue, type DueAutomation, runDue, syncAutomations } from "./automations.ts";
 import { ensureMemoryTidyJob, MEMORY_TIDY_JOB, runMemoryTidy } from "./memory-tidy.ts";
@@ -253,6 +253,7 @@ class SchedulerWorker implements OnModuleInit, OnApplicationShutdown {
         const messageId = await telegram.send(item.telegramId, {
           title: item.title,
           body: item.body,
+          ...(hasMarkdownBody(item.ref) && { markdown: true }),
           // a critical notice (security, spending limit) is not something to put off
           ...(!item.critical && { notificationId: item.id }),
           ...(item.actions !== null && {

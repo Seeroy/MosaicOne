@@ -114,6 +114,7 @@ export type {
 export type { InteractiveDelivery, SnoozePort, SnoozePreset } from "./ports/notifications.ts";
 export {
   createTelegramSender,
+  hasMarkdownBody,
   type TelegramMessage,
   type TelegramSender,
   isBotBlocked,

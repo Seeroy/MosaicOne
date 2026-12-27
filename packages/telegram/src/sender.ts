@@ -2,12 +2,15 @@ import { autoRetry } from "@grammyjs/auto-retry";
 import type { Locale } from "@mosaic/i18n";
 import { Api, GrammyError, InlineKeyboard } from "grammy";
 import type { InputRichMessage } from "grammy/types";
+import { z } from "zod";
 import { actionKeyboard } from "./action-keyboard.ts";
 import { heading } from "./blocks.ts";
 import { noLinkPreviews } from "./link-previews.ts";
 import { type BotLinks, resolveLinks, type ResolvedLinks, screenButton } from "./links.ts";
+import { markdownToHtml, splitMessage } from "./markdown.ts";
 import { marked } from "./marks.ts";
 import { listedBlocks } from "./notification-blocks.ts";
+import { richMarkdown } from "./rich-markdown.ts";
 import { snoozeKeyboard } from "./snooze.ts";
 import { botTexts, escapeHtml } from "./texts.ts";
 import { isNotModified } from "./transport.ts";
@@ -15,6 +18,8 @@ import { isNotModified } from "./transport.ts";
 export interface TelegramMessage {
   title: string;
   body: string;
+  /** the body is markdown of a model, such as a job result; otherwise it is shown as written */
+  markdown?: boolean | undefined;
   /** when set, the message carries the snooze buttons that point back at this notification */
   notificationId?: string | undefined;
   /** the language of the owner's profile, for the buttons */
@@ -26,6 +31,12 @@ export interface TelegramMessage {
   /** the in-app screen of what the message is about; a button when the hub has an address Telegram accepts */
   path?: string | undefined;
 }
+
+// read from the ref, since a snoozed result comes back with the hub as its source
+const MarkdownRef = z.union([z.object({ jobRunId: z.string() }), z.object({ taskId: z.string() })]);
+
+/** true for the results of jobs and background tasks, whose words are markdown of a model */
+export const hasMarkdownBody = (ref: unknown): boolean => MarkdownRef.safeParse(ref).success;
 
 /** What the worker needs from Telegram: say something to the owner. The bot itself lives in the api */
 export interface TelegramSender {
@@ -42,16 +53,19 @@ export async function sendNotification(
 ): Promise<number> {
   const { body, editMessageId } = message;
   const title = marked("notification", message.title);
-  const text = [`<b>${escapeHtml(title)}</b>`, body === "" ? "" : escapeHtml(body)]
-    .filter(Boolean)
-    .join("\n");
+  const formatted = message.markdown === true && body !== "";
+  // a long answer keeps its first part when Telegram refuses it as a rich message
+  const shown = formatted ? markdownToHtml(splitMessage(body)[0] ?? "") : escapeHtml(body);
+  const text = [`<b>${escapeHtml(title)}</b>`, shown].filter(Boolean).join("\n");
   const keyboard = keyboardOf(message, links);
   const markup = keyboard ? { reply_markup: keyboard } : {};
   const html = { parse_mode: "HTML" as const, ...markup };
   const chat = chatId.toString();
   // a brief and whatever else is written as lists is drawn with Telegram's own lists
-  const lists = listedBlocks(body);
-  const rich: InputRichMessage | null = lists && { blocks: [heading(title), ...lists] };
+  const lists = formatted ? null : listedBlocks(body);
+  const rich: InputRichMessage | null = formatted
+    ? { markdown: richMarkdown(`**${title}**\n\n${body}`) }
+    : lists && { blocks: [heading(title), ...lists] };
 
   if (editMessageId !== undefined) {
     if (rich && (await taken(() => api.editMessageText(chat, editMessageId, rich, markup))))

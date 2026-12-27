@@ -2,6 +2,7 @@ import type { ArtifactService } from "@mosaic/artifacts";
 import { type Database, isUniqueViolation, runAsSystem, runAsUser } from "@mosaic/core";
 import { toLocale } from "@mosaic/i18n";
 import { type AttachmentPart, partOf } from "@mosaic/media";
+import { withoutAppLinks } from "@mosaic/renderer";
 import { NOTIFICATION_BODY_CHARS, postToChat } from "./chat-message.ts";
 import { formatOf, notifyOwner, type RunWithJob } from "./job-run.ts";
 import { RUN_TEXTS } from "./runner-texts.ts";
@@ -62,7 +63,8 @@ export async function deliverResult(
     prisma,
     row,
     row.job.title,
-    body.join("\n\n").slice(0, NOTIFICATION_BODY_CHARS),
+    // app links go before the cut, half of one would reach the owner as a raw address
+    withoutAppLinks(body.join("\n\n")).slice(0, NOTIFICATION_BODY_CHARS),
     "job-result",
   );
 }
