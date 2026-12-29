@@ -24,6 +24,7 @@ interface Crumb {
     | "/chat"
     | "/calendar"
     | "/calendar?view=day"
+    | "/projects"
     | "/artifacts"
     | "/memory"
     | "/settings"
@@ -74,12 +75,12 @@ export function useCrumb(modules: readonly ModuleNavItem[]): Crumb | null {
     label: nav(entry.key),
     leaf: section
       ? settings(section.key)
-      : entry.key !== "chat" || pathname === "/chats"
-        ? undefined
-        : pathname === "/chat"
-          ? chats("main")
-          : pathname.startsWith("/projects/")
-            ? project?.title
+      : entry.key === "projects"
+        ? project?.title
+        : entry.key !== "chat" || pathname === "/chats"
+          ? undefined
+          : pathname === "/chat"
+            ? chats("main")
             : (open?.title ?? chats("untitled")),
     icon: <Icon weight="duotone" className={icon} />,
   };

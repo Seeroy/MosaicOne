@@ -19,7 +19,7 @@ describe("Mini App links", () => {
   test("a chat keeps the tab it was opened from", () => {
     expect(tabOf("/chat")).toBe("/tma");
     expect(tabOf("/c/0199")).toBe("/chats");
-    expect(tabOf("/projects/0199")).toBe("/chats");
+    expect(tabOf("/projects/0199")).toBeNull();
     expect(tabOf("/calendar")).toBe("/calendar");
     expect(tabOf("/settings/ai")).toBeNull();
   });

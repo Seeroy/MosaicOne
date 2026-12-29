@@ -5,6 +5,7 @@ import {
   ChatCircle,
   ClockCounterClockwise,
   Files,
+  FolderSimple,
   Gear,
   House,
   ListChecks,
@@ -19,6 +20,7 @@ export interface NavEntry {
     | "chat"
     | "today"
     | "calendar"
+    | "projects"
     | "artifacts"
     | "memory"
     | "jobs"
@@ -31,6 +33,7 @@ export interface NavEntry {
     | "/chats"
     | "/calendar?view=day"
     | "/calendar"
+    | "/projects"
     | "/artifacts"
     | "/memory"
     | "/settings"
@@ -47,6 +50,7 @@ export const CALENDAR: NavEntry = { key: "calendar", href: "/calendar", icon: Ca
 export const SETTINGS: NavEntry = { key: "settings", href: "/settings", icon: Gear };
 
 export const PLATFORM: readonly NavEntry[] = [
+  { key: "projects", href: "/projects", icon: FolderSimple },
   { key: "artifacts", href: "/artifacts", icon: Files },
   { key: "memory", href: "/memory", icon: Brain },
 ];
@@ -58,10 +62,7 @@ export const SYSTEM: readonly NavEntry[] = [
 ];
 
 export const isChatPath = (pathname: string): boolean =>
-  pathname === "/chat" ||
-  pathname === "/chats" ||
-  pathname.startsWith("/c/") ||
-  pathname.startsWith("/projects/");
+  pathname === "/chat" || pathname === "/chats" || pathname.startsWith("/c/");
 
 /** "today" is the day view of the calendar */
 export function isEntryActive(entry: NavEntry, pathname: string, view: string | null): boolean {
@@ -74,6 +75,7 @@ export function isEntryActive(entry: NavEntry, pathname: string, view: string | 
       return pathname === "/calendar" && view === "day";
     case "calendar":
       return isUnder(pathname, "/calendar") && view !== "day";
+    case "projects":
     case "artifacts":
     case "memory":
     case "settings":

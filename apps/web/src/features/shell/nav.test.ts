@@ -3,10 +3,11 @@ import { CALENDAR, CHAT, HOME, isEntryActive, SETTINGS, SYSTEM, TODAY } from "./
 
 describe("which entry of the navigation is current", () => {
   test("the chat section covers the main conversation, a chat and the list", () => {
-    for (const path of ["/chat", "/chats", "/c/abc", "/projects/abc"]) {
+    for (const path of ["/chat", "/chats", "/c/abc"]) {
       expect(isEntryActive(CHAT, path, null)).toBe(true);
     }
     expect(isEntryActive(HOME, "/chat", null)).toBe(false);
+    expect(isEntryActive(CHAT, "/projects/abc", null)).toBe(false);
   });
 
   test("the day view is today, any other view is the calendar", () => {

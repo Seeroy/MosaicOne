@@ -13,16 +13,22 @@ import { HoverItem, HoverList } from "@mosaic/ui/components/hover-list";
 
 const SHOWN = 5;
 
-/** Only a few are shown, so chats stay visible */
-export function ProjectList({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
+/** Only a few are shown beside the chats, so they stay visible; the projects screen shows all */
+export function ProjectList({
+  onNavigate,
+  limit = SHOWN,
+}: {
+  onNavigate?: (() => void) | undefined;
+  limit?: number | undefined;
+}) {
   const t = useTranslations("projects");
   const pathname = usePathname();
   const router = useRouter();
   const { projects, loading } = useProjects();
   const [all, setAll] = useState(false);
   const [creating, setCreating] = useState(false);
-  const shown = all ? projects : projects.slice(0, SHOWN);
-  const hidden = projects.length - SHOWN;
+  const shown = all ? projects : projects.slice(0, limit);
+  const hidden = projects.length - limit;
 
   return (
     <section>

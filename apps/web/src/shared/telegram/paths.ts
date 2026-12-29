@@ -23,9 +23,7 @@ export function tabOf(pathname: string): MiniAppTab | null {
   if (pathname === "/") return "/";
   // the main conversation has a different URL in the Mini App
   if (pathname === "/tma" || pathname === "/chat") return "/tma";
-  if (pathname === "/chats" || pathname.startsWith("/c/") || pathname.startsWith("/projects/")) {
-    return "/chats";
-  }
+  if (pathname === "/chats" || pathname.startsWith("/c/")) return "/chats";
   if (
     pathname === "/calendar" ||
     pathname.startsWith("/calendar/") ||
