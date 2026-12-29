@@ -261,6 +261,24 @@ export interface ArtifactRef {
 }
 
 /** The artifact library as the agent sees it (ADR-0016); the store knows the owner and the run behind it */
+export interface ArtifactSearchOptions {
+  kind?: ArtifactKind | undefined;
+  tag?: string | undefined;
+  /** added to the library within these instants, the second excluded */
+  addedFrom?: Date | undefined;
+  addedBefore?: Date | undefined;
+  limit: number;
+  /** only matters in a chat of a project */
+  wholeLibrary?: boolean | undefined;
+}
+
+export type ArtifactFound = ArtifactRef & {
+  snippet: string | null;
+  tags: string[];
+  /** when it came into the library, ISO 8601 */
+  addedAt: string;
+};
+
 export interface ArtifactStore {
   create(input: {
     kind: ArtifactKind;
@@ -278,14 +296,17 @@ export interface ArtifactStore {
     version?: number,
   ): Promise<{ ref: ArtifactRef; text: string | null; mime: string; size: number } | null>;
   search(
+    /** empty: only the other filters decide */
     query: string,
-    options: {
-      kind?: ArtifactKind | undefined;
-      limit: number;
-      /** only matters in a chat of a project */
-      wholeLibrary?: boolean | undefined;
-    },
-  ): Promise<Array<ArtifactRef & { snippet: string | null }>>;
+    options: ArtifactSearchOptions,
+  ): Promise<ArtifactFound[]>;
+  /** what `label` changes; null when the owner has no such artifact */
+  labels(id: string): Promise<{ title: string; tags: string[] } | null>;
+  /** renames and retags without making a version */
+  label(
+    id: string,
+    patch: { title?: string | undefined; tags?: readonly string[] | undefined },
+  ): Promise<void>;
   /** puts an earlier version back as a new one: what "Undo" of an update does */
   restoreVersion(id: string, version: number): Promise<ArtifactRef>;
   /** moves an artifact to the trash: what "Undo" of a create does */

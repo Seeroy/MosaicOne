@@ -46,6 +46,12 @@ export function whereOf(filters: ArtifactFilters): Prisma.ArtifactWhereInput {
         ...(filters.to !== undefined && { lte: filters.to }),
       },
     }),
+    ...((filters.createdFrom !== undefined || filters.createdTo !== undefined) && {
+      createdAt: {
+        ...(filters.createdFrom !== undefined && { gte: filters.createdFrom }),
+        ...(filters.createdTo !== undefined && { lt: filters.createdTo }),
+      },
+    }),
     ...(q !== "" && { searchText: { contains: q, mode: "insensitive" } }),
   };
 }

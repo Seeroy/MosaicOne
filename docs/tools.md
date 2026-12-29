@@ -61,7 +61,9 @@ Nightly memory cleanup proposes `memory_write` and `memory_delete` calls for own
 | `artifact_create` | `write`, reversible | Create Markdown, HTML, code, CSV or Mermaid artifact; display a file card in chat. |
 | `artifact_update` | `write`, reversible | Create a version using full text or `edits`. |
 | `artifact_read` | `read` | Read an artifact by ID and optional version; paginate long text. |
-| `artifact_search` | `read` | Search titles and content. Project chats default to project files; `wholeLibrary` searches all files. |
+| `artifact_search` | `read` | Search titles and content, by tag or by the days files were added (`addedFrom`, `addedTo`). Project chats default to project files; `wholeLibrary` searches all files. |
+| `artifact_edit` | `write`, reversible | Rename a file and replace its tags without a new version. |
+| `artifact_delete` | `destructive` | Move a file to the trash, restorable for 30 days. |
 
 ### Files and images
 

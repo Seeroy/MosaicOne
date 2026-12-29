@@ -12,7 +12,9 @@ import type { ToolPreview } from "@mosaic/sdk";
 import type { AgentEvent } from "../events.ts";
 import type { Plan } from "../plan.ts";
 import type {
+  ArtifactFound,
   ArtifactRef,
+  ArtifactSearchOptions,
   ArtifactStore,
   AuditSink,
   ConversationStore,
@@ -345,7 +347,13 @@ export class MemoryFiles implements MemoryStore {
 export class MemoryArtifacts implements ArtifactStore {
   readonly items = new Map<
     string,
-    { kind: ArtifactKind; title: string; versions: string[]; trashed: boolean }
+    {
+      kind: ArtifactKind;
+      title: string;
+      versions: string[];
+      trashed: boolean;
+      tags?: string[];
+    }
   >();
   private counter = 0;
 
@@ -386,12 +394,31 @@ export class MemoryArtifacts implements ArtifactStore {
     if (!item || item.trashed || text === undefined) return null;
     return { ref: this.refOf(id), text, mime: "text/markdown", size: text.length };
   }
-  async search(query: string, options: { kind?: ArtifactKind | undefined; limit: number }) {
+  async search(query: string, options: ArtifactSearchOptions): Promise<ArtifactFound[]> {
     return [...this.items]
       .filter(([, item]) => !item.trashed && (options.kind ?? item.kind) === item.kind)
       .filter(([, item]) => item.title.includes(query) || item.versions.at(-1)?.includes(query))
+      .filter(([, item]) => options.tag === undefined || item.tags?.includes(options.tag))
       .slice(0, options.limit)
-      .map(([id, item]) => ({ ...this.refOf(id), snippet: item.versions.at(-1) ?? null }));
+      .map(([id, item]) => ({
+        ...this.refOf(id),
+        snippet: item.versions.at(-1) ?? null,
+        tags: item.tags ?? [],
+        addedAt: "2026-12-01T00:00:00.000Z",
+      }));
+  }
+  async labels(id: string) {
+    const item = this.items.get(id);
+    return !item || item.trashed ? null : { title: item.title, tags: item.tags ?? [] };
+  }
+  async label(
+    id: string,
+    patch: { title?: string | undefined; tags?: readonly string[] | undefined },
+  ): Promise<void> {
+    const item = this.items.get(id);
+    if (!item) throw new Error(`no artifact ${id}`);
+    if (patch.title !== undefined) item.title = patch.title;
+    if (patch.tags !== undefined) item.tags = [...patch.tags];
   }
   async restoreVersion(id: string, version: number): Promise<ArtifactRef> {
     const item = this.items.get(id);

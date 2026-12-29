@@ -5,7 +5,7 @@ import {
   type ArtifactService,
   type ArtifactView,
 } from "@mosaic/artifacts";
-import type { ArtifactRef, ArtifactStore } from "../ports.ts";
+import type { ArtifactFound, ArtifactRef, ArtifactSearchOptions, ArtifactStore } from "../ports.ts";
 
 const refOf = (view: ArtifactView): ArtifactRef => ({
   id: view.id,
@@ -75,23 +75,41 @@ export class PrismaArtifacts implements ArtifactStore {
     }
   }
 
-  async search(
-    query: string,
-    options: {
-      kind?: ArtifactKind | undefined;
-      limit: number;
-      wholeLibrary?: boolean | undefined;
-    },
-  ) {
+  async search(query: string, options: ArtifactSearchOptions): Promise<ArtifactFound[]> {
     const page = await this.service.list(
       {
         q: query,
         kind: options.kind,
+        tag: options.tag,
+        createdFrom: options.addedFrom,
+        createdTo: options.addedBefore,
         projectId: options.wholeLibrary ? undefined : this.origin.projectId,
       },
       { limit: options.limit, offset: 0 },
     );
-    return page.items.map((item) => ({ ...refOf(item), snippet: item.snippet }));
+    return page.items.map((item) => ({
+      ...refOf(item),
+      snippet: item.snippet,
+      tags: item.tags,
+      addedAt: item.createdAt.toISOString(),
+    }));
+  }
+
+  async labels(id: string): Promise<{ title: string; tags: string[] } | null> {
+    try {
+      const { title, tags } = await this.service.get(id);
+      return { title, tags };
+    } catch (error: unknown) {
+      if (error instanceof AppError) return null;
+      throw error;
+    }
+  }
+
+  async label(
+    id: string,
+    patch: { title?: string | undefined; tags?: readonly string[] | undefined },
+  ): Promise<void> {
+    await this.service.update(id, patch);
   }
 
   async restoreVersion(id: string, version: number): Promise<ArtifactRef> {

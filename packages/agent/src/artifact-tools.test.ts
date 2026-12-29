@@ -52,6 +52,8 @@ describe("artifact tools", () => {
       ["artifact_update", "write", true],
       ["artifact_read", "read", false],
       ["artifact_search", "read", false],
+      ["artifact_edit", "write", true],
+      ["artifact_delete", "destructive", false],
     ]);
   });
 
@@ -203,4 +205,18 @@ describe("artifactRefOf", () => {
     expect(artifactRefOf("ping.report", report)).toMatchObject({ kind: "pdf" });
     expect(artifactRefOf("mcp_ping_report", report)).toBeNull();
   });
+});
+
+test("a file is renamed, tagged, found by its tag, and Undo brings the old name back", async () => {
+  const store = new MemoryArtifacts();
+  const tools = coreToolHost(createArtifactTools({ store }));
+  const owner = { userId: "u", locale: "en", timeZone: "Europe/Moscow" };
+  const { id } = await store.create({ kind: "document", title: "beat 1", content: "demo" });
+  const input = { id, title: "Acme beat", tags: ["trap"] };
+  const output = await tools.run("artifact_edit", input, owner);
+  const found = await tools.run("artifact_search", { tag: "Trap" }, owner);
+  expect(JSON.stringify(found)).toContain("Acme beat");
+  await tools.undo("artifact_edit", input, owner, output);
+  expect(await store.labels(id)).toEqual({ title: "beat 1", tags: [] });
+  expect(() => tools.run("artifact_search", { limit: 5 }, owner)).toThrow();
 });

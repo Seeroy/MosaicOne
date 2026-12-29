@@ -1,7 +1,9 @@
+import { AppError, CommonErrors } from "@mosaic/core";
+import { addDays, isRealDay, zonedToUtc } from "@mosaic/sdk";
 import { type ArtifactKind, ArtifactKindSchema } from "@mosaic/artifacts";
 import { z } from "zod";
 import { type CoreTool, defineCoreTool } from "./core-tools.ts";
-import type { ArtifactRef, ArtifactStore } from "./ports.ts";
+import type { ArtifactRef, ArtifactStore, ToolCallContext } from "./ports.ts";
 
 // long output goes into artifacts, create and update are reversible so no draft is needed (ADR-0016)
 
@@ -87,6 +89,11 @@ export interface ArtifactToolsOptions {
   /** the chat is in a project: the search covers the files of the project unless asked for the whole library */
   inProject?: boolean | undefined;
 }
+
+/** a search without words still has to narrow something */
+const asked = (input: { query?: unknown; tag?: unknown; addedFrom?: unknown; addedTo?: unknown }) =>
+  [input.query, input.tag, input.addedFrom, input.addedTo].some((value) => value !== undefined);
+const NEEDS = { message: "give a query, a tag or a day" };
 
 export function createArtifactTools({ store, inProject }: ArtifactToolsOptions): CoreTool[] {
   const create = defineCoreTool({
@@ -194,13 +201,39 @@ export function createArtifactTools({ store, inProject }: ArtifactToolsOptions):
     },
   });
 
-  const searchInput = z.object({
-    query: z.string().trim().min(2).max(200),
+  const Day = z
+    .string()
+    .refine(isRealDay, "a day as YYYY-MM-DD")
+    .describe("a day of the owner, YYYY-MM-DD");
+  const searchShape = {
+    query: z.string().trim().min(2).max(200).optional(),
     kind: ArtifactKindSchema.optional(),
+    tag: z.string().trim().min(1).max(30).optional(),
+    addedFrom: Day.optional(),
+    addedTo: Day.optional(),
     limit: z.number().int().min(1).max(MAX_SEARCH_RESULTS).default(10),
-  });
+  };
   const searchWords =
-    "Search the owner's artifacts by title and text; returns id, title, kind, version and a snippet. Look here before making a document the owner may already have.";
+    "Search the owner's artifacts and files by title and text, by tag, or by the days they were added (addedFrom and addedTo, inclusive; one day: both the same). Returns id, title, kind, tags, when added and a snippet. Look here before making a document the owner may already have.";
+  const find = (
+    input: z.output<z.ZodObject<typeof searchShape>>,
+    { timeZone }: ToolCallContext,
+    wholeLibrary?: boolean,
+  ) =>
+    store.search(input.query ?? "", {
+      kind: input.kind,
+      tag: input.tag?.toLowerCase(),
+      limit: input.limit,
+      wholeLibrary,
+      addedFrom:
+        input.addedFrom === undefined
+          ? undefined
+          : zonedToUtc(`${input.addedFrom}T00:00`, timeZone),
+      addedBefore:
+        input.addedTo === undefined
+          ? undefined
+          : zonedToUtc(`${addDays(input.addedTo, 1)}T00:00`, timeZone),
+    });
   const search = inProject
     ? defineCoreTool({
         name: "artifact_search",
@@ -208,14 +241,17 @@ export function createArtifactTools({ store, inProject }: ArtifactToolsOptions):
         description: `${searchWords} This chat is in a project, so only the files of the project are searched.`,
         kind: "read",
         bringsContent: true,
-        input: searchInput.extend({
-          wholeLibrary: z
-            .boolean()
-            .default(false)
-            .describe("true searches the whole library, not only the files of the project"),
-        }),
-        run: async ({ query, kind, limit, wholeLibrary }) => ({
-          matches: await store.search(query, { kind, limit, wholeLibrary }),
+        input: z
+          .object({
+            ...searchShape,
+            wholeLibrary: z
+              .boolean()
+              .default(false)
+              .describe("true searches the whole library, not only the files of the project"),
+          })
+          .refine(asked, NEEDS),
+        run: async ({ wholeLibrary, ...input }, context) => ({
+          matches: await find(input, context, wholeLibrary),
         }),
       })
     : defineCoreTool({
@@ -224,11 +260,73 @@ export function createArtifactTools({ store, inProject }: ArtifactToolsOptions):
         description: searchWords,
         kind: "read",
         bringsContent: true,
-        input: searchInput,
-        run: async ({ query, kind, limit }) => ({
-          matches: await store.search(query, { kind, limit }),
-        }),
+        input: z.object(searchShape).refine(asked, NEEDS),
+        run: async (input, context) => ({ matches: await find(input, context) }),
       });
 
-  return [create, update, read, search];
+  const Labels = z.object({ title: z.string(), tags: z.array(z.string()) });
+
+  const need = async (id: string) => {
+    const found = await store.labels(id);
+    if (!found) {
+      throw new AppError(CommonErrors.NOT_FOUND, {
+        detail: `No artifact ${id}. Use artifact_search to find it.`,
+      });
+    }
+    return found;
+  };
+
+  const edit = defineCoreTool({
+    name: "artifact_edit",
+    label: { ru: "Переименовываю файл", en: "Rename or tag a file" },
+    about: async ({ id }) => (await store.labels(id))?.title ?? null,
+    description:
+      "Rename any file or artifact and set its tags; the content and versions stay. `tags` replaces the whole list. To sort many files, call it for each.",
+    kind: "write",
+    reversible: true,
+    input: z
+      .object({
+        id: z.uuid(),
+        title: z.string().trim().min(1).max(200).optional(),
+        tags: z.array(z.string().trim().min(1).max(30)).max(20).optional(),
+      })
+      .refine((value) => value.title !== undefined || value.tags !== undefined, {
+        message: "give a title or tags",
+      }),
+    preview: async ({ id, title, tags }) => ({
+      kind: "summary",
+      text: `${(await need(id)).title} → ${[title, tags?.join(", ")].filter(Boolean).join(" · ")}`,
+    }),
+    run: async ({ id, title, tags }) => {
+      const previous = await need(id);
+      await store.label(id, { title, tags });
+      return { id, previous };
+    },
+    undo: async ({ id, title, tags }, _context, output) => {
+      const { previous } = z.object({ previous: Labels }).parse(output);
+      await store.label(id, {
+        ...(title !== undefined && { title: previous.title }),
+        ...(tags !== undefined && { tags: previous.tags }),
+      });
+      return { undone: true };
+    },
+  });
+
+  const remove = defineCoreTool({
+    name: "artifact_delete",
+    label: { ru: "Удаляю файл", en: "Delete a file" },
+    about: async ({ id }) => (await store.labels(id))?.title ?? null,
+    description:
+      "Move a file or artifact to the trash, where the owner can restore it for 30 days. Only when the owner asks.",
+    kind: "destructive",
+    input: z.object({ id: z.uuid() }),
+    preview: async ({ id }) => ({ kind: "summary", text: (await need(id)).title }),
+    run: async ({ id }) => {
+      await need(id);
+      await store.trash(id);
+      return { trashed: true };
+    },
+  });
+
+  return [create, update, read, search, edit, remove];
 }

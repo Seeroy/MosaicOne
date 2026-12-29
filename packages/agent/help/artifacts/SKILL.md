@@ -21,3 +21,6 @@ home screen and read data the owner allows, see the help of the home screen.
 
 The "Artifacts" section with filters (kind, source, module, chat, period, tag), search, tags, pins, a trash kept for 30 days, a storage quota and download in
 the original format or as a zip. HTML and SVG open in a sandbox without network. There are no public links.
+
+The assistant finds files by words, tag or the day they were added (`artifact_search`), renames and tags them with
+`artifact_edit`, which can be undone, and moves them to the trash with `artifact_delete` after a confirmation.

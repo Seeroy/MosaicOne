@@ -26,6 +26,8 @@ const MEMORY_TOOL_NAMES: ReadonlySet<string> = new Set([
   "artifact_update",
   "artifact_read",
   "artifact_search",
+  "artifact_edit",
+  "artifact_delete",
   "read_attachment",
   "generate_image",
 ]);

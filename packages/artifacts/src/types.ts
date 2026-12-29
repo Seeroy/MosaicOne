@@ -94,6 +94,9 @@ export interface ArtifactFilters {
   /** changed since this instant */
   from?: Date | undefined;
   to?: Date | undefined;
+  /** added to the library within these instants */
+  createdFrom?: Date | undefined;
+  createdTo?: Date | undefined;
 }
 
 export type ArtifactSort = "updated" | "title" | "size";
