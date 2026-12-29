@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.1.0](https://github.com/Seeroy/MosaicOne/compare/v1.0.1...v1.1.0) (2026-12-29)
+
+
+### Features
+
+* **artifacts:** let the assistant find files by day or tag, rename and delete them ([12177ab](https://github.com/Seeroy/MosaicOne/commit/12177abc936bc6eff852ecdc445d9265def5ac7d))
+* **projects:** collect files and records, link events and files, manage from chat ([60932fa](https://github.com/Seeroy/MosaicOne/commit/60932fa5f6af20c344822a5da508beda5796e456))
+* **web:** give projects their own section in the navigation ([9c08187](https://github.com/Seeroy/MosaicOne/commit/9c081876bd3e175a3162035d703e07a3232d40c4))
+
+
+### Fixes
+
+* **agent:** keep run events while the buffer is replayed, update bun and dependencies ([79244ef](https://github.com/Seeroy/MosaicOne/commit/79244efcfabb3f3bbc6608b6217add03302d3419))
+* events race cond ([25b7f1a](https://github.com/Seeroy/MosaicOne/commit/25b7f1ade012c672ea58cbd3d47ad8285ea3ebcf))
+* **telegram:** name the pressed button under a notification instead of a bare done ([d2055cf](https://github.com/Seeroy/MosaicOne/commit/d2055cfa028380fb512ff3331acf8da9a3239bfa))
+* **telegram:** show job and task results as formatted text instead of raw markdown ([55a2c35](https://github.com/Seeroy/MosaicOne/commit/55a2c3577df30955e2039f9626960dea6537419d))
+
 ## [1.0.1](https://github.com/Seeroy/MosaicOne/compare/v1.0.0...v1.0.1) (2026-12-25)
 
 
