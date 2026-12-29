@@ -9,6 +9,7 @@ import { runAsSystem, runAsUser } from "../src/context/request-context.ts";
 import { DbModule, PRISMA } from "../src/db/db.module.ts";
 import type { Database } from "../src/db/user-scope.ts";
 import { EventBusModule } from "../src/events/event-bus.module.ts";
+import { OutboxRelay } from "../src/events/outbox-relay.ts";
 import { EventSubscriber, type HandlesEvents } from "../src/events/event-subscriber.decorator.ts";
 import { recordEvent } from "../src/events/record-event.ts";
 
@@ -106,6 +107,28 @@ describe("event bus", () => {
     expect(delivered?.occurredAt).toBeInstanceOf(Date);
     const row = await runAsSystem(() => prisma.outboxEvent.findUniqueOrThrow({ where: { id } }));
     expect(row.publishedAt).not.toBeNull();
+  });
+
+  test("an event committed while a batch is running does not wait for the next poll", async () => {
+    const relay = app.get(OutboxRelay);
+    const original = relay.relayBatch.bind(relay);
+    let late = "";
+    Object.assign(relay, {
+      relayBatch: async () => {
+        const moved = await original();
+        if (late === "") {
+          late = await emit(ProbeHappened, { n: 3 });
+          // the notification arrives while the relay is still busy
+          await Bun.sleep(200);
+        }
+        return moved;
+      },
+    });
+    await emit(ProbeHappened, { n: 2 });
+    expect(await waitFor(() => probe.received.some((event) => event.id === late), 3_000)).toBe(
+      true,
+    );
+    Object.assign(relay, { relayBatch: original });
   });
 
   test("an event from a rolled back transaction is never delivered", async () => {

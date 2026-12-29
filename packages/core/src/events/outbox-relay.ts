@@ -22,6 +22,8 @@ export class OutboxRelay implements OnApplicationBootstrap, OnApplicationShutdow
   private running = false;
   private loop: Promise<void> | undefined;
   private wake: (() => void) | undefined;
+  // a notification that comes during a batch finds nobody to wake, so it is kept
+  private notified = false;
 
   constructor(
     @InjectPrisma() private readonly prisma: Database,
@@ -58,6 +60,7 @@ export class OutboxRelay implements OnApplicationBootstrap, OnApplicationShutdow
 
   private async run(): Promise<void> {
     while (this.running) {
+      this.notified = false;
       try {
         if ((await this.relayBatch()) === BATCH_SIZE) continue;
       } catch (error) {
@@ -72,7 +75,7 @@ export class OutboxRelay implements OnApplicationBootstrap, OnApplicationShutdow
 
   private idle(): Promise<void> {
     // shutdown may fire while a batch runs, when there is no waiter to wake yet
-    if (!this.running) return Promise.resolve();
+    if (!this.running || this.notified) return Promise.resolve();
     return new Promise((resolve) => {
       const timer = setTimeout(done, this.options.pollIntervalMs ?? 5_000);
       function done(): void {
@@ -92,7 +95,10 @@ export class OutboxRelay implements OnApplicationBootstrap, OnApplicationShutdow
 
   private async listen(): Promise<void> {
     const client = new Client({ connectionString: this.options.databaseUrl });
-    client.on("notification", () => this.wake?.());
+    client.on("notification", () => {
+      this.notified = true;
+      this.wake?.();
+    });
     client.on("error", (error) => {
       // the poll keeps events flowing while the listener is gone
       this.logger.warn(`outbox listener lost: ${error.message}`);
