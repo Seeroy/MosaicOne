@@ -43,6 +43,8 @@ export interface ProjectForPrompt {
   memory?: { path: string; content: string | null } | undefined;
   /** the newest files of the knowledge base; absent where the data of the hub is not sent */
   files?: { listed: readonly ProjectFile[]; total: number } | undefined;
+  /** records linked to the project, of any module; only a chat of the hub gets them */
+  linked?: readonly { type: string; id: string; title: string }[] | undefined;
   /** the records of modules filed under the tag of the project; only a chat of the hub gets them */
   records?:
     | {
@@ -179,6 +181,14 @@ export function projectPromptBlock(
         "Look for facts about the project in these files first: artifact_search searches only them here, artifact_read opens one, and a file without text is opened with read_attachment by its id.",
       );
     }
+  }
+  if (project.linked && project.linked.length > 0) {
+    const list = project.linked
+      .slice(0, PROJECT_FILES_LISTED)
+      .map((item) => `- ${item.title} [${item.type}] ${item.id}`);
+    const rest = project.linked.length - list.length;
+    if (rest > 0) list.push(`- and ${rest} more`);
+    lines.push(`Records linked to the project:\n${list.join("\n")}`);
   }
   const records = project.records;
   if (records) {

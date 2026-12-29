@@ -6,8 +6,8 @@
         "en": "How do I link two records?"
       },
       "a": {
-        "ru": "Откройте карточку записи (заметки, задачи, напоминания), в блоке \"Связанное\" нажмите \"Связать с...\" и выберите вторую запись. Связь видна с обеих сторон. Можно и попросить агента.",
-        "en": "Open the card of a record (a note, a task, a reminder), press \"Link with...\" in the \"Linked\" block and pick the other record. The link shows on both sides. You can also ask the agent."
+        "ru": "Откройте карточку записи (заметки, задачи, напоминания, файла или проекта), в блоке \"Связанное\" нажмите \"Связать с...\" и выберите вторую запись. Связь видна с обеих сторон. Можно и попросить агента.",
+        "en": "Open the card of a record (a note, a task, a reminder, a file or a project), press \"Link with...\" in the \"Linked\" block and pick the other record. The link shows on both sides. You can also ask the agent."
       }
     },
     {

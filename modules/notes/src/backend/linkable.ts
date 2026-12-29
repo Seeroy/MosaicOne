@@ -15,7 +15,19 @@ export const linkableNotes = (store: NotesStore): LinkableKind => ({
   entity: "note",
   title: { ru: "Заметка", en: "Note" },
   icon: "note",
-  resolve: async ({ userId, ids }) => (await store.byIds(userId, uuidsOf(ids))).map(record),
+  resolve: async ({ userId, ids }) => {
+    const known = uuidsOf(ids);
+    const [notes, bodies, files] = await Promise.all([
+      store.byIds(userId, known),
+      store.bodies(userId, known),
+      store.attached(userId, known),
+    ]);
+    return notes.map((note) => ({
+      ...record(note),
+      text: bodies.get(note.id),
+      files: files.get(note.id),
+    }));
+  },
   search: async ({ userId, query, limit }) =>
     (await store.list(userId, { query, archived: false, limit })).map(record),
 });

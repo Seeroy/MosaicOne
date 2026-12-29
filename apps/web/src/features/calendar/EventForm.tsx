@@ -1,6 +1,7 @@
 "use client";
 
 import type { Calendar, CalendarEvent } from "@mosaic/api-client";
+import { RelatedBlock } from "@/features/links/RelatedBlock";
 import { Segmented } from "@mosaic/ui/components/segmented";
 import { SelectField } from "@mosaic/ui/components/select-field";
 import { Button } from "@mosaic/ui/components/ui/button";
@@ -245,6 +246,8 @@ export function EventForm({
           className="flex flex-col gap-2"
         />
       )}
+
+      {occurrence && <RelatedBlock record={{ type: "core/event", id: occurrence.eventId }} />}
 
       <FailureNotice error={error} />
 

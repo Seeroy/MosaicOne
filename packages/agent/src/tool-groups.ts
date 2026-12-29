@@ -112,6 +112,13 @@ export const CORE_TOOL_GROUPS = {
       "related",
     ],
   },
+  projects: {
+    id: "projects",
+    title: { ru: "Проекты", en: "Projects" },
+    summary:
+      "Projects collect files, notes, tasks and other records: list them, create one, put things in and take them out",
+    keywords: ["проект", "project"],
+  },
   drafts: {
     id: "drafts",
     title: { ru: "Черновики модулей", en: "Drafts of modules" },
@@ -133,6 +140,7 @@ export type CoreToolGroupId = keyof typeof CORE_TOOL_GROUPS;
 const CORE_SCREENS: ReadonlyArray<readonly [string, CoreToolGroupId]> = [
   ["/calendar", "calendar"],
   ["/settings/calendar", "calendar"],
+  ["/projects", "projects"],
   ["/settings/jobs", "jobs"],
   ["/settings/appearance", "themes"],
   ["/settings/modules", "studio"],

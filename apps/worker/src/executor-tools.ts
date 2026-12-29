@@ -12,6 +12,7 @@ import {
   type ModuleSearch,
   type ModuleToolSource,
   moduleToolHost,
+  projectToolHost,
   widgetToolHost,
 } from "@mosaic/agent";
 import type { ArtifactService, FontLibrary } from "@mosaic/artifacts";
@@ -103,6 +104,7 @@ export function executorTools(parts: ExecutorToolParts): ExecutorTools {
         ...calendar.filter((tool) => tool.kind === "read"),
       ]),
       linkToolHost(prisma, modules, "reading"),
+      projectToolHost(prisma, modules, "reading"),
       moduleToolHost(modules),
     ]),
     // a background task proposes events too; it never gets the attended tools below
@@ -112,6 +114,7 @@ export function executorTools(parts: ExecutorToolParts): ExecutorTools {
         [CALENDAR_HELP],
       ),
       linkToolHost(prisma, modules, "writing"),
+      projectToolHost(prisma, modules, "writing"),
     ]),
     attendedTools: compositeToolHost([
       coreToolHost(createJobTools(prisma)),
@@ -134,6 +137,7 @@ export function executorTools(parts: ExecutorToolParts): ExecutorTools {
         [CALENDAR_HELP],
       ),
       linkToolHost(prisma, modules, "writing"),
+      projectToolHost(prisma, modules, "writing"),
     ]),
     // a module written here ends up running on this machine
     administratorTools: coreToolHost(studio, [STUDIO_HELP]),

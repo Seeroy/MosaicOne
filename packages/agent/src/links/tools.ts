@@ -5,6 +5,7 @@ import { z } from "zod";
 import { type CoreTool, coreToolHost, defineCoreTool, grouped } from "../core-tools.ts";
 import type { ToolCallContext, ToolHost, ToolSpec } from "../ports.ts";
 import type { AgentPreview } from "../preview.ts";
+import { ARTIFACT_TYPE, type CoreRecordsPrisma } from "./core-records.ts";
 import { createRecordLinks, type LinkedRecord, type RecordLinks } from "./record-links.ts";
 import type { LinkableSource, LinkKind } from "./source.ts";
 
@@ -77,13 +78,29 @@ function createLinkTools(links: RecordLinks): CoreTool[] {
     name: "links_list",
     label: { ru: "Смотрю связанное", en: "Look at linked records" },
     description:
-      "What the owner has linked to a record, such as the notes and reminders linked to a task. Returns each record with type, id, title, screen path and state: ok, gone (deleted) or unavailable (its module is off). Links go both ways.",
+      "What the owner has linked to a record, such as the notes and reminders linked to a task. Returns each record with type, id, title, screen path and state: ok, gone (deleted) or unavailable (its module is off). Links go both ways. `attached` lists files the record holds itself, such as those of a note.",
     kind: "read",
     input: refOf(AnyType),
     about: (input, context) => nameOf(input, context),
-    run: async (input, context) => ({
-      linked: (await links.related(input, context)).map(described),
-    }),
+    run: async (input, context) => {
+      const linked = (await links.related(input, context)).map(described);
+      const { record } = await links.record(input, context);
+      const held = await Promise.all(
+        (record.files ?? []).map(async (id) => {
+          const ref = { type: ARTIFACT_TYPE, id };
+          // a trashed file is left out
+          return links.record(ref, context).then(
+            (found) => [{ ...ref, title: found.record.title }],
+            (error: unknown) => {
+              if (error instanceof AppError) return [];
+              throw error;
+            },
+          );
+        }),
+      );
+      const attached = held.flat();
+      return { linked, ...(attached.length > 0 && { attached }) };
+    },
   });
 
   const add = defineCoreTool({
@@ -154,11 +171,12 @@ function offered(spec: ToolSpec, kinds: readonly LinkKind[]): ToolSpec {
 
 /** `reading` lists only what looks, for the runs that must not propose changes to links */
 export function linkToolHost(
-  prisma: Pick<Database, "recordLink">,
+  prisma: Pick<Database, "recordLink"> & CoreRecordsPrisma,
   source: LinkableSource,
   part: "reading" | "writing" | "all",
 ): ToolHost {
-  const tools = createLinkTools(createRecordLinks(prisma, source)).filter(
+  const links = createRecordLinks(prisma, source);
+  const tools = createLinkTools(links).filter(
     (tool) => part === "all" || (tool.kind === "read") === (part === "reading"),
   );
   const base = coreToolHost(grouped("links", tools));
@@ -166,12 +184,12 @@ export function linkToolHost(
     ...base,
     // without a kind to link there is nothing to offer; a card already made is still decided
     list: () => {
-      const kinds = source.linkKinds();
+      const kinds = links.kinds();
       return kinds.length === 0 ? [] : base.list().map((spec) => offered(spec, kinds));
     },
     find: (name) => {
       const spec = base.find(name);
-      const kinds = source.linkKinds();
+      const kinds = links.kinds();
       return spec && kinds.length > 0 ? offered(spec, kinds) : spec;
     },
   };

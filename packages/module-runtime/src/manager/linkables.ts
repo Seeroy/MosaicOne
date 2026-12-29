@@ -12,15 +12,19 @@ import { inTime } from "./in-time.ts";
 type Active = (slug: string) => ModuleInstance;
 
 const TEXT_LIMIT = 300;
+const BODY_LIMIT = 8000;
+const FILE_LIMIT = 20;
 
 const clip = (text: string): string =>
   text.length > TEXT_LIMIT ? `${text.slice(0, TEXT_LIMIT - 3)}...` : text;
 
-const bounded = ({ id, title, subtitle, muted }: LinkableRecord): LinkableRecord => ({
+const bounded = ({ id, title, subtitle, muted, text, files }: LinkableRecord): LinkableRecord => ({
   id,
   title: clip(title),
   ...(subtitle !== undefined && subtitle !== "" && { subtitle: clip(subtitle) }),
   ...(muted === true && { muted }),
+  ...(text !== undefined && text !== "" && { text: text.slice(0, BODY_LIMIT) }),
+  ...(files !== undefined && files.length > 0 && { files: files.slice(0, FILE_LIMIT) }),
 });
 
 export function linkKindsOf(contributions: readonly ModuleContribution[]): LinkKind[] {

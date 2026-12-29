@@ -9,6 +9,7 @@ export {
 } from "./reply-notes.ts";
 export { createThemeTools } from "./theme-tools.ts";
 export * from "./links/index.ts";
+export * from "./projects/index.ts";
 export * from "./home/index.ts";
 export { checkBudgets } from "./budget-warnings.ts";
 export {

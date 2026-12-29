@@ -869,6 +869,16 @@
       "explanation": "Both ends of the link point at the same record.",
       "action": "Pick another record."
     },
+    "PROJECT_TAG_TAKEN": {
+      "title": "The tag is taken",
+      "explanation": "Another project has the tag “{tag}”, and their records would mix.",
+      "action": "Choose another tag."
+    },
+    "LINK_PROJECT_FILE": {
+      "title": "A file joins a project another way",
+      "explanation": "The files of a project are in its knowledge base, not in links.",
+      "action": "Add the file on the project page."
+    },
     "LINK_LIMIT": {
       "title": "Too many links",
       "explanation": "The record already has {limit} links, which is as many as it keeps.",
@@ -1448,6 +1458,7 @@
     "modules": "Modules",
     "notifications": "Notifications",
     "sources": "Sources",
+    "projects": "Projects",
     "artifacts": "Artifacts",
     "memory": "Memory",
     "more": "More",

@@ -22,6 +22,7 @@ import { useEffect, useRef, useState } from "react";
 import { toProblem } from "@/shared/api/problem";
 import { ProblemNotice } from "@/shared/errors/ProblemNotice";
 import { ArtifactContent } from "./ArtifactContent";
+import { RelatedBlock } from "@/features/links/RelatedBlock";
 import { PageActions } from "@/features/pages/PageActions";
 import { downloadHref, KIND_ICON, previewOf } from "./artifact-meta.ts";
 import { restoreArtifactVersion } from "@mosaic/api-client";
@@ -257,6 +258,12 @@ export function ArtifactPanel({
           />
         )}
       </div>
+
+      {artifact.deletedAt === null && (
+        <div className="max-h-2/5 shrink-0 overflow-auto px-4 pb-3">
+          <RelatedBlock record={{ type: "core/artifact", id: artifact.id }} />
+        </div>
+      )}
     </section>
   );
 }

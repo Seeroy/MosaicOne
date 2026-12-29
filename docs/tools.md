@@ -154,6 +154,21 @@ A record reference is `{ type, id }`.
 | `links_add` | `write`, reversible | Link two records. An existing link is unchanged, and Undo is a no-op. |
 | `links_remove` | `write`, reversible | Remove a link, keeping both records; Undo restores it. |
 
+A file (`core/artifact`), a project (`core/project`) and a calendar event (`core/event`, a series is one record) are records too. A project takes up to 500 links, other records 100. `links_list` also returns `attached`, the files a record holds itself. A file joins a project through `projects_add`, never through a link.
+
+### Projects
+
+Interactive chats and background tasks; scheduled jobs only get `projects_list`.
+
+| Tool | Kind | Description |
+|---|---|---|
+| `projects_list` | `read` | List projects with their tags and files. |
+| `projects_create` | `write`, reversible | Create a project with a title and optional instruction. |
+| `projects_add` | `write`, reversible | Put files and module records into a project. |
+| `projects_remove` | `write`, reversible | Take files and records out of a project, keeping them. |
+| `projects_update` | `write`, reversible | Rename, set the instruction or tag, pin. Two projects cannot have one tag. |
+| `projects_delete` | `destructive` | Delete a project, keeping its chats, files and records. |
+
 ### Scheduled jobs
 
 | Tool | Kind | Description |

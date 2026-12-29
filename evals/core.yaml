@@ -476,3 +476,24 @@ cases:
       tools:
         - drafts_list
       forbid: [drafts_save]
+
+  - name: a project is created and filled by the assistant
+    user: "Создай проект «Ремонт офиса» и положи туда заметку 01936b2e-0000-7000-8000-0000000000b1"
+    tools:
+      - name: projects_list
+        core: true
+        output:
+          projects: []
+      - name: projects_create
+        core: true
+        output:
+          id: "01936b2e-0000-7000-8000-0000000000c1"
+          title: "Ремонт офиса"
+      - name: projects_add
+        core: true
+    expect:
+      tools:
+        - name: projects_create
+          input: { title: "Ремонт офиса" }
+        - name: projects_add
+          input: { projectId: "01936b2e-0000-7000-8000-0000000000c1" }

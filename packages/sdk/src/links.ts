@@ -10,6 +10,10 @@ export interface LinkableRecord {
   subtitle?: string | undefined;
   /** done, archived or past: shown dimmed */
   muted?: boolean | undefined;
+  /** what the record says, read by the assistant in a chat of a project it is linked to */
+  text?: string | undefined;
+  /** artifact ids of files the record holds itself, listed to the assistant beside its links */
+  files?: readonly string[] | undefined;
 }
 
 export interface LinkableResolveRequest extends OwnerContext {

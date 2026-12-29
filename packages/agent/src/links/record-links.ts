@@ -1,10 +1,18 @@
 import { AppError, CommonErrors, type Database } from "@mosaic/core";
 import type { LinkableRecord, OwnerContext, PointedRef } from "@mosaic/sdk";
+import {
+  type CoreRecordsPrisma,
+  isProjectFilePair,
+  PROJECT_TYPE,
+  withCoreRecords,
+} from "./core-records.ts";
 import { LinkErrors } from "./errors.ts";
 import { linkedTo, orderedPair, otherEnd, sameRecord } from "./pair.ts";
 import type { LinkableSource, LinkKind } from "./source.ts";
 
 export const MAX_LINKS_PER_RECORD = 100;
+/** a project collects records, so it takes many more than a card of one record */
+const MAX_LINKS_PER_PROJECT = 500;
 const MAX_ID = 200;
 
 /** What stands at the other end of a link now: the core keeps no copy of it */
@@ -60,20 +68,25 @@ export interface RecordLinks {
   between(one: PointedRef, other: PointedRef): Promise<string | null>;
 }
 
+/** only records of the core carry a path: what modules answer is cut to the fields of the SDK */
+const ownPath = (record: LinkableRecord): string | null =>
+  "path" in record && typeof record.path === "string" ? record.path : null;
+
 const notFound = (ref: PointedRef): AppError =>
   new AppError(CommonErrors.NOT_FOUND, { detail: `No record ${ref.type} ${ref.id}` });
 
 export function createRecordLinks(
-  prisma: Pick<Database, "recordLink">,
-  source: LinkableSource,
+  prisma: Pick<Database, "recordLink"> & CoreRecordsPrisma,
+  modules: LinkableSource,
   sees: SeesKind = () => true,
 ): RecordLinks {
+  const source = withCoreRecords(prisma, modules);
   const kinds = (): LinkKind[] => source.linkKinds().filter(sees);
 
   const found = (ref: PointedRef, shown: LinkableRecord): FoundRecord => ({
     ref,
     record: shown,
-    path: source.linkOf(ref),
+    path: ownPath(shown) ?? source.linkOf(ref),
   });
 
   async function record(ref: PointedRef, context: OwnerContext): Promise<FoundRecord> {
@@ -140,7 +153,15 @@ export function createRecordLinks(
         if (!kind || !records) return [{ ...link, state: "unavailable" }];
         const match = records.find((candidate) => candidate.id === link.ref.id);
         return match
-          ? [{ ...link, state: "ok", kind, record: match, path: source.linkOf(link.ref) }]
+          ? [
+              {
+                ...link,
+                state: "ok",
+                kind,
+                record: match,
+                path: ownPath(match) ?? source.linkOf(link.ref),
+              },
+            ]
           : [{ ...link, state: "gone", kind }];
       });
     },
@@ -163,6 +184,7 @@ export function createRecordLinks(
           const free = (records ?? [])
             .map((item) => found({ type: kind.type, id: item.id }, item))
             .filter((item) => !taken.some((other) => sameRecord(other, item.ref)))
+            .filter((item) => !isProjectFilePair(ref, item.ref))
             .slice(0, limit);
           return free.length > 0 ? [{ kind, records: free }] : [];
         }),
@@ -171,12 +193,18 @@ export function createRecordLinks(
     },
     async add(from, to, context) {
       if (sameRecord(from, to)) throw new AppError(LinkErrors.LINK_SELF);
+      if (isProjectFilePair(from, to)) {
+        throw new AppError(LinkErrors.LINK_PROJECT_FILE, {
+          detail: "A file joins a project with projects_add, not with a link",
+        });
+      }
       const [first, second] = await Promise.all([record(from, context), record(to, context)]);
       const existing = await between(from, to);
       if (existing) return { linkId: existing, created: false, from: first, to: second };
       for (const ref of [from, to]) {
-        if ((await prisma.recordLink.count({ where: linkedTo(ref) })) >= MAX_LINKS_PER_RECORD) {
-          throw new AppError(LinkErrors.LINK_LIMIT, { params: { limit: MAX_LINKS_PER_RECORD } });
+        const limit = ref.type === PROJECT_TYPE ? MAX_LINKS_PER_PROJECT : MAX_LINKS_PER_RECORD;
+        if ((await prisma.recordLink.count({ where: linkedTo(ref) })) >= limit) {
+          throw new AppError(LinkErrors.LINK_LIMIT, { params: { limit } });
         }
       }
       const created = await store(context.userId, from, to);

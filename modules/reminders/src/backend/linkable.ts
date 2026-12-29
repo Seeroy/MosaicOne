@@ -22,6 +22,8 @@ export function linkableReminders(reminders: Reminders, store: RemindersStore): 
     (await reminders.views(userId, rows)).map((item) => ({
       id: item.id,
       title: item.text,
+      // a long reminder is cut in the title
+      text: item.text,
       ...(item.fireAt !== null && { subtitle: momentOf(item.fireAt, locale, timeZone) }),
       muted: item.past,
     }));

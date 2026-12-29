@@ -1,5 +1,8 @@
 import { MemoryFolder } from "@mosaic/artifacts";
 import type { Database } from "@mosaic/core";
+import { PROJECT_TYPE } from "../links/core-records.ts";
+import { createRecordLinks } from "../links/record-links.ts";
+import type { LinkableSource } from "../links/source.ts";
 import {
   PROJECT_FILES_LISTED,
   PROJECT_MEMORY_CHARS,
@@ -21,7 +24,7 @@ export interface ProjectRow {
 }
 
 /** What modules keep under a tag; the module manager answers this */
-export interface ModuleKnowledge {
+export interface ModuleKnowledge extends LinkableSource {
   knowledge(
     query: KnowledgeQuery,
   ): Promise<Array<{ slug: string; records: readonly KnowledgeRecord[]; total: number }>>;
@@ -40,7 +43,7 @@ export class PrismaProjectSource implements ProjectSource {
     const { title, instruction, memoryPath } = this.project;
     if (!knowledge) return { title, instruction };
     const where = this.files();
-    const [memory, listed, total, records] = await Promise.all([
+    const [memory, listed, total, records, linked] = await Promise.all([
       new MemoryFolder(this.prisma).read(memoryPath),
       this.prisma.artifact.findMany({
         where,
@@ -50,12 +53,16 @@ export class PrismaProjectSource implements ProjectSource {
       }),
       this.prisma.artifact.count({ where }),
       this.records([], PROJECT_FILES_LISTED),
+      this.linked(),
     ]);
     return {
       title,
       instruction,
       memory: { path: memoryPath, content: memory?.content.slice(0, PROJECT_MEMORY_CHARS) ?? null },
       files: { listed, total },
+      ...(linked.length > 0 && {
+        linked: linked.map((item) => ({ type: item.type, id: item.id, title: item.title })),
+      }),
       ...(records && {
         records: {
           tag: this.project.tag,
@@ -81,6 +88,33 @@ export class PrismaProjectSource implements ProjectSource {
     return this.modules.knowledge({ userId, tag, words, limit });
   }
 
+  /** the records of modules linked to the project; empty where their data is not sent */
+  private async linked() {
+    if (!this.modules) return [];
+    const { id, userId } = this.project;
+    const owner = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { language: true, timezone: true },
+    });
+    const related = await createRecordLinks(this.prisma, this.modules).related(
+      { type: PROJECT_TYPE, id },
+      { userId, locale: owner.language, timeZone: owner.timezone },
+    );
+    return related.flatMap((item) =>
+      item.state === "ok"
+        ? [
+            {
+              type: item.ref.type,
+              id: item.ref.id,
+              title: item.record.title,
+              text: item.record.text,
+              module: item.kind.slug,
+            },
+          ]
+        : [],
+    );
+  }
+
   async documents(stems: readonly string[]): Promise<readonly ProjectDocument[]> {
     const rows = await this.prisma.artifact.findMany({
       where: {
@@ -92,6 +126,11 @@ export class PrismaProjectSource implements ProjectSource {
       select: { id: true, title: true, searchText: true },
     });
     const records = (await this.records(stems, MAX_DOCUMENTS)) ?? [];
+    const tagged = new Set(
+      records.flatMap((answer) => answer.records.map((record) => `${answer.slug} ${record.id}`)),
+    );
+    // a record both tagged and linked is read once
+    const linked = (await this.linked()).filter((item) => !tagged.has(`${item.module} ${item.id}`));
     // the search column is the title and then the text; a binary file has the title alone
     return [
       ...rows.map((row) => ({
@@ -101,6 +140,9 @@ export class PrismaProjectSource implements ProjectSource {
       })),
       ...records.flatMap((answer) =>
         answer.records.map(({ id, title, text }) => ({ id, title, text, module: answer.slug })),
+      ),
+      ...linked.flatMap(({ id, title, text, module }) =>
+        text === undefined ? [] : [{ id, title, text, module }],
       ),
     ];
   }

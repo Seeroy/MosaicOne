@@ -1,4 +1,5 @@
 export { removeModuleLinks } from "./cleanup.ts";
+export { ARTIFACT_TYPE, EVENT_TYPE, PROJECT_TYPE, withCoreRecords } from "./core-records.ts";
 export { LinkErrors } from "./errors.ts";
 export {
   type AddedLink,

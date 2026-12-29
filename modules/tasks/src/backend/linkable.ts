@@ -11,7 +11,13 @@ const record = (task: TaskRow, locale: string): LinkableRecord => {
   const about = [task.dueOn === null ? null : dayOf(task.dueOn, locale), task.listName]
     .filter((part) => part !== null)
     .join(" · ");
-  return { id: task.id, title: task.title, subtitle: about, muted: task.done };
+  return {
+    id: task.id,
+    title: task.title,
+    subtitle: about,
+    muted: task.done,
+    ...(task.notes !== "" && { text: task.notes }),
+  };
 };
 
 /** Tasks the owner may link to anything, the open ones first */

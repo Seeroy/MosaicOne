@@ -3,8 +3,8 @@
     {
       "q": { "ru": "Что такое проект?", "en": "What is a project?" },
       "a": {
-        "ru": "Набор чатов про одно дело со своей инструкцией, режимом, моделью, файлами и файлом памяти. Проекты находятся в колонке чатов над чатами. Главный разговор в проект не входит.",
-        "en": "A group of chats about one thing with its own instruction, mode, model, files and memory file. Projects sit above the chats in the chat column. The main conversation is never in a project."
+        "ru": "Место, где собрано всё об одном деле: файлы, заметки, задачи и другие записи, а при желании и чаты. У проекта свои инструкция, режим, модель и файл памяти. Проекты открываются в отдельном разделе. Главный разговор в проект не входит.",
+        "en": "A place for everything about one matter: files, notes, tasks and other records, and chats if you want them. It has its own instruction, mode, model and memory file. Projects have their own section. The main conversation is never in a project."
       }
     },
     {
@@ -40,8 +40,8 @@
         "en": "Can I add notes to a project?"
       },
       "a": {
-        "ru": "Да: поставьте заметке тег проекта. Тег виден и меняется на странице проекта в блоке \"Записи по тегу\"; там же список таких заметок. Читаются они только в режиме \"Хаб\".",
-        "en": "Yes: give the note the tag of the project. The project page shows and changes the tag in \"Records by tag\" and lists such notes. They are read only in the Hub mode."
+        "ru": "Да: на странице проекта в блоке \"Связанное\" нажмите \"Связать с...\" или попросите агента. Работает и тег проекта. Читаются записи только в режиме \"Хаб\".",
+        "en": "Yes: press \"Link with...\" in the \"Linked\" block of the project page or ask the agent. The tag of the project works too. Records are read only in the Hub mode."
       }
     },
     {
@@ -52,6 +52,16 @@
       "a": {
         "ru": "В чате проекта он видит список файлов, получает фрагменты, похожие на ваш вопрос, и может искать по этим файлам и читать их. В чате с режимом \"Чистый\" уходит только инструкция.",
         "en": "In a chat of the project it sees the list of files, gets passages related to your question, and can search and read the files. A clean chat sends only the instruction."
+      }
+    },
+    {
+      "q": {
+        "ru": "Может ли агент сам создать проект?",
+        "en": "Can the assistant create a project?"
+      },
+      "a": {
+        "ru": "Да: попросите создать проект и сложить туда файлы и записи. Это можно отменить.",
+        "en": "Yes: ask it to create a project and put files and records into it. This can be undone."
       }
     },
     {

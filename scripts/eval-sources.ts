@@ -9,6 +9,7 @@ import {
   type HelpEntry,
   type LinkableSource,
   linkToolHost,
+  projectToolHost,
   loadHelp,
   moduleToolGroup,
   type ToolSpec,
@@ -154,6 +155,7 @@ export function evalSources(): {
         ...createSearchTools({ search: () => Promise.resolve([]) }),
       ]).list(),
       ...linkToolHost(prisma, linkable, "all").list(),
+      ...projectToolHost(prisma, linkable, "all").list(),
       // show_view as a hub without modules offers it: the views of the calendar
       ...viewToolHost(views).list(),
     ],

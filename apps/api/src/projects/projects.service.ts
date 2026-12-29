@@ -1,11 +1,10 @@
-import { projectMemoryPath, projectTag } from "@mosaic/agent";
+import { createProjectStore, projectTag } from "@mosaic/agent";
 import { ArtifactService, MemoryFolder } from "@mosaic/artifacts";
 import {
   AppError,
   CommonErrors,
   type Database,
   InjectPrisma,
-  isUniqueViolation,
   RequestContext,
   type Transaction,
   toJson,
@@ -22,7 +21,6 @@ import type { Prisma } from "@mosaic/db";
 const MAX_PROJECTS = 200;
 const FILES_SHOWN = 200;
 const RECORDS_SHOWN = 100;
-const CREATE_ATTEMPTS = 3;
 
 const COUNTS = {
   _count: {
@@ -107,25 +105,20 @@ export class ProjectsService {
   }
 
   async create(input: z.output<typeof CreateProjectBodySchema>) {
-    const userId = RequestContext.userId();
-    for (let attempt = 1; ; attempt += 1) {
-      const memoryPath = projectMemoryPath(input.title, await this.takenPaths());
-      try {
-        const created = await this.prisma.project.create({
-          data: { userId, ...input, memoryPath, tag: projectTag(input.title) },
-          select: { id: true },
-        });
-        RequestContext.auditNote({ resourceId: created.id, resourceName: input.title });
-        return this.view(created.id);
-      } catch (error: unknown) {
-        // two projects of one name at once: the second looks for a free path again
-        if (!isUniqueViolation(error) || attempt >= CREATE_ATTEMPTS) throw error;
-      }
-    }
+    const id = await createProjectStore(this.prisma).create(RequestContext.userId(), input);
+    RequestContext.auditNote({ resourceId: id, resourceName: input.title });
+    return this.view(id);
   }
 
   async update(projectId: string, input: z.output<typeof UpdateProjectBodySchema>) {
     const found = await this.need(projectId);
+    if (input.tag !== undefined) {
+      await createProjectStore(this.prisma).needFreeTag(
+        RequestContext.userId(),
+        projectTag(input.tag),
+        projectId,
+      );
+    }
     // a foreign or missing connection is a 404 from here
     const chosen = input.model
       ? await this.settings.describeChat(input.model.providerId, input.model.model)
@@ -164,8 +157,14 @@ export class ProjectsService {
       where: { id: projectId, deletedAt: { not: null } },
     });
     if (!found) throw new AppError(CommonErrors.NOT_FOUND);
+    // another project may have taken the tag meanwhile
+    const tag = await createProjectStore(this.prisma).freeTag(
+      RequestContext.userId(),
+      found.tag,
+      projectId,
+    );
     await this.prisma.$transaction(async (tx) => {
-      await tx.project.update({ where: { id: projectId }, data: { deletedAt: null } });
+      await tx.project.update({ where: { id: projectId }, data: { deletedAt: null, tag } });
       // its chats were ordinary meanwhile and may have changed their mode
       await this.passModeOn(tx, projectId, found.mode);
     });
@@ -177,19 +176,7 @@ export class ProjectsService {
   async addFiles(projectId: string, artifactIds: readonly string[]) {
     const found = await this.need(projectId);
     const ids = [...new Set(artifactIds)];
-    // a memory file, a trashed or a foreign artifact is not there to attach
-    const owned = await this.prisma.artifact.count({
-      where: { id: { in: ids }, deletedAt: null, memoryPath: null },
-    });
-    if (owned !== ids.length) throw new AppError(CommonErrors.NOT_FOUND);
-    const userId = RequestContext.userId();
-    await this.prisma.$transaction(async (tx) => {
-      await tx.projectArtifact.createMany({
-        data: ids.map((artifactId) => ({ userId, projectId, artifactId })),
-        skipDuplicates: true,
-      });
-      await tx.project.update({ where: { id: projectId }, data: { updatedAt: new Date() } });
-    });
+    await createProjectStore(this.prisma).addFiles(RequestContext.userId(), projectId, ids);
     RequestContext.auditNote({ resourceName: found.title, details: { artifactIds: ids } });
     return this.view(projectId);
   }
@@ -253,21 +240,6 @@ export class ProjectsService {
     });
     if (!found) throw new AppError(CommonErrors.NOT_FOUND);
     return found;
-  }
-
-  /** includes deleted ones: a new project never adopts old text */
-  private async takenPaths(): Promise<Set<string>> {
-    const [projects, files] = await Promise.all([
-      this.prisma.project.findMany({ select: { memoryPath: true } }),
-      this.prisma.artifact.findMany({
-        where: { memoryPath: { startsWith: "projects/" } },
-        select: { memoryPath: true },
-      }),
-    ]);
-    return new Set([
-      ...projects.map((row) => row.memoryPath),
-      ...files.flatMap((row) => (row.memoryPath === null ? [] : [row.memoryPath])),
-    ]);
   }
 
   /** the place of the chat in the list stays */

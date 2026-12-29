@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { compositeToolHost, linkToolHost, type ToolHost } from "@mosaic/agent";
+import { compositeToolHost, linkToolHost, projectToolHost, type ToolHost } from "@mosaic/agent";
+import { ArtifactService } from "@mosaic/artifacts";
 import { type Database, PRISMA, runAsUser } from "@mosaic/core";
 import { HostInstance, ModuleManager, uninstallPackage } from "@mosaic/module-runtime";
 import { z } from "zod";
@@ -255,6 +256,151 @@ describe("the tools of the agent", () => {
       await expect(
         tools.run("links_add", { from: ref(NOTE, note), to: ref(TASK, FOREIGN_TASK) }, context()),
       ).rejects.toThrow("No record");
+    });
+  });
+});
+
+const FILE = "core/artifact";
+const PROJECT = "core/project";
+const owned = <T>(work: (tools: ToolHost) => Promise<T>): Promise<T> =>
+  runAsUser(userId, { type: "user", id: userId }, () =>
+    work(
+      compositeToolHost([
+        projectToolHost(prisma, manager, "all"),
+        linkToolHost(prisma, manager, "all"),
+      ]),
+    ),
+  );
+const upload = () =>
+  runAsUser(userId, { type: "user", id: userId }, () =>
+    api.app.get(ArtifactService, { strict: false }).create({
+      kind: "document",
+      title: "Acme demo",
+      content: "Demo of the Acme theme",
+      source: "owner",
+      createdBy: userId,
+    }),
+  );
+
+describe("files and projects", () => {
+  test("events are records, and a project keeps its own tag", async () => {
+    const event = await api.admin.query(
+      `INSERT INTO calendar (user_id, name, updated_at) VALUES ($1, 'Links test', now()) RETURNING id`,
+      [userId],
+    );
+    const made = await api.admin.query(
+      `INSERT INTO calendar_event (user_id, calendar_id, title, start_local, end_local, time_zone,
+         starts_at, ends_at, updated_at)
+       VALUES ($1, $2, 'Acme mixdown', '2099-01-05T12:00', '2099-01-05T13:00', 'Europe/Moscow',
+         '2099-01-05T09:00Z', '2099-01-05T10:00Z', now()) RETURNING id`,
+      [userId, event.rows[0]?.id],
+    );
+    const id = String(made.rows[0]?.id);
+    expect((await link(ref(NOTE, note), ref("core/event", id))).status).toBe(201);
+    expect(
+      (await linked(ref(NOTE, note))).find((item) => item.type === "core/event"),
+    ).toMatchObject({
+      state: "ok",
+      title: "Acme mixdown",
+      path: `/calendar?view=day&date=2099-01-05&event=${id}`,
+    });
+
+    await owned(async (tools) => {
+      const project = async () =>
+        Id.parse(await tools.run("projects_create", { title: "Acme tag" }, context())).id;
+      const [first, second] = [await project(), await project()];
+      const listed = async () =>
+        JSON.stringify(await tools.run("projects_list", { query: "Acme tag" }, context()));
+      expect(await listed()).toContain('"acme tag-2"');
+      await expect(
+        tools.run("projects_update", { projectId: second, tag: "acme tag" }, context()),
+      ).rejects.toThrow("Another project");
+
+      const change = { projectId: first, title: "Acme tag renamed" };
+      const changed = await tools.run("projects_update", change, context());
+      expect(await listed()).toContain("Acme tag renamed");
+      await tools.undo("projects_update", change, context(), changed);
+      expect(await listed()).not.toContain("renamed");
+
+      await tools.run("projects_delete", { projectId: first }, context());
+      expect(await listed()).not.toContain(first);
+    });
+  });
+
+  test("a note lists the files it holds beside its links", async () => {
+    const file = await upload();
+    await api.admin.query(
+      "INSERT INTO mod_notes.note_attachment (note_id, artifact_id, name, position) VALUES ($1, $2, 'demo', 0)",
+      [note, file.id],
+    );
+    await owned(async (tools) => {
+      const found = JSON.stringify(await tools.run("links_list", ref(NOTE, note), context()));
+      expect(found).toContain('"attached"');
+      expect(found).toContain(file.id);
+    });
+  });
+
+  test("a note is linked to a file of the library", async () => {
+    const file = await upload();
+    expect((await link(ref(NOTE, note), ref(FILE, file.id))).status).toBe(201);
+    expect((await linked(ref(FILE, file.id))).map((item) => item.id)).toEqual([note]);
+    expect((await linked(ref(NOTE, note))).find((item) => item.type === FILE)).toMatchObject({
+      state: "ok",
+      title: "Acme demo",
+      path: `/artifacts?open=${file.id}`,
+    });
+  });
+
+  test("the agent makes a project, fills it and takes both back", async () => {
+    const file = await upload();
+    await owned(async (tools) => {
+      const created = await tools.run("projects_create", { title: "Acme song" }, context());
+      const { id } = Id.parse(created);
+      const input = { projectId: id, items: [ref(FILE, file.id), ref(NOTE, note)] };
+      const listed = async () =>
+        JSON.stringify(await tools.run("projects_list", { query: "" }, context()));
+      const inside = async () =>
+        JSON.stringify(await tools.run("links_list", ref(PROJECT, id), context()));
+
+      const added = await tools.run("projects_add", input, context());
+      expect(await listed()).toContain(file.id);
+      expect(await inside()).toContain(note);
+      // a file is in the knowledge base, not in the links
+      expect(await inside()).not.toContain(file.id);
+      await expect(
+        tools.run("links_add", { from: ref(PROJECT, id), to: ref(FILE, file.id) }, context()),
+      ).rejects.toThrow("projects_add");
+
+      await tools.undo("projects_add", input, context(), added);
+      expect(await listed()).not.toContain(file.id);
+      expect(await inside()).not.toContain(note);
+
+      await tools.run("projects_add", input, context());
+      const removed = await tools.run("projects_remove", input, context());
+      expect(await inside()).not.toContain(note);
+      await tools.undo("projects_remove", input, context(), removed);
+      expect(await listed()).toContain(file.id);
+      expect(await inside()).toContain(note);
+
+      // the last link a project takes is used up, so the whole call leaves nothing behind
+      await api.admin.query(
+        `INSERT INTO record_link (user_id, a_type, a_id, b_type, b_id)
+         SELECT $1, $2, $3, 'zz.filler/item', n::text FROM generate_series(1, 499) AS n`,
+        [userId, PROJECT, id],
+      );
+      const other = await make("notes.create", { title: "One too many", body: "" });
+      await tools.undo("projects_add", input, context(), { files: [file.id], linkIds: [] });
+      await expect(
+        tools.run(
+          "projects_add",
+          { projectId: id, items: [ref(FILE, file.id), ref(NOTE, other)] },
+          context(),
+        ),
+      ).rejects.toThrow();
+      expect(await listed()).not.toContain(file.id);
+
+      await tools.undo("projects_create", { title: "Acme song" }, context(), created);
+      expect(await listed()).not.toContain(id);
     });
   });
 });

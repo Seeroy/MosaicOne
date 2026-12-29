@@ -22,6 +22,7 @@ const SCREENS: Record<string, string> = {
   "m/[slug]/[...path]": "modules",
   memory: "memory",
   notifications: "notifications",
+  projects: "projects",
   "projects/[id]": "projects",
   settings: "home",
   "settings/about": "modules",
@@ -82,7 +83,7 @@ describe("help of the core", () => {
     const named = [...CORE_HELP, ...help].flatMap((section) =>
       [
         ...section.text.matchAll(
-          /`((?:memory|artifact|jobs|calendar|web|source|feed|links)_[a-z_]+)`/g,
+          /`((?:memory|artifact|jobs|calendar|web|source|feed|links|projects)_[a-z_]+)`/g,
         ),
       ].map((match) => `${section.slug}: ${match[1] ?? ""}`),
     );

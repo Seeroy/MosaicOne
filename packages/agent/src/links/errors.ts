@@ -6,6 +6,10 @@ export const LinkErrors = defineErrorCodes({
     status: HttpStatus.UNPROCESSABLE_ENTITY,
     title: "A record cannot be linked to itself",
   },
+  LINK_PROJECT_FILE: {
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
+    title: "A file joins a project through its knowledge base",
+  },
   LINK_LIMIT: {
     status: HttpStatus.CONFLICT,
     title: "The record has as many links as it can have",

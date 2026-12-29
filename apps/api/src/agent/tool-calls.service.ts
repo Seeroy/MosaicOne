@@ -15,6 +15,7 @@ import {
   type Decision,
   decideToolCall,
   linkToolHost,
+  projectToolHost,
   moduleToolHost,
   refreshView,
   runViewAction,
@@ -226,6 +227,8 @@ export class ToolCallsService {
         ),
         // so is a link of two records, and "Undo" of it
         linkToolHost(this.prisma, this.modules, "all"),
+        // and a project the agent made or filled, with "Undo"
+        projectToolHost(this.prisma, this.modules, "all"),
         moduleToolHost(this.modules),
         ...more,
       ]),

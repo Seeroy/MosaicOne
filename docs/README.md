@@ -88,3 +88,4 @@
 | [0084](adr/0084-saving-drafts-of-modules-in-words.md) | Batch module drafts and natural-language saving |
 | [0085](adr/0085-module-catalog-and-update-checks.md) | Module catalog and update checks |
 | [0086](adr/0086-api-reference-outside-the-hub.md) | Static API reference |
+| [0087](adr/0087-projects-collect-records.md) | Projects collect files and records |

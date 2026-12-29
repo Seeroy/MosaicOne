@@ -178,6 +178,36 @@ export function createNotesStore(
       return rows.map((stored) => summaryOf(toRow(stored)));
     },
 
+    /** the texts of the owner's notes among these ids */
+    async bodies(userId: string, ids: readonly string[]): Promise<Map<string, string>> {
+      if (ids.length === 0) return new Map();
+      const rows = await db
+        .selectFrom("note")
+        .select(["id", "body"])
+        .where("user_id", "=", userId)
+        .where("id", "in", ids)
+        .execute();
+      return new Map(rows.map((row) => [row.id, row.body]));
+    },
+
+    /** the artifacts attached to each of the owner's notes among these ids */
+    async attached(userId: string, ids: readonly string[]): Promise<Map<string, string[]>> {
+      if (ids.length === 0) return new Map();
+      const rows = await db
+        .selectFrom("note_attachment")
+        .innerJoin("note", "note.id", "note_attachment.note_id")
+        .select(["note_attachment.note_id", "note_attachment.artifact_id"])
+        .where("note.user_id", "=", userId)
+        .where("note.id", "in", ids)
+        .orderBy("note_attachment.position")
+        .execute();
+      const found = new Map<string, string[]>();
+      for (const row of rows) {
+        found.set(row.note_id, [...(found.get(row.note_id) ?? []), row.artifact_id]);
+      }
+      return found;
+    },
+
     async get(userId: string, id: string): Promise<NoteRow | null> {
       const stored = await db
         .selectFrom("note")

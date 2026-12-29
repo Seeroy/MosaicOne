@@ -1,8 +1,10 @@
 "use client";
 
+import { Card } from "@mosaic/ui/components/ui/card";
 import { Page } from "@mosaic/ui/components/page";
 import { useItemTitle } from "@mosaic/ui/lib/page-title";
 import { useTranslations } from "next-intl";
+import { RelatedBlock } from "@/features/links/RelatedBlock";
 import { toProblem } from "@/shared/api/problem";
 import { ProblemNotice } from "@/shared/errors/ProblemNotice";
 import { InstructionCard } from "./InstructionCard";
@@ -39,6 +41,9 @@ export function ProjectScreen({ projectId }: { projectId: string }) {
               <InstructionCard project={data.project} />
             </div>
             <div className="flex min-w-0 flex-col gap-4">
+              <Card className="shrink-0 p-4 sm:p-5">
+                <RelatedBlock record={{ type: "core/project", id: projectId }} />
+              </Card>
               <KnowledgeCard project={data.project} files={data.files} />
               <RecordsCard project={data.project} records={data.records} total={data.recordCount} />
               <MemoryCard project={data.project} memory={data.memory} />
