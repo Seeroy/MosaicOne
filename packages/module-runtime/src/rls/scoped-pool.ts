@@ -6,6 +6,8 @@ import { SHARE_SETTING, SHARE_WRITE_SETTING, USER_SETTING } from "./settings.ts"
 export interface ScopedPool {
   connect(): Promise<PoolClient>;
   end(): Promise<void>;
+  // kysely asks for them to cancel a query, the real ones hold the password of the database
+  readonly options: object;
 }
 
 /** every setting is written on every connection taken, so nothing is left over from whoever had it */
@@ -34,6 +36,7 @@ export function userScopedPool(pool: Pool): ScopedPool {
     // read before waiting for a connection: outside a call it is empty and the tables show nothing
     connect: () => take(pool, boundUser() ?? "", ""),
     end: () => pool.end(),
+    options: {},
   };
 }
 
@@ -56,6 +59,7 @@ export function sharedScopedPool(
     },
     // the pool is the one of `ctx.db()`, which closes it
     end: async () => {},
+    options: {},
   };
 }
 

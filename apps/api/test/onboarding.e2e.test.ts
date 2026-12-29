@@ -24,7 +24,7 @@ const host: HostFacts = {
   install: "bare",
   os: "linux",
   arch: "x64",
-  bun: "1.4.5",
+  bun: "1.5.0",
   cpus: 4,
   ramGb: 8,
   uptimeHours: 2,

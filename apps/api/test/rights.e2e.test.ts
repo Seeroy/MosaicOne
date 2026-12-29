@@ -209,6 +209,8 @@ beforeEach(async () => {
   await api.resetLimits();
   api.telegram.calls.length = 0;
   fake.requests.length = 0;
+  // a scripted answer nobody asked for must not reach the next test
+  fake.clearScript();
   fake.clearScript();
 });
 

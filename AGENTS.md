@@ -6,7 +6,7 @@ Read [docs/README.md](docs/README.md) for documentation. The [design guide](docs
 
 ## Stack
 
-- Bun 1.4, Bun workspaces, Turborepo 2, TypeScript 6 strict. One `bun.lock`, `linker = "hoisted"`, relative tsconfig `extends`. Use `@mosaic/<name>` and `@mosaic/mod-<id>`.
+- Bun 1.5, Bun workspaces, Turborepo 2, TypeScript 6 strict. One `bun.lock`, `linker = "hoisted"`, relative tsconfig `extends`. Use `@mosaic/<name>` and `@mosaic/mod-<id>`.
 - NestJS 12, Zod 4 as schema source, OpenAPI 3.1 through `packages/core/contract`.
 - PostgreSQL 18 with pgvector and pg_trgm; Prisma 7 for core, Kysely and SQL migrations for `mod_<slug>` schemas.
 - Artifacts use S3 (bundled RustFS or external service); disk only in tests. BullMQ 6/Redis 8 with transactional outbox; SSE from API with Redis pub/sub.

@@ -45,6 +45,8 @@ afterAll(async () => {
 
 beforeEach(() => {
   fake.requests.length = 0;
+  // a scripted answer nobody asked for must not reach the next test
+  fake.clearScript();
 });
 
 const call = apiCall(
@@ -378,10 +380,11 @@ describe("limits, ownership and housekeeping", () => {
         createdBy: "owner",
       }),
     );
+    // blocked from the start: the scheduler of the worker would give a new account its daily jobs
     const other = String(
       (
         await api.admin.query(
-          `INSERT INTO "user" (telegram_id, updated_at) VALUES (777, now()) RETURNING id`,
+          `INSERT INTO "user" (telegram_id, updated_at, blocked_at) VALUES (777, now(), now()) RETURNING id`,
         )
       ).rows[0]?.id,
     );
@@ -392,8 +395,6 @@ describe("limits, ownership and housekeeping", () => {
         expect(await service.trash([made.id])).toBe(0);
       });
     } finally {
-      // the scheduler would otherwise try to brief a user that has no chat in Telegram
-      await api.admin.query("DELETE FROM scheduled_fire WHERE user_id = $1", [other]);
       await api.admin.query('DELETE FROM "user" WHERE id = $1', [other]);
     }
     await asOwner(() => service.trash([made.id]));

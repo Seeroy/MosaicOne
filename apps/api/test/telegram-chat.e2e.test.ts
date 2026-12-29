@@ -447,7 +447,8 @@ describe("the bot as a channel of the agent", () => {
   test("a second message while a run is going waits, /stop ends the run", async () => {
     fake.script({ text: "x".repeat(600), chunkDelayMs: 200 });
     await say(OWNER, "tell me a long story");
-    await until(() => texts("sendMessage").includes("..."), "the placeholder");
+    // the placeholder comes before the model is asked, a /stop in between would leave the story unused
+    await until(() => texts("editMessageText").some((text) => text.startsWith("x")), "the story");
     fake.script({ text: "Here is the other thing" });
     await say(OWNER, "and another thing");
     await until(
@@ -486,7 +487,11 @@ describe("the bot as a channel of the agent", () => {
     api.telegram.allow("sendRichMessageDraft");
     fake.script({ text: "y".repeat(600), chunkDelayMs: 200 });
     await say(OWNER, "another long story");
-    await until(() => api.telegram.of("sendRichMessageDraft").length > 0, "the draft");
+    // a draft may be shown before the model is asked
+    await until(
+      () => fake.requests.length > 0 && api.telegram.of("sendRichMessageDraft").length > 0,
+      "the draft of the answer",
+    );
     const draftId = api.telegram.of("sendRichMessageDraft")[0]?.payload["draft_id"];
     await deliver({
       stopped_message_generation: {

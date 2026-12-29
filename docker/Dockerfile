@@ -6,7 +6,7 @@
 #   docker build -f docker/Dockerfile --target web .     -> web (Next standalone)
 
 # The same bun as packageManager in package.json and CI, so the lockfile installs the same way everywhere
-ARG BUN_VERSION=1.4.5
+ARG BUN_VERSION=1.5.0
 # for the PyPI MCP servers and the .py scripts of skills, in the images of api and worker only (ADR-0062)
 ARG UV_VERSION=0.13.13
 # the series of the Debian release under the bun image; the pin allows its security updates and nothing else

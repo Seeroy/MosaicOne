@@ -63,6 +63,8 @@ afterAll(async () => {
 
 beforeEach(() => {
   fake.requests.length = 0;
+  // a scripted answer nobody asked for must not reach the next test
+  fake.clearScript();
 });
 
 const setRole = async (

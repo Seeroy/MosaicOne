@@ -82,14 +82,20 @@ export async function followRun(
     onEvent(stored);
   };
   const channel = channelOf(runId);
+  // live events wait for the replay: a newer one delivered first would hide the older ones as seen
+  let early: StoredEvent[] | null = [];
   subscriber.on("message", (name, message) => {
     if (name !== channel) return;
     const wire = WireSchema.safeParse(safeJson(message));
     const stored = wire.success ? parseEvent(wire.data.id, wire.data.payload) : null;
-    if (stored) deliver(stored);
+    if (!stored) return;
+    if (early) early.push(stored);
+    else deliver(stored);
   });
   await subscriber.subscribe(channel);
   for (const stored of await readBuffered(reader, runId, afterId)) deliver(stored);
+  for (const stored of early) deliver(stored);
+  early = null;
   return async () => {
     await subscriber.unsubscribe(channel);
   };

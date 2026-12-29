@@ -14,8 +14,8 @@
     "@mosaic/agent": "workspace:*",
     "@mosaic/core": "workspace:*",
     "@mosaic/db": "workspace:*",
-    "@nestjs/common": "12.7.6",
-    "bullmq": "6.9.1",
+    "@nestjs/common": "12.8.0",
+    "bullmq": "6.9.7",
     "fflate": "0.8.4",
     "zod": "4.6.7"
   },

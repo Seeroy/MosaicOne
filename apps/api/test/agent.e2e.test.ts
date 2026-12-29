@@ -24,6 +24,8 @@ afterAll(async () => {
 
 beforeEach(() => {
   fake.requests.length = 0;
+  // a scripted answer nobody asked for must not reach the next test
+  fake.clearScript();
 });
 
 const call = apiCall(
@@ -898,8 +900,8 @@ describe("a conversation with the agent", () => {
       chunkDelayMs: 60,
     });
     const { runId } = await send("tell me a lot");
-    // wait until the run is really going
-    for (let attempt = 0; attempt < 50 && (await runOf(runId)).status !== "running"; attempt += 1)
+    // a run is `running` before it asks the model, a stop in between would leave the answer unused
+    for (let attempt = 0; attempt < 100 && fake.requests.length === 0; attempt += 1)
       await Bun.sleep(50);
     expect((await call("POST", `/api/runs/${runId}/stop`)).status).toBe(204);
     const events = await readStream(runId);

@@ -17,6 +17,6 @@
   "devDependencies": {
     "@mosaic/config": "workspace:*",
     "@types/react": "19.3.4",
-    "kysely": "0.28.17"
+    "kysely": "0.29.10"
   }
 }

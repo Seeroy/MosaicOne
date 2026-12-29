@@ -14,11 +14,11 @@
     "@mosaic/ai": "workspace:*",
     "@mosaic/artifacts": "workspace:*",
     "@mosaic/core": "workspace:*",
-    "@nestjs/common": "12.7.6",
+    "@nestjs/common": "12.8.0",
     "fast-xml-parser": "5.12.2",
     "fflate": "0.8.4",
     "openai": "7.82.1",
-    "unpdf": "2.2.3",
+    "unpdf": "3.1.1",
     "zod": "4.6.7"
   },
   "devDependencies": {

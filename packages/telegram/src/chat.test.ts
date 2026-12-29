@@ -1189,6 +1189,8 @@ describe("photos, files and voice", () => {
       }),
     );
     expect(chat.files[0]?.files[0]).toMatchObject({ fileName: "table.csv", mime: "text/csv" });
+    // the answer is written after the update is handled and would reach the next test
+    await waitFor(() => api.of("editMessageText").length > 0, "the answer");
   });
 
   test("a file over the Bot API limit is answered with the web link, nothing is sent on", async () => {
@@ -1456,6 +1458,8 @@ describe("tokens and price under an answer", () => {
     chat.script = [finished("Hello")];
     await bot.handleUpdate(text(OWNER, "hi"));
     await waitFor(() => finalEdit() === "Hello", "the plain answer");
+    // both answers share a run id: while the first is still told, the second only joins it
+    await waitFor(() => state.relayed.size === 0, "the end of the first answer");
 
     chat.spend = SPEND;
     chat.script = [finished("Hello again")];

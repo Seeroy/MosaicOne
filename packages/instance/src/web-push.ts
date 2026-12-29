@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { type Database, runAsSystem, type SecretBox, isUniqueViolation } from "@mosaic/core";
-import webPush from "web-push";
+import { generateRequestDetails, generateVAPIDKeys } from "web-push";
 import { z } from "zod";
 import { readSetting } from "./settings.ts";
 
@@ -39,7 +39,7 @@ async function vapidOf(prisma: Database, box: SecretBox): Promise<Vapid> {
   };
   const known = await read();
   if (known) return known;
-  const made = webPush.generateVAPIDKeys();
+  const made = generateVAPIDKeys();
   const value = { publicKey: made.publicKey, privateKey: box.seal(made.privateKey) };
   try {
     await prisma.appSetting.create({ data: { key: VAPID_KEY, value } });
@@ -145,7 +145,7 @@ export async function sendPush(
   for (const row of rows) {
     try {
       const keys = KeysSchema.parse(JSON.parse(box.open(row.keys).plain));
-      const request = webPush.generateRequestDetails(
+      const request = generateRequestDetails(
         { endpoint: box.open(row.endpoint).plain, keys },
         payload,
         {

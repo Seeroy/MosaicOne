@@ -48,7 +48,7 @@
     "@mosaic/scheduler": "workspace:*",
     "@mosaic/sdk": "workspace:*",
     "@mosaic/web-layer": "workspace:*",
-    "@nestjs/common": "12.7.6",
+    "@nestjs/common": "12.8.0",
     "ioredis": "6.2.0",
     "openai": "7.82.1",
     "reflect-metadata": "0.2.2",

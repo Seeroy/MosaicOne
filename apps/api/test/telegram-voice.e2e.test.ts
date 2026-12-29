@@ -81,6 +81,8 @@ afterAll(async () => {
 beforeEach(() => {
   api.telegram.clear();
   fake.requests.length = 0;
+  // a scripted answer nobody asked for must not reach the next test
+  fake.clearScript();
 });
 
 let updateId = 7000;
